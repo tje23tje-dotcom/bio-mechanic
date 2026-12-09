@@ -185,7 +185,7 @@
           <button id="btn-nav-coach-account" onclick="openCoachAccountSettingsModal()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-200 text-xs font-semibold text-slate-700 transition-colors" title="Pengaturan Email & Password Akun">
             <span id="nav-user-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="nav-user-label">Coach</span>
-            <i class="fa-solid fa-gear text-[11px] text-slate-400"></i>
+            <i id="nav-user-gear" class="fa-solid fa-gear text-[11px] text-slate-400"></i>
           </button>
           <button onclick="logoutUser()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-100 transition-colors flex items-center gap-1.5" title="Keluar / Ganti Akun">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -230,8 +230,8 @@
               <div class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-white/90 border border-slate-200/80">
                 <i class="fa-solid fa-user text-rose-500 mt-0.5"></i>
                 <div>
-                  <div class="font-bold text-slate-900">Client Account</div>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Akses pribadi khusus profil klien: panduan gerakan YouTube Shorts, galeri progres &amp; *Before–After*.</p>
+                  <div class="font-bold text-slate-900">Client Account (View Only)</div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Akses khusus klien untuk melihat riwayat latihan dari Coach, panduan gerakan YouTube Shorts, galeri progres &amp; *Before–After*.</p>
                 </div>
               </div>
             </div>
@@ -607,6 +607,9 @@
               <span id="client-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span> PROGRAM ACTIVE
               </span>
+              <span id="client-readonly-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold">
+                <i class="fa-solid fa-eye text-sky-500"></i> MODE LIHAT (DIKELOLA COACH)
+              </span>
             </div>
 
             <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -658,10 +661,7 @@
                 <p class="text-rose-700 mt-0.5">Akses log latihan terkunci untuk evaluasi. Klien tetap dapat melihat Folder Gallery &amp; Before vs After.</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="btn-client-request-renew" onclick="requestRenewalByClient()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
-                Ajukan Perpanjangan Paket
-              </button>
+            <div id="locked-banner-actions" class="flex items-center gap-2 shrink-0">
               <button id="btn-coach-unlock-renew" onclick="unlockAndRenewClient()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
                 <i class="fa-solid fa-unlock mr-1"></i> Buka Siklus Baru (+10 Sesi)
               </button>
@@ -694,7 +694,7 @@
         </button>
       </div>
 
-      <!-- CLIENT SUB-TAB 1: WORKOUT SESSION LOGGER -->
+      <!-- CLIENT SUB-TAB 1: WORKOUT SESSION LOGGER (COACH ONLY) -->
       <div id="client-subtab-workout" class="arch-card rounded-3xl p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
@@ -1081,7 +1081,7 @@
     </div>
   </div>
 
-  <!-- Modal 4: Upload Progress Photo (Personal & Client) -->
+  <!-- Modal 4: Upload Progress Photo (Personal & Client - Coach Only for Client) -->
   <div id="modal-upload-gallery" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="arch-card rounded-3xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1117,7 +1117,7 @@
     </div>
   </div>
 
-  <!-- Modal 5: Update Client Before/After Metrics -->
+  <!-- Modal 5: Update Client Before/After Metrics (Coach Only) -->
   <div id="modal-client-metrics" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="arch-card rounded-3xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1455,6 +1455,14 @@
     let pendingDeleteCoachId = null;
     let pendingResetCoachId = null;
     let deferredPwaPrompt = null;
+
+    function isCoachRoleActive() {
+      return Boolean(appState.auth && appState.auth.role === 'coach');
+    }
+
+    function isClientRoleActive() {
+      return Boolean(appState.auth && appState.auth.role === 'client');
+    }
 
     // -------------------------------------------------------------------
     // 0. PWA MANIFEST, APP ICON & SERVICE WORKER SETUP
@@ -2175,6 +2183,7 @@
       const modeSwitcher = document.getElementById('nav-mode-switcher');
       const authControls = document.getElementById('nav-auth-controls');
       const navAccountBtn = document.getElementById('btn-nav-coach-account');
+      const navGearIcon = document.getElementById('nav-user-gear');
 
       if (!appState.auth) {
         if (loginSec) loginSec.classList.remove('hidden');
@@ -2194,12 +2203,18 @@
         userDotEl.className = appState.auth.role === 'coach' ? 'w-2 h-2 rounded-full bg-sky-500' : 'w-2 h-2 rounded-full bg-rose-500';
       }
 
+      const isCoach = isCoachRoleActive();
       if (navAccountBtn) {
-        navAccountBtn.disabled = appState.auth.role !== 'coach';
-        navAccountBtn.classList.toggle('cursor-pointer', appState.auth.role === 'coach');
+        navAccountBtn.disabled = !isCoach;
+        navAccountBtn.classList.toggle('cursor-pointer', isCoach);
+        navAccountBtn.classList.toggle('cursor-default', !isCoach);
+        navAccountBtn.title = isCoach ? 'Pengaturan Email & Password Akun' : 'Profil Klien (View Only)';
+      }
+      if (navGearIcon) {
+        navGearIcon.classList.toggle('hidden', !isCoach);
       }
 
-      if (appState.auth.role === 'client') {
+      if (isClientRoleActive()) {
         if (modeSwitcher) modeSwitcher.classList.add('hidden');
         if (personalSec) personalSec.classList.add('hidden');
         if (clientSec) clientSec.classList.remove('hidden');
@@ -2212,6 +2227,7 @@
     }
 
     function switchMode(mode) {
+      if (!isCoachRoleActive()) return;
       appState.activeMode = mode;
       saveState();
 
@@ -2239,7 +2255,7 @@
     // 4A. COACH ACCOUNT SETTINGS (CHANGE EMAIL & PASSWORD) & RECOVERY
     // -------------------------------------------------------------------
     function openCoachAccountSettingsModal() {
-      if (!appState.auth || appState.auth.role !== 'coach') return;
+      if (!isCoachRoleActive()) return;
       const coach = (appState.coaches || []).find(c => c.id === appState.auth.userId);
       if (!coach) return;
 
@@ -2254,7 +2270,7 @@
     }
 
     function saveCoachAccountSettings() {
-      if (!appState.auth || appState.auth.role !== 'coach') return;
+      if (!isCoachRoleActive()) return;
       const coach = (appState.coaches || []).find(c => c.id === appState.auth.userId);
       if (!coach) return;
 
@@ -2483,14 +2499,14 @@
     }
 
     // -------------------------------------------------------------------
-    // 5. MODE PRIBADI LOGIC
+    // 5. MODE PRIBADI LOGIC (COACH ONLY)
     // -------------------------------------------------------------------
     function renderPersonalSection() {
       const p = appState.personal;
       const coachObj = (appState.coaches || []).find(c => c.id === appState.auth?.userId) || {};
       const coachName = coachObj.name || appState.auth?.name || 'Coach';
       const coachEmail = coachObj.email || appState.auth?.email || '-';
-      const coachRole = appState.auth?.role === 'coach' ? 'Certified Coach' : 'Personal Account';
+      const coachRole = isCoachRoleActive() ? 'Certified Coach' : 'Personal Account';
       const heightVal = p.height || coachObj.height || 162;
       const goalVal = p.goal || coachObj.goal || 'Kekuatan, Postur & Rekomposisi Tubuh';
 
@@ -2508,7 +2524,7 @@
       if (profileEmailEl) profileEmailEl.textContent = coachEmail;
       if (profileRoleEl) profileRoleEl.textContent = coachRole;
 
-      const isMainOwnerCoach = appState.auth?.role === 'coach' && appState.auth?.userId === 'coach-irena';
+      const isMainOwnerCoach = isCoachRoleActive() && appState.auth?.userId === 'coach-irena';
       const btnManageCoaches = document.getElementById('btn-manage-coaches');
       if (btnManageCoaches) btnManageCoaches.classList.toggle('hidden', !isMainOwnerCoach);
 
@@ -2543,7 +2559,7 @@
     }
 
     function isOwnerCoachActive() {
-      return appState.auth && appState.auth.role === 'coach' && appState.auth.userId === 'coach-irena';
+      return isCoachRoleActive() && appState.auth.userId === 'coach-irena';
     }
 
     function openManageCoachesModal() {
@@ -2991,13 +3007,14 @@
     }
 
     // -------------------------------------------------------------------
-    // 6. MODE KLIEN PT LOGIC
+    // 6. MODE KLIEN PT LOGIC (COACH CAN EDIT; CLIENT IS STRICTLY VIEW-ONLY)
     // -------------------------------------------------------------------
     function getActiveClient() {
       return (appState.clients || []).find(c => c.id === appState.selectedClientId) || appState.clients[0];
     }
 
     function openEditClientModal() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) {
         showToast('Tidak ada klien yang dipilih untuk diedit.', 'info');
@@ -3023,6 +3040,7 @@
     }
 
     function saveEditedClient() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) return;
 
@@ -3088,6 +3106,7 @@
     }
 
     function openDeleteClientModal() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) {
         showToast('Tidak ada klien yang dipilih untuk dihapus.', 'info');
@@ -3098,6 +3117,7 @@
     }
 
     function confirmDeleteActiveClient() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) return;
       const deletedName = client.name;
@@ -3110,6 +3130,7 @@
     }
 
     function selectClient(clientId) {
+      if (!isCoachRoleActive()) return;
       appState.selectedClientId = clientId;
       saveState();
       renderClientSection();
@@ -3117,7 +3138,8 @@
 
     function renderClientSection() {
       const selector = document.getElementById('client-selector');
-      const isClientRole = appState.auth && appState.auth.role === 'client';
+      const isClientRole = isClientRoleActive();
+      const isCoachRole = isCoachRoleActive();
 
       if (!appState.clients || appState.clients.length === 0) {
         selector.innerHTML = `<option value="">Belum ada klien terdaftar</option>`;
@@ -3135,7 +3157,10 @@
       selector.disabled = isClientRole;
 
       const coachActions = document.getElementById('coach-client-actions');
-      if (coachActions) coachActions.classList.toggle('hidden', isClientRole);
+      if (coachActions) coachActions.classList.toggle('hidden', !isCoachRole);
+
+      const readOnlyBadge = document.getElementById('client-readonly-badge');
+      if (readOnlyBadge) readOnlyBadge.classList.toggle('hidden', !isClientRole);
 
       const client = getActiveClient();
       if (!client) return;
@@ -3157,14 +3182,21 @@
       const lockedBanner = document.getElementById('client-locked-banner');
       const btnComplete = document.getElementById('btn-complete-client-session');
       const btnAddPhoto = document.getElementById('btn-client-add-photo');
+      const btnUpdateMetrics = document.getElementById('btn-update-client-metrics');
 
-      const restrictLockedClientView = isClientRole && locked;
+      // Hide workout logger tab for Client (strictly Coach-only input)
       const tabWorkout = document.getElementById('ctab-workout');
       const tabGuides = document.getElementById('ctab-guides');
       const tabHistory = document.getElementById('ctab-history');
-      if (tabWorkout) tabWorkout.classList.toggle('hidden', restrictLockedClientView);
+      if (tabWorkout) tabWorkout.classList.toggle('hidden', isClientRole);
+
+      const restrictLockedClientView = isClientRole && locked;
       if (tabGuides) tabGuides.classList.toggle('hidden', restrictLockedClientView);
       if (tabHistory) tabHistory.classList.toggle('hidden', restrictLockedClientView);
+
+      // Hide all Coach-only edit/upload buttons from Client
+      if (btnAddPhoto) btnAddPhoto.classList.toggle('hidden', !isCoachRole || locked);
+      if (btnUpdateMetrics) btnUpdateMetrics.classList.toggle('hidden', !isCoachRole);
 
       if (locked) {
         statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold';
@@ -3172,8 +3204,8 @@
         lockedBanner.classList.remove('hidden');
         document.getElementById('locked-total-sessions').textContent = client.totalSessions;
 
-        document.getElementById('btn-client-request-renew').classList.toggle('hidden', !isClientRole);
-        document.getElementById('btn-coach-unlock-renew').classList.toggle('hidden', isClientRole);
+        const lockedActions = document.getElementById('locked-banner-actions');
+        if (lockedActions) lockedActions.classList.toggle('hidden', !isCoachRole);
 
         if (restrictLockedClientView) {
           const galleryVisible = !document.getElementById('client-subtab-gallery').classList.contains('hidden');
@@ -3188,11 +3220,15 @@
           btnComplete.className = 'flex-1 py-3.5 px-5 rounded-2xl bg-slate-300 text-slate-600 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2';
           document.getElementById('btn-complete-session-text').textContent = 'Program Terkunci — Perpanjang Paket untuk Lanjut';
         }
-        if (btnAddPhoto) btnAddPhoto.classList.add('hidden');
       } else {
         statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold';
         statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> PROGRAM ACTIVE';
         lockedBanner.classList.add('hidden');
+
+        // If logged in as Client and currently on hidden workout tab, default to History (view-only)
+        if (isClientRole && !document.getElementById('client-subtab-workout').classList.contains('hidden')) {
+          switchClientSubTab('history');
+        }
 
         const nextSession = client.completedSessions + 1;
         document.getElementById('client-next-session-badge').textContent = `Sesi ke-${nextSession} / ${client.totalSessions}`;
@@ -3201,7 +3237,6 @@
           btnComplete.className = 'flex-1 py-3.5 px-5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2';
           document.getElementById('btn-complete-session-text').textContent = `Selesaikan & Simpan Sesi ke-${nextSession}`;
         }
-        if (btnAddPhoto) btnAddPhoto.classList.remove('hidden');
       }
 
       const grid = document.getElementById('client-session-grid');
@@ -3222,7 +3257,7 @@
         `;
       }).join('');
 
-      if (document.getElementById('client-exercise-list').children.length === 0) {
+      if (isCoachRole && document.getElementById('client-exercise-list').children.length === 0) {
         onClientWorkoutCategoryChange();
       }
 
@@ -3234,8 +3269,12 @@
 
     function switchClientSubTab(tab) {
       const client = getActiveClient();
-      const isClientRole = appState.auth && appState.auth.role === 'client';
+      const isClientRole = isClientRoleActive();
       const locked = client && (client.isLocked || client.completedSessions >= client.totalSessions);
+
+      if (isClientRole && tab === 'workout') {
+        tab = locked ? 'gallery' : 'history';
+      }
 
       if (isClientRole && locked && ['workout', 'guides', 'history'].includes(tab)) {
         tab = 'gallery';
@@ -3255,6 +3294,7 @@
     }
 
     function onClientWorkoutCategoryChange() {
+      if (!isCoachRoleActive()) return;
       const level = document.getElementById('client-workout-level')?.value || 'INTERMEDIATE';
       const category = document.getElementById('client-workout-title').value;
       const byLevel = appState.workoutTemplatesByLevel?.[level] || DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL[level] || {};
@@ -3263,6 +3303,7 @@
     }
 
     function saveCurrentClientWorkoutAsTemplate() {
+      if (!isCoachRoleActive()) return;
       const level = document.getElementById('client-workout-level')?.value || 'INTERMEDIATE';
       const category = document.getElementById('client-workout-title').value;
       const exercises = collectExercisesFromContainer('client-exercise-list');
@@ -3277,6 +3318,7 @@
     }
 
     function addClientExerciseRow() {
+      if (!isCoachRoleActive()) return;
       const current = collectExercisesFromContainer('client-exercise-list');
       current.push({
         name: '',
@@ -3290,6 +3332,7 @@
     }
 
     function completeClientSession() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client || client.isLocked || client.completedSessions >= client.totalSessions) {
         showToast('Program klien sudah terkunci.', 'error');
@@ -3368,6 +3411,7 @@
     }
 
     function addExtraClientSessions() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) return;
       const extra = parseInt(document.getElementById('input-extra-sessions').value, 10);
@@ -3387,6 +3431,7 @@
     }
 
     function applyManualTotalSessions() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) return;
       const manualTotal = parseInt(document.getElementById('input-manual-total-sessions').value, 10);
@@ -3402,15 +3447,8 @@
       showToast(`Total kuota sesi ${client.name} diatur ke ${manualTotal} sesi.`);
     }
 
-    function requestRenewalByClient() {
-      const client = getActiveClient();
-      if (!client) return;
-      client.renewalRequested = true;
-      saveState();
-      showToast('Permintaan perpanjangan paket telah dikirim ke Coach!');
-    }
-
     function unlockAndRenewClient() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) return;
       client.cycle = (client.cycle || 1) + 1;
@@ -3425,6 +3463,7 @@
     }
 
     function createNewClient() {
+      if (!isCoachRoleActive()) return;
       const name = document.getElementById('new-client-name').value.trim();
       const age = parseInt(document.getElementById('new-client-age').value, 10) || 25;
       const height = parseInt(document.getElementById('new-client-height').value, 10) || 160;
@@ -3497,6 +3536,7 @@
       const tabsContainer = document.getElementById('guide-category-tabs');
       if (!container || !client) return;
 
+      const isCoachRole = isCoachRoleActive();
       const levelFilteredGuides = MOVEMENT_GUIDES.filter(g => {
         if (guideLevelFilter === 'ALL') return true;
         return g.level === guideLevelFilter || g.level === 'SEMUA';
@@ -3554,8 +3594,8 @@
                   <div class="p-4 rounded-2xl border ${isChecked ? 'bg-sky-50/50 border-sky-200' : 'bg-slate-50/80 border-slate-200/80'} space-y-2.5 flex flex-col justify-between">
                     <div class="space-y-2.5">
                       <div class="flex items-start justify-between gap-2">
-                        <label class="flex items-start gap-2.5 cursor-pointer">
-                          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleGuideCheck('${g.id}')" class="mt-1 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                        <label class="flex items-start gap-2.5 ${isCoachRole ? 'cursor-pointer' : 'cursor-default'}">
+                          <input type="checkbox" ${isChecked ? 'checked' : ''} ${isCoachRole ? `onchange="toggleGuideCheck('${g.id}')"` : 'disabled'} class="mt-1 rounded border-slate-300 text-sky-600 focus:ring-sky-500 ${isCoachRole ? '' : 'opacity-70 cursor-not-allowed'}" />
                           <div>
                             <div class="flex flex-wrap items-center gap-1.5 mb-0.5">${levelBadge}</div>
                             <div class="text-sm font-bold text-slate-900">${g.name}</div>
@@ -3584,6 +3624,7 @@
     }
 
     function toggleGuideCheck(guideId) {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) return;
       const idx = client.checkedGuides.indexOf(guideId);
@@ -3611,6 +3652,7 @@
       const gridEl = document.getElementById('client-gallery-grid');
       if (!compEl || !gridEl || !client) return;
 
+      const isCoachRole = isCoachRoleActive();
       const allItems = client.gallery || [];
       const filtered = galleryAngleFilter === 'ALL'
         ? allItems
@@ -3639,25 +3681,38 @@
 
       gridEl.innerHTML = Array.from({ length: client.totalSessions }, (_, i) => i + 1).map(s => {
         const photo = filtered.find(g => g.session === s);
-        return photo ? `
-          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
-            <img src="${photo.imageUrl}" alt="Sesi ${s}" class="w-full h-36 object-cover" />
-            <div class="p-2.5">
-              <div class="font-mono-num text-[10px] font-bold text-rose-600">Sesi #${s} • ${photo.angle}</div>
-              <p class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(photo.note || '')}</p>
+        if (photo) {
+          return `
+            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+              <img src="${photo.imageUrl}" alt="Sesi ${s}" class="w-full h-36 object-cover" />
+              <div class="p-2.5">
+                <div class="font-mono-num text-[10px] font-bold text-rose-600">Sesi #${s} • ${photo.angle}</div>
+                <p class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(photo.note || '')}</p>
+              </div>
             </div>
+          `;
+        }
+        if (isCoachRole && !client.isLocked) {
+          return `
+            <button onclick="openUploadGalleryModal('client', ${s})" class="h-48 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-rose-50/60 flex flex-col items-center justify-center p-2 text-center transition-colors">
+              <i class="fa-solid fa-camera text-slate-400 text-sm mb-1"></i>
+              <span class="font-mono-num text-[11px] font-bold text-slate-600">Sesi #${s}</span>
+              <span class="text-[10px] text-slate-400">+ Foto</span>
+            </button>
+          `;
+        }
+        return `
+          <div class="h-48 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 opacity-60 flex flex-col items-center justify-center p-2 text-center">
+            <i class="fa-solid fa-image text-slate-300 text-sm mb-1"></i>
+            <span class="font-mono-num text-[11px] font-bold text-slate-500">Sesi #${s}</span>
+            <span class="text-[10px] text-slate-400">${client.isLocked ? 'Locked' : 'Belum ada foto'}</span>
           </div>
-        ` : `
-          <button ${client.isLocked ? 'disabled' : `onclick="openUploadGalleryModal('client', ${s})"`} class="h-48 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 ${client.isLocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-rose-50/60'} flex flex-col items-center justify-center p-2 text-center transition-colors">
-            <i class="fa-solid fa-camera text-slate-400 text-sm mb-1"></i>
-            <span class="font-mono-num text-[11px] font-bold text-slate-600">Sesi #${s}</span>
-            <span class="text-[10px] text-slate-400">${client.isLocked ? 'Locked' : '+ Foto'}</span>
-          </button>
         `;
       }).join('');
     }
 
     function openUploadGalleryModal(target, sessionNo) {
+      if (!isCoachRoleActive()) return;
       uploadGalleryContext = { target, defaultSession: sessionNo || 1 };
       document.getElementById('gallery-upload-session').value = sessionNo || 1;
       document.getElementById('gallery-upload-note').value = '';
@@ -3666,6 +3721,7 @@
     }
 
     function saveGalleryPhoto() {
+      if (!isCoachRoleActive()) return;
       const session = parseInt(document.getElementById('gallery-upload-session').value, 10) || 1;
       const angle = document.getElementById('gallery-upload-angle').value;
       const note = document.getElementById('gallery-upload-note').value.trim() || `Progress Sesi #${session} (${angle})`;
@@ -3747,6 +3803,7 @@
     }
 
     function openUpdateClientMetricsModal() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) return;
       document.getElementById('metric-after-weight').value = client.metricsAfter.weight;
@@ -3757,6 +3814,7 @@
     }
 
     function saveClientAfterMetrics() {
+      if (!isCoachRoleActive()) return;
       const client = getActiveClient();
       if (!client) return;
       client.metricsAfter = {
