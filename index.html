@@ -2331,6 +2331,15 @@
       const btnComplete = document.getElementById('btn-complete-client-session');
       const btnAddPhoto = document.getElementById('btn-client-add-photo');
 
+      // Restrict Client tabs when program is locked (only Gallery & Before vs After visible for Client role)
+      const restrictLockedClientView = isClientRole && locked;
+      const tabWorkout = document.getElementById('ctab-workout');
+      const tabGuides = document.getElementById('ctab-guides');
+      const tabHistory = document.getElementById('ctab-history');
+      if (tabWorkout) tabWorkout.classList.toggle('hidden', restrictLockedClientView);
+      if (tabGuides) tabGuides.classList.toggle('hidden', restrictLockedClientView);
+      if (tabHistory) tabHistory.classList.toggle('hidden', restrictLockedClientView);
+
       if (locked) {
         statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold';
         statusBadge.innerHTML = '<i class="fa-solid fa-lock"></i> LOCKED (SELESAI)';
@@ -2339,6 +2348,14 @@
 
         document.getElementById('btn-client-request-renew').classList.toggle('hidden', !isClientRole);
         document.getElementById('btn-coach-unlock-renew').classList.toggle('hidden', isClientRole);
+
+        if (restrictLockedClientView) {
+          const galleryVisible = !document.getElementById('client-subtab-gallery').classList.contains('hidden');
+          const compVisible = !document.getElementById('client-subtab-comparison').classList.contains('hidden');
+          if (!galleryVisible && !compVisible) {
+            switchClientSubTab('gallery');
+          }
+        }
 
         if (btnComplete) {
           btnComplete.disabled = true;
@@ -2391,6 +2408,16 @@
     }
 
     function switchClientSubTab(tab) {
+      const client = getActiveClient();
+      const isClientRole = appState.auth && appState.auth.role === 'client';
+      const locked = client && (client.isLocked || client.completedSessions >= client.totalSessions);
+
+      // Block locked client from switching into workout, guides, or history tabs
+      if (isClientRole && locked && ['workout', 'guides', 'history'].includes(tab)) {
+        tab = 'gallery';
+        showToast('Sesi paket telah habis. Akses dibatasi ke Folder Gallery & Before vs After.', 'info');
+      }
+
       ['workout', 'guides', 'gallery', 'comparison', 'history'].forEach(t => {
         const btn = document.getElementById(`ctab-${t}`);
         const view = document.getElementById(`client-subtab-${t}`);
