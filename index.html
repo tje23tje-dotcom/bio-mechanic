@@ -1440,6 +1440,30 @@
     </div>
   </div>
 
+  <!-- Modal 12: Delete Photo Confirmation -->
+  <div id="modal-delete-photo" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="arch-card rounded-3xl max-w-md w-full p-6 space-y-4 border border-rose-200">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Hapus Foto Progress Ini?</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+            Foto <strong id="delete-photo-target-label" class="text-slate-900">Sesi #1</strong> akan dihapus dari folder gallery. Anda dapat mengunggah foto pengganti kapan saja.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeModal('modal-delete-photo')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button onclick="confirmDeleteGalleryPhoto()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Ya, Hapus Foto</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- =================================================================== -->
   <!-- JAVASCRIPT APPLICATION LOGIC                                        -->
   <!-- =================================================================== -->
@@ -1454,6 +1478,7 @@
     let uploadGalleryContext = { target: 'personal', defaultSession: 1 };
     let pendingDeleteCoachId = null;
     let pendingResetCoachId = null;
+    let pendingDeletePhotoContext = null;
     let deferredPwaPrompt = null;
 
     function isCoachRoleActive() {
@@ -3316,21 +3341,43 @@
         <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50">
           <div class="px-3.5 py-2 bg-white border-b border-slate-200 flex items-center justify-between text-xs font-bold">
             <span class="text-sky-600">${slot.label}</span>
-            <span class="font-mono-num text-slate-500">Sesi #${slot.item.session} • ${slot.item.angle}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-mono-num text-slate-500">Sesi #${slot.item.session} • ${slot.item.angle}</span>
+              <button type="button" onclick="openDeleteGalleryPhotoModal('personal', '${slot.item.id}', 'Sesi #${slot.item.session} (${slot.item.angle})')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold transition-colors flex items-center gap-1" title="Hapus Foto">
+                <i class="fa-solid fa-trash-can"></i>
+                <span>Hapus</span>
+              </button>
+            </div>
           </div>
           <img src="${slot.item.imageUrl}" alt="${slot.label}" class="w-full h-64 object-cover" />
           <div class="p-3 text-xs text-slate-600">${escapeHtml(slot.item.note || '')}</div>
         </div>
-      ` : '').join('');
+      ` : `
+        <div class="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-400">
+          Belum ada foto untuk ${slot.label}
+        </div>
+      `).join('');
 
       gridEl.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(s => {
         const photo = items.find(g => g.session === s);
         return photo ? `
-          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
-            <img src="${photo.imageUrl}" alt="Sesi ${s}" class="w-full h-32 object-cover" />
-            <div class="p-2">
-              <div class="font-mono-num text-[10px] font-bold text-sky-600">Sesi #${s} (${photo.angle})</div>
-              <p class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(photo.note || '')}</p>
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white relative group">
+            <div class="relative">
+              <img src="${photo.imageUrl}" alt="Sesi ${s}" class="w-full h-32 object-cover" />
+              <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
+                <button type="button" onclick="openUploadGalleryModal('personal', ${s})" class="w-7 h-7 rounded-lg bg-slate-900/75 hover:bg-sky-600 text-white text-[11px] flex items-center justify-center shadow-xs transition-colors" title="Ganti Foto Sesi #${s}">
+                  <i class="fa-solid fa-camera-rotate"></i>
+                </button>
+                <button type="button" onclick="openDeleteGalleryPhotoModal('personal', '${photo.id}', 'Sesi #${s} (${photo.angle})')" class="w-7 h-7 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[11px] flex items-center justify-center shadow-xs transition-colors" title="Hapus Foto Sesi #${s}">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+            <div class="p-2 flex items-center justify-between gap-1">
+              <div class="min-w-0">
+                <div class="font-mono-num text-[10px] font-bold text-sky-600">Sesi #${s} (${photo.angle})</div>
+                <p class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(photo.note || '')}</p>
+              </div>
             </div>
           </div>
         ` : `
@@ -4005,7 +4052,15 @@
         <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50">
           <div class="px-3.5 py-2 bg-white border-b border-slate-200 flex items-center justify-between text-xs font-bold">
             <span class="text-rose-600">${slot.label}</span>
-            <span class="font-mono-num text-slate-500">Sesi #${slot.item.session} • ${slot.item.angle}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-mono-num text-slate-500">Sesi #${slot.item.session} • ${slot.item.angle}</span>
+              ${isCoachRole ? `
+                <button type="button" onclick="openDeleteGalleryPhotoModal('client', '${slot.item.id}', 'Sesi #${slot.item.session} (${slot.item.angle})')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold transition-colors flex items-center gap-1" title="Hapus Foto">
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>Hapus</span>
+                </button>
+              ` : ''}
+            </div>
           </div>
           <img src="${slot.item.imageUrl}" alt="${slot.label}" class="w-full h-64 object-cover" />
           <div class="p-3 text-xs text-slate-600">${escapeHtml(slot.item.note || '')}</div>
@@ -4020,8 +4075,20 @@
         const photo = filtered.find(g => g.session === s);
         if (photo) {
           return `
-            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
-              <img src="${photo.imageUrl}" alt="Sesi ${s}" class="w-full h-36 object-cover" />
+            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white relative group">
+              <div class="relative">
+                <img src="${photo.imageUrl}" alt="Sesi ${s}" class="w-full h-36 object-cover" />
+                ${isCoachRole ? `
+                  <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
+                    <button type="button" onclick="openUploadGalleryModal('client', ${s})" class="w-7 h-7 rounded-lg bg-slate-900/75 hover:bg-sky-600 text-white text-[11px] flex items-center justify-center shadow-xs transition-colors" title="Ganti Foto Sesi #${s}">
+                      <i class="fa-solid fa-camera-rotate"></i>
+                    </button>
+                    <button type="button" onclick="openDeleteGalleryPhotoModal('client', '${photo.id}', 'Sesi #${s} (${photo.angle})')" class="w-7 h-7 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[11px] flex items-center justify-center shadow-xs transition-colors" title="Hapus Foto Sesi #${s}">
+                      <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
               <div class="p-2.5">
                 <div class="font-mono-num text-[10px] font-bold text-rose-600">Sesi #${s} • ${photo.angle}</div>
                 <p class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(photo.note || '')}</p>
@@ -4046,6 +4113,39 @@
           </div>
         `;
       }).join('');
+    }
+
+    function openDeleteGalleryPhotoModal(target, photoId, label) {
+      if (!isCoachRoleActive()) return;
+      pendingDeletePhotoContext = { target, photoId, label };
+      const labelEl = document.getElementById('delete-photo-target-label');
+      if (labelEl) labelEl.textContent = label || 'ini';
+      openModal('modal-delete-photo');
+    }
+
+    function confirmDeleteGalleryPhoto() {
+      if (!isCoachRoleActive() || !pendingDeletePhotoContext) {
+        closeModal('modal-delete-photo');
+        return;
+      }
+
+      const { target, photoId, label } = pendingDeletePhotoContext;
+      if (target === 'personal') {
+        appState.personal.gallery = (appState.personal.gallery || []).filter(g => g.id !== photoId);
+        saveState();
+        renderPersonalGallery();
+      } else {
+        const client = getActiveClient();
+        if (client) {
+          client.gallery = (client.gallery || []).filter(g => g.id !== photoId);
+          saveState();
+          renderClientGallery(client);
+        }
+      }
+
+      pendingDeletePhotoContext = null;
+      closeModal('modal-delete-photo');
+      showToast(`Foto ${label} berhasil dihapus dari gallery.`, 'info');
     }
 
     function openUploadGalleryModal(target, sessionNo) {
