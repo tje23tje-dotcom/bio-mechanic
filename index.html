@@ -136,7 +136,7 @@
           <div class="flex items-center gap-2">
             <span class="font-bold tracking-tight text-slate-900 text-base sm:text-lg">BIO-MECHANIC</span>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-600 border border-sky-200/70">
-              V2.6 MULTI-SET
+              V2.7 ACCOUNT SYNC
             </span>
           </div>
           <p class="text-[11px] text-slate-500 hidden md:block">Architectural Precision Fitness &amp; 10-Session PT System</p>
@@ -155,7 +155,7 @@
         </button>
       </div>
 
-      <!-- Right Controls: Theme + User Session Badge + Logout -->
+      <!-- Right Controls: Theme + User Session Badge + Account Settings + Logout -->
       <div class="flex items-center gap-2">
         <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" title="Ganti Tema Latar">
           <button id="btn-theme-white" onclick="setTheme('white')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
@@ -169,10 +169,11 @@
         </div>
 
         <div id="nav-auth-controls" class="hidden flex items-center gap-2">
-          <div id="nav-user-pill" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-700">
+          <button id="btn-nav-coach-account" onclick="openCoachAccountSettingsModal()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-200 text-xs font-semibold text-slate-700 transition-colors" title="Pengaturan Email & Password Akun">
             <span id="nav-user-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="nav-user-label">Coach</span>
-          </div>
+            <i class="fa-solid fa-gear text-[11px] text-slate-400"></i>
+          </button>
           <button onclick="logoutUser()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50/80 hover:bg-rose-100 transition-colors flex items-center gap-1.5" title="Keluar / Ganti Akun">
             <i class="fa-solid fa-right-from-bracket"></i>
             <span class="hidden sm:inline">Keluar</span>
@@ -210,7 +211,7 @@
                 <i class="fa-solid fa-user-tie text-sky-500 mt-0.5"></i>
                 <div>
                   <div class="font-bold text-slate-900">Coach Account</div>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Akses Jurnal Pribadi &amp; kelola Klien PT. Pendaftaran akun baru diatur oleh Coach Utama.</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Hubungkan dengan email pribadimu di menu <strong>Pengaturan Akun</strong> agar mudah mengatur ulang password jika lupa.</p>
                 </div>
               </div>
               <div class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-white/90 border border-slate-200/80">
@@ -224,7 +225,7 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-400 font-mono-num">
-            <span>BIO-MECHANIC V2.6</span>
+            <span>BIO-MECHANIC V2.7</span>
             <span>READY FOR LAUNCH</span>
           </div>
         </div>
@@ -257,7 +258,12 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-semibold text-slate-700">Password</label>
+                <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 hover:underline">
+                  Lupa Password?
+                </button>
+              </div>
               <div class="relative">
                 <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                 <input type="password" id="login-coach-password" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm font-medium focus:outline-none focus:border-sky-400" />
@@ -332,6 +338,10 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openCoachAccountSettingsModal()" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-sky-50 text-slate-800 border border-slate-200 hover:border-sky-300 text-xs sm:text-sm font-semibold shadow-2xs transition-all flex items-center gap-2">
+              <i class="fa-solid fa-user-shield text-sky-500"></i>
+              <span>Pengaturan Akun &amp; Email</span>
+            </button>
             <button onclick="openModal('modal-personal-weight')" class="px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
               <i class="fa-solid fa-scale-balanced"></i>
               <span>Update Berat Badan</span>
@@ -643,7 +653,7 @@
         </div>
       </div>
 
-      <!-- Client Sub-Tabs (Separated Panduan Gerakan so Workout Log stays compact) -->
+      <!-- Client Sub-Tabs -->
       <div class="flex flex-wrap items-center gap-2">
         <button id="ctab-workout" onclick="switchClientSubTab('workout')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-rose-500 text-white shadow-sm transition-all flex items-center gap-2">
           <i class="fa-solid fa-clipboard-list"></i>
@@ -982,7 +992,7 @@
         </div>
       </div>
 
-      <!-- Koreksi Sesi (Jika Klien Batal Tambah Sesi / Koreksi Jumlah Pertemuan) -->
+      <!-- Koreksi Sesi -->
       <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-amber-900"><i class="fa-solid fa-calendar-pen mr-1.5"></i>Edit &amp; Koreksi Sesi Klien</span>
@@ -1210,11 +1220,156 @@
     </div>
   </div>
 
+  <!-- Modal 9: Coach Account & Email/Password Settings (For Logged-In Coach) -->
+  <div id="modal-coach-account-settings" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="arch-card rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 mb-1">ACCOUNT &amp; RECOVERY</span>
+          <h3 class="text-base font-bold text-slate-900">Pengaturan Email &amp; Password Akun Coach</h3>
+          <p class="text-xs text-slate-500">Hubungkan dengan email aslimu agar bisa digunakan untuk login dan pemulihan password.</p>
+        </div>
+        <button onclick="closeModal('modal-coach-account-settings')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tampilan Coach</label>
+          <input type="text" id="settings-coach-name" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Pribadi Terhubung (Untuk Login &amp; Lupa Password)</label>
+          <div class="relative">
+            <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="email" id="settings-coach-email" placeholder="emailkamu@gmail.com" class="w-full rounded-xl border border-slate-200 pl-8 pr-3 py-2 text-xs font-semibold" />
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Gunakan email aktif milikmu sebagai identitas utama login &amp; pemulihan akun.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru (Opsional)</label>
+            <div class="relative">
+              <input type="password" id="settings-coach-new-password" placeholder="Kosongkan jika tetap" class="w-full rounded-xl border border-slate-200 pl-3 pr-9 py-2 text-xs" />
+              <button type="button" onclick="togglePasswordVisibility('settings-coach-new-password')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password Baru</label>
+            <div class="relative">
+              <input type="password" id="settings-coach-confirm-password" placeholder="Ulangi password baru" class="w-full rounded-xl border border-slate-200 pl-3 pr-9 py-2 text-xs" />
+              <button type="button" onclick="togglePasswordVisibility('settings-coach-confirm-password')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-900"><i class="fa-solid fa-key mr-1.5"></i>Pertanyaan Keamanan / PIN Pemulihan</span>
+            <span class="text-[10px] font-semibold text-sky-700">Backup Lupa Password</span>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Kata Kunci Pemulihan (Contoh: Kota lahir / Nama hewan / PIN 6 digit)</label>
+            <input type="text" id="settings-coach-recovery-hint" placeholder="Contoh: Surabaya2026" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono-num" />
+          </div>
+          <p class="text-[11px] text-sky-800 leading-snug">Jika suatu saat lupa password, kamu bisa memverifikasi lewat <strong>Email Terhubung</strong> + <strong>Kata Kunci Pemulihan</strong> ini.</p>
+        </div>
+
+        <div class="pt-1 border-t border-slate-100">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Verifikasi Password Saat Ini <span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <input type="password" id="settings-coach-current-password" placeholder="Masukkan password lama untuk menyimpan" class="w-full rounded-xl border border-slate-200 pl-3 pr-9 py-2 text-xs" />
+            <button type="button" onclick="togglePasswordVisibility('settings-coach-current-password')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p id="settings-coach-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-coach-account-settings')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button onclick="saveCoachAccountSettings()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>Simpan Perubahan Akun</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 10: Forgot / Reset Password Coach (From Login Screen) -->
+  <div id="modal-forgot-password" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="arch-card rounded-3xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 mb-1">ACCOUNT RECOVERY</span>
+          <h3 class="text-base font-bold text-slate-900">Pulihkan / Reset Password Coach</h3>
+          <p class="text-xs text-slate-500">Verifikasi email terdaftar untuk membuat password baru.</p>
+        </div>
+        <button onclick="closeModal('modal-forgot-password')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Step 1: Verify Email -->
+      <div id="forgot-step-1" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Masukkan Email Coach Terdaftar</label>
+          <input type="email" id="forgot-coach-email" placeholder="emailkamu@gmail.com" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+        </div>
+        <p id="forgot-step1-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeModal('modal-forgot-password')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button onclick="verifyCoachEmailForReset()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white">Cek Email Akun</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Verify Recovery Key & Set New Password -->
+      <div id="forgot-step-2" class="hidden space-y-3">
+        <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-900">
+          <div class="font-bold"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Akun Ditemukan: <span id="forgot-found-name">Coach</span></div>
+          <p class="text-[11px] text-emerald-700 mt-0.5">Silakan verifikasi kata kunci pemulihan dan buat password baru.</p>
+        </div>
+
+        <div id="forgot-recovery-field">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Kunci Pemulihan Akun</label>
+          <input type="text" id="forgot-recovery-input" placeholder="Masukkan kata kunci pemulihan" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru</label>
+          <div class="relative">
+            <input type="password" id="forgot-new-password" placeholder="Masukkan password baru" class="w-full rounded-xl border border-slate-200 pl-3 pr-9 py-2 text-xs" />
+            <button type="button" onclick="togglePasswordVisibility('forgot-new-password')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Ulangi Password Baru</label>
+          <input type="password" id="forgot-confirm-password" placeholder="Konfirmasi password baru" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+
+        <p id="forgot-step2-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+
+        <div class="flex justify-between items-center gap-2 pt-1">
+          <button onclick="resetForgotPasswordSteps()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">← Ganti Email</button>
+          <button onclick="completeCoachPasswordReset()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Simpan Password Baru</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- =================================================================== -->
   <!-- JAVASCRIPT APPLICATION LOGIC                                        -->
   <!-- =================================================================== -->
   <script>
-    const STORAGE_KEY = 'biomechanic_state_v26';
+    const STORAGE_KEY = 'biomechanic_state_v27';
     const THEME_KEY = 'biomechanic_theme_v1';
 
     let editingPersonalLogId = null;
@@ -1223,6 +1378,7 @@
     let guideCategoryFilter = 'SEMUA';
     let uploadGalleryContext = { target: 'personal', defaultSession: 1 };
     let pendingDeleteCoachId = null;
+    let pendingResetCoachId = null;
 
     // -------------------------------------------------------------------
     // 1. DEFAULT WORKOUT TEMPLATES (INTERMEDIATE & PEMULA)
@@ -1350,7 +1506,7 @@
     };
 
     // -------------------------------------------------------------------
-    // 2. MOVEMENT GUIDES LIBRARY (GROUPED BY CATEGORY & LEVEL)
+    // 2. MOVEMENT GUIDES LIBRARY
     // -------------------------------------------------------------------
     const GUIDE_CATEGORIES = [
       'SEMUA', 'PUSH DAY', 'PULL DAY', 'LEGS DAY', 'UPPER BODY',
@@ -1358,7 +1514,6 @@
     ];
 
     const MOVEMENT_GUIDES = [
-      // PUSH DAY
       {
         id: 'g-push-1', level: 'INTERMEDIATE', category: 'PUSH DAY',
         name: 'Incline Dumbbell Press', muscle: 'Upper Chest • Anterior Deltoid • Tricep',
@@ -1387,7 +1542,6 @@
         avoid: 'Siku maju-mundur ikut mengayun saat mendorong beban',
         youtubeUrl: 'https://www.youtube.com/results?search_query=cable+tricep+pushdown+rope+shorts'
       },
-      // PULL DAY
       {
         id: 'g-pull-1', level: 'INTERMEDIATE', category: 'PULL DAY',
         name: 'Lat Pulldown (Wide / Neutral Grip)', muscle: 'Latissimus Dorsi • Teres Major',
@@ -1409,7 +1563,6 @@
         avoid: 'Menarik terlalu rendah ke arah dada sehingga didominasi traps',
         youtubeUrl: 'https://www.youtube.com/results?search_query=face+pull+proper+form+shorts'
       },
-      // LEGS DAY
       {
         id: 'g-legs-1', level: 'PEMULA', category: 'LEGS DAY',
         name: 'Goblet Squat (Dumbbell/Kettlebell)', muscle: 'Quadriceps • Glutes • Core',
@@ -1431,7 +1584,6 @@
         avoid: 'Membungkukkan punggung bawah untuk memaksa beban menyentuh lantai',
         youtubeUrl: 'https://www.youtube.com/results?search_query=romanian+deadlift+form+shorts'
       },
-      // UPPER BODY
       {
         id: 'g-upper-1', level: 'INTERMEDIATE', category: 'UPPER BODY',
         name: 'Seated Dumbbell Shoulder Press', muscle: 'Anterior & Medial Deltoid • Tricep',
@@ -1446,7 +1598,6 @@
         avoid: 'Membungkukkan bahu ke depan di akhir fase eksentrik',
         youtubeUrl: 'https://www.youtube.com/results?search_query=seated+cable+row+form+shorts'
       },
-      // LOWER BODY
       {
         id: 'g-lower-1', level: 'INTERMEDIATE', category: 'LOWER BODY',
         name: 'Bulgarian Split Squat', muscle: 'Glutes • Quadriceps • Hip Stabilizers',
@@ -1461,7 +1612,6 @@
         avoid: 'Mengangkat pinggul dari bantalan saat memulai tarikan',
         youtubeUrl: 'https://www.youtube.com/results?search_query=seated+leg+curl+proper+form+shorts'
       },
-      // ARM+SHOULDER+CORE
       {
         id: 'g-asc-1', level: 'INTERMEDIATE', category: 'ARM+SHOULDER+CORE',
         name: 'Incline Dumbbell Bicep Curl', muscle: 'Biceps Brachii (Long Head)',
@@ -1476,7 +1626,6 @@
         avoid: 'Menahan napas atau membiarkan punggung bawah melengkung',
         youtubeUrl: 'https://www.youtube.com/results?search_query=dead+bug+exercise+proper+form+shorts'
       },
-      // FULL BODY
       {
         id: 'g-full-1', level: 'PEMULA', category: 'FULL BODY',
         name: 'Glute Bridge & Core Bracing', muscle: 'Glutes • Hamstrings • Core',
@@ -1484,7 +1633,6 @@
         avoid: 'Mendorong terlalu tinggi hingga punggung bawah nyeri',
         youtubeUrl: 'https://www.youtube.com/results?search_query=glute+bridge+proper+form+shorts'
       },
-      // CARDIO
       {
         id: 'g-cardio-1', level: 'SEMUA', category: 'CARDIO',
         name: 'Incline Treadmill Walk (Zone 2)', muscle: 'Cardiovascular • Glutes • Calves',
@@ -1492,7 +1640,6 @@
         avoid: 'Membungkuk menumpu berat badan pada konsol treadmill',
         youtubeUrl: 'https://www.youtube.com/results?search_query=incline+treadmill+walk+posture+shorts'
       },
-      // STRECHING/YOGA
       {
         id: 'g-stretch-1', level: 'SEMUA', category: 'STRECHING/YOGA',
         name: '90/90 Hip Mobility & Thoracic Opener', muscle: 'Hip Rotators • Thoracic Spine',
@@ -1516,6 +1663,7 @@
             name: 'Coach Irena',
             email: 'irena@biomechanic.id',
             password: '123',
+            recoveryHint: 'Surabaya2026',
             height: 162,
             weight: 59.3,
             goal: 'Kekuatan, Postur & Rekomposisi Tubuh'
@@ -1668,14 +1816,24 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const fallback = getDefaultState();
-        if (!raw) return fallback;
+        if (!raw) {
+          // Migrate from v26 if available
+          const v26Raw = localStorage.getItem('biomechanic_state_v26');
+          if (v26Raw) {
+            const p26 = JSON.parse(v26Raw);
+            if (Array.isArray(p26.coaches)) {
+              p26.coaches = p26.coaches.map(c => ({ recoveryHint: 'Surabaya2026', ...c }));
+            }
+            return { ...fallback, ...p26 };
+          }
+          return fallback;
+        }
         const parsed = JSON.parse(raw);
         if (!parsed.workoutTemplatesByLevel) {
           parsed.workoutTemplatesByLevel = JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL));
         }
-        // Merge any previously stored coaches from older app versions so no coach account is lost
         const mergedCoaches = Array.isArray(parsed.coaches) ? [...parsed.coaches] : [...fallback.coaches];
-        const legacyKeys = ['biomechanic_state_v25', 'biomechanic_state_v24', 'biomechanic_state_v23', 'biomechanic_state_v22', 'biomechanic_state_v21', 'biomechanic_state_v20', 'biomechanic_state_v1'];
+        const legacyKeys = ['biomechanic_state_v26', 'biomechanic_state_v25', 'biomechanic_state_v24', 'biomechanic_state_v23', 'biomechanic_state_v22', 'biomechanic_state_v21', 'biomechanic_state_v20', 'biomechanic_state_v1'];
         for (const k of legacyKeys) {
           const oldRaw = localStorage.getItem(k);
           if (!oldRaw) continue;
@@ -1683,14 +1841,14 @@
             const oldParsed = JSON.parse(oldRaw);
             if (Array.isArray(oldParsed.coaches)) {
               oldParsed.coaches.forEach(oc => {
-                if (oc && oc.email && !mergedCoaches.some(mc => mc.email.toLowerCase() === oc.email.toLowerCase())) {
-                  mergedCoaches.push(oc);
+                if (oc && oc.email && !mergedCoaches.some(mc => mc.id === oc.id || mc.email.toLowerCase() === oc.email.toLowerCase())) {
+                  mergedCoaches.push({ recoveryHint: 'Surabaya2026', ...oc });
                 }
               });
             }
           } catch (_) {}
         }
-        parsed.coaches = mergedCoaches;
+        parsed.coaches = mergedCoaches.map(c => ({ recoveryHint: 'Surabaya2026', ...c }));
         return parsed;
       } catch (e) {
         return getDefaultState();
@@ -1708,7 +1866,7 @@
     }
 
     // -------------------------------------------------------------------
-    // 4. UI HELPERS, THEME & LOGIN HANDLERS
+    // 4. UI HELPERS, THEME, LOGIN & ACCOUNT RECOVERY HANDLERS
     // -------------------------------------------------------------------
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
@@ -1722,7 +1880,7 @@
       el.className = `${colors} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in pointer-events-auto`;
       el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHtml(message)}</span>`;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3400);
+      setTimeout(() => el.remove(), 3600);
     }
 
     function setTheme(theme) {
@@ -1785,7 +1943,7 @@
 
       const coach = (appState.coaches || []).find(c => c.email.trim().toLowerCase() === email && c.password.trim() === pass);
       if (!coach) {
-        errEl.textContent = 'Email atau password Coach tidak cocok.';
+        errEl.textContent = 'Email atau password Coach tidak cocok. Klik "Lupa Password?" jika ingin mengatur ulang.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1804,7 +1962,7 @@
 
       const client = (appState.clients || []).find(c => c.email.trim().toLowerCase() === email && c.password.trim() === pass);
       if (!client) {
-        errEl.textContent = 'Email atau password Klien tidak ditemukan. Cek kembali ejaan email atau daftarkan lewat tab Daftar Klien / akun Coach.';
+        errEl.textContent = 'Email atau password Klien tidak ditemukan. Cek kembali ejaan email atau hubungi Coach kamu.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1829,6 +1987,7 @@
       const clientSec = document.getElementById('section-client');
       const modeSwitcher = document.getElementById('nav-mode-switcher');
       const authControls = document.getElementById('nav-auth-controls');
+      const navAccountBtn = document.getElementById('btn-nav-coach-account');
 
       if (!appState.auth) {
         loginSec.classList.remove('hidden');
@@ -1844,6 +2003,11 @@
       document.getElementById('nav-user-label').textContent = appState.auth.name;
       document.getElementById('nav-user-dot').className =
         appState.auth.role === 'coach' ? 'w-2 h-2 rounded-full bg-sky-500' : 'w-2 h-2 rounded-full bg-rose-500';
+
+      if (navAccountBtn) {
+        navAccountBtn.disabled = appState.auth.role !== 'coach';
+        navAccountBtn.classList.toggle('cursor-pointer', appState.auth.role === 'coach');
+      }
 
       if (appState.auth.role === 'client') {
         modeSwitcher.classList.add('hidden');
@@ -1882,7 +2046,152 @@
     }
 
     // -------------------------------------------------------------------
-    // 4B. MULTI-SET EXERCISE CARD RENDERER (SHARED PERSONAL & CLIENT)
+    // 4A. COACH ACCOUNT SETTINGS (CHANGE EMAIL & PASSWORD) & RECOVERY
+    // -------------------------------------------------------------------
+    function openCoachAccountSettingsModal() {
+      if (!appState.auth || appState.auth.role !== 'coach') return;
+      const coach = (appState.coaches || []).find(c => c.id === appState.auth.userId);
+      if (!coach) return;
+
+      document.getElementById('settings-coach-name').value = coach.name || '';
+      document.getElementById('settings-coach-email').value = coach.email || '';
+      document.getElementById('settings-coach-new-password').value = '';
+      document.getElementById('settings-coach-confirm-password').value = '';
+      document.getElementById('settings-coach-recovery-hint').value = coach.recoveryHint || '';
+      document.getElementById('settings-coach-current-password').value = '';
+      document.getElementById('settings-coach-error').classList.add('hidden');
+      openModal('modal-coach-account-settings');
+    }
+
+    function saveCoachAccountSettings() {
+      if (!appState.auth || appState.auth.role !== 'coach') return;
+      const coach = (appState.coaches || []).find(c => c.id === appState.auth.userId);
+      if (!coach) return;
+
+      const name = document.getElementById('settings-coach-name').value.trim();
+      const email = document.getElementById('settings-coach-email').value.trim().toLowerCase();
+      const newPass = document.getElementById('settings-coach-new-password').value.trim();
+      const confirmPass = document.getElementById('settings-coach-confirm-password').value.trim();
+      const recoveryHint = document.getElementById('settings-coach-recovery-hint').value.trim();
+      const currentPass = document.getElementById('settings-coach-current-password').value.trim();
+      const errEl = document.getElementById('settings-coach-error');
+
+      if (!name || !email) {
+        errEl.textContent = 'Nama Coach dan Email tidak boleh kosong.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!currentPass || currentPass !== coach.password) {
+        errEl.textContent = 'Password saat ini salah. Masukkan password aktifmu untuk menyimpan perubahan.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (newPass && newPass !== confirmPass) {
+        errEl.textContent = 'Konfirmasi password baru tidak sama.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const duplicate = (appState.coaches || []).some(c => c.id !== coach.id && c.email.toLowerCase() === email);
+      if (duplicate) {
+        errEl.textContent = 'Email ini sudah digunakan oleh akun Coach lain.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      coach.name = name;
+      coach.email = email;
+      if (newPass) coach.password = newPass;
+      if (recoveryHint) coach.recoveryHint = recoveryHint;
+
+      appState.auth.name = coach.name;
+      appState.auth.email = coach.email;
+      saveState();
+
+      closeModal('modal-coach-account-settings');
+      applyAuthUIState();
+      showToast('Email, kata kunci pemulihan, dan pengaturan akun Coach berhasil diperbarui!');
+    }
+
+    function openForgotPasswordModal() {
+      resetForgotPasswordSteps();
+      const prefillEmail = document.getElementById('login-coach-email')?.value.trim() || '';
+      document.getElementById('forgot-coach-email').value = prefillEmail;
+      openModal('modal-forgot-password');
+    }
+
+    function resetForgotPasswordSteps() {
+      pendingResetCoachId = null;
+      document.getElementById('forgot-step-1').classList.remove('hidden');
+      document.getElementById('forgot-step-2').classList.add('hidden');
+      document.getElementById('forgot-step1-error').classList.add('hidden');
+      document.getElementById('forgot-step2-error').classList.add('hidden');
+      document.getElementById('forgot-recovery-input').value = '';
+      document.getElementById('forgot-new-password').value = '';
+      document.getElementById('forgot-confirm-password').value = '';
+    }
+
+    function verifyCoachEmailForReset() {
+      const email = document.getElementById('forgot-coach-email').value.trim().toLowerCase();
+      const errEl = document.getElementById('forgot-step1-error');
+      const coach = (appState.coaches || []).find(c => c.email.trim().toLowerCase() === email);
+
+      if (!coach) {
+        errEl.textContent = 'Email tersebut tidak terdaftar di akun Coach mana pun. Pastikan mengetik email yang terhubung.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      pendingResetCoachId = coach.id;
+      document.getElementById('forgot-found-name').textContent = `${coach.name} (${coach.email})`;
+      document.getElementById('forgot-step-1').classList.add('hidden');
+      document.getElementById('forgot-step-2').classList.remove('hidden');
+    }
+
+    function completeCoachPasswordReset() {
+      const coach = (appState.coaches || []).find(c => c.id === pendingResetCoachId);
+      if (!coach) return;
+
+      const recoveryInput = document.getElementById('forgot-recovery-input').value.trim();
+      const newPass = document.getElementById('forgot-new-password').value.trim();
+      const confirmPass = document.getElementById('forgot-confirm-password').value.trim();
+      const errEl = document.getElementById('forgot-step2-error');
+
+      const expectedHint = (coach.recoveryHint || 'Surabaya2026').trim();
+      if (recoveryInput.toLowerCase() !== expectedHint.toLowerCase()) {
+        errEl.textContent = 'Kata kunci pemulihan tidak cocok dengan yang tersimpan di akun.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!newPass || newPass.length < 3) {
+        errEl.textContent = 'Masukkan password baru minimal 3 karakter.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        errEl.textContent = 'Konfirmasi password baru tidak sama.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      coach.password = newPass;
+      saveState();
+
+      document.getElementById('login-coach-email').value = coach.email;
+      document.getElementById('login-coach-password').value = newPass;
+      closeModal('modal-forgot-password');
+      showToast('Password baru berhasil disimpan! Silakan klik Masuk sebagai Coach.');
+    }
+
+    // -------------------------------------------------------------------
+    // 4B. MULTI-SET EXERCISE CARD RENDERER
     // -------------------------------------------------------------------
     function renderMultiSetExerciseCards(containerId, exercises, accent = 'sky') {
       const container = document.getElementById(containerId);
@@ -1984,16 +2293,17 @@
     }
 
     // -------------------------------------------------------------------
-    // 5. MODE PRIBADI LOGIC (JOURNAL, CHART, GALLERY, EDIT/DELETE)
+    // 5. MODE PRIBADI LOGIC
     // -------------------------------------------------------------------
     function renderPersonalSection() {
       const p = appState.personal;
       const coachObj = (appState.coaches || []).find(c => c.id === appState.auth?.userId) || {};
-      const coachName = appState.auth ? appState.auth.name : 'Coach';
-      const coachEmail = appState.auth?.email || '-';
+      const coachName = coachObj.name || appState.auth?.name || 'Coach';
+      const coachEmail = coachObj.email || appState.auth?.email || '-';
       const coachRole = appState.auth?.role === 'coach' ? 'Certified Coach' : 'Personal Account';
       const heightVal = p.height || coachObj.height || 162;
       const goalVal = p.goal || coachObj.goal || 'Kekuatan, Postur & Rekomposisi Tubuh';
+
       document.getElementById('personal-header-title').textContent = `Jurnal Latihan & Rekomposisi — ${coachName}`;
       const subEl = document.getElementById('personal-header-subtitle');
       if (subEl) {
@@ -2006,7 +2316,6 @@
       if (profileEmailEl) profileEmailEl.textContent = coachEmail;
       if (profileRoleEl) profileRoleEl.textContent = coachRole;
 
-      // Show Coach User Management button exclusively for the main owner coach
       const isMainOwnerCoach = appState.auth?.role === 'coach' && appState.auth?.userId === 'coach-irena';
       const btnManageCoaches = document.getElementById('btn-manage-coaches');
       if (btnManageCoaches) btnManageCoaches.classList.toggle('hidden', !isMainOwnerCoach);
@@ -2016,7 +2325,6 @@
       const deltaEl = document.getElementById('personal-weight-delta');
       deltaEl.textContent = diff <= 0 ? `${diff} kg dari awal` : `+${diff} kg dari awal`;
 
-      // Progress from 59.3 toward 55.0 target
       const totalToLose = Math.max(0.1, p.startWeight - p.targetMax);
       const lostSoFar = Math.max(0, p.startWeight - p.currentWeight);
       const pct = Math.min(100, Math.max(5, Math.round((lostSoFar / totalToLose) * 100)));
@@ -2117,6 +2425,7 @@
         name,
         email,
         password,
+        recoveryHint: 'Surabaya2026',
         height,
         weight,
         goal
@@ -2160,7 +2469,6 @@
       const removedName = target ? target.name : 'Coach';
       appState.coaches = (appState.coaches || []).filter(c => c.id !== pendingDeleteCoachId);
 
-      // Reassign any client owned by the removed coach to the main owner coach
       (appState.clients || []).forEach(cl => {
         if (cl.coachId === pendingDeleteCoachId) {
           cl.coachId = 'coach-irena';
@@ -2491,7 +2799,7 @@
     }
 
     // -------------------------------------------------------------------
-    // 6. MODE KLIEN PT LOGIC (10-SESSION TRACKER, AUTO-LOCK, GALLERY)
+    // 6. MODE KLIEN PT LOGIC
     // -------------------------------------------------------------------
     function getActiveClient() {
       return (appState.clients || []).find(c => c.id === appState.selectedClientId) || appState.clients[0];
@@ -2587,54 +2895,6 @@
       showToast(`Data, sesi (${completedSessions}/${totalSessions}) & akun ${name} berhasil diperbarui!`);
     }
 
-    function saveEditedClient() {
-      const client = getActiveClient();
-      if (!client) return;
-
-      const name = document.getElementById('edit-client-name').value.trim();
-      const age = parseInt(document.getElementById('edit-client-age').value, 10) || client.age;
-      const height = parseInt(document.getElementById('edit-client-height').value, 10) || client.height;
-      const weightBefore = parseFloat(document.getElementById('edit-client-weight-before').value);
-      const proteinTarget = parseInt(document.getElementById('edit-client-protein').value, 10) || client.proteinTarget;
-      const goal = document.getElementById('edit-client-goal').value.trim() || client.goal || 'Rekomposisi & Kebugaran Tubuh';
-      const email = document.getElementById('edit-client-email').value.trim().toLowerCase();
-      const password = document.getElementById('edit-client-password').value.trim();
-      const errEl = document.getElementById('edit-client-error');
-
-      if (!name || !email || !password) {
-        errEl.textContent = 'Nama, Email login, dan Password klien tidak boleh kosong.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const duplicateEmail = (appState.clients || []).some(
-        c => c.id !== client.id && c.email.toLowerCase() === email
-      );
-      if (duplicateEmail) {
-        errEl.textContent = 'Email ini sudah digunakan oleh klien lain.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (errEl) errEl.classList.add('hidden');
-
-      client.name = name;
-      client.age = age;
-      client.height = height;
-      if (!isNaN(weightBefore) && weightBefore > 0) {
-        client.metricsBefore.weight = weightBefore;
-      }
-      client.proteinTarget = proteinTarget;
-      client.goal = goal;
-      client.email = email;
-      client.password = password;
-
-      saveState();
-      closeModal('modal-edit-client');
-      renderClientSection();
-      showToast(`Data & kredensial klien ${name} berhasil diperbarui!`);
-    }
-
     function openDeleteClientModal() {
       const client = getActiveClient();
       if (!client) {
@@ -2667,7 +2927,6 @@
       const selector = document.getElementById('client-selector');
       const isClientRole = appState.auth && appState.auth.role === 'client';
 
-      // Populate client selector
       if (!appState.clients || appState.clients.length === 0) {
         selector.innerHTML = `<option value="">Belum ada klien terdaftar</option>`;
         selector.disabled = true;
@@ -2699,7 +2958,6 @@
       document.getElementById('client-cycle-label').textContent = `Siklus ${client.cycle || 1}`;
       document.getElementById('client-session-counter').textContent = `${client.completedSessions} / ${client.totalSessions} Sesi Selesai`;
 
-      // Auto-Lock Evaluation
       const locked = client.isLocked || client.completedSessions >= client.totalSessions;
       client.isLocked = locked;
 
@@ -2708,7 +2966,6 @@
       const btnComplete = document.getElementById('btn-complete-client-session');
       const btnAddPhoto = document.getElementById('btn-client-add-photo');
 
-      // Restrict Client tabs when program is locked (only Gallery & Before vs After visible for Client role)
       const restrictLockedClientView = isClientRole && locked;
       const tabWorkout = document.getElementById('ctab-workout');
       const tabGuides = document.getElementById('ctab-guides');
@@ -2755,7 +3012,6 @@
         if (btnAddPhoto) btnAddPhoto.classList.remove('hidden');
       }
 
-      // Render Session Grid Pills
       const grid = document.getElementById('client-session-grid');
       grid.innerHTML = Array.from({ length: client.totalSessions }, (_, i) => i + 1).map(num => {
         const done = num <= client.completedSessions;
@@ -2789,7 +3045,6 @@
       const isClientRole = appState.auth && appState.auth.role === 'client';
       const locked = client && (client.isLocked || client.completedSessions >= client.totalSessions);
 
-      // Block locked client from switching into workout, guides, or history tabs
       if (isClientRole && locked && ['workout', 'guides', 'history'].includes(tab)) {
         tab = 'gallery';
         showToast('Sesi paket telah habis. Akses dibatasi ke Folder Gallery & Before vs After.', 'info');
@@ -2920,7 +3175,6 @@
       showToast('Ringkasan sesi berhasil disalin untuk WhatsApp!');
     }
 
-    // Manual Session Controls (8 - 64 Sessions) & Renewal
     function addExtraClientSessions() {
       const client = getActiveClient();
       if (!client) return;
@@ -3028,7 +3282,6 @@
       showToast(`Klien ${name} berhasil didaftarkan dengan paket 10x pertemuan!`);
     }
 
-    // Movement Guides (Grouped by Level & Workout Split + YouTube Shorts)
     function setGuideLevelFilter(level) {
       guideLevelFilter = level;
       ['ALL', 'INTERMEDIATE', 'PEMULA'].forEach(lv => {
@@ -3148,7 +3401,6 @@
       renderMovementGuides(client);
     }
 
-    // Client Gallery
     function setGalleryFilter(angle) {
       galleryAngleFilter = angle;
       ['ALL', 'Front', 'Side', 'Back'].forEach(a => {
@@ -3264,7 +3516,6 @@
       }
     }
 
-    // Client Before vs After Metrics
     function renderClientMetrics(client) {
       const grid = document.getElementById('client-metrics-grid');
       if (!grid || !client) return;
@@ -3328,7 +3579,6 @@
       showToast('Data antropometri After klien berhasil diperbarui!');
     }
 
-    // Client Session History
     function renderClientHistory(client) {
       const list = document.getElementById('client-history-list');
       const sessions = client.sessions || [];
