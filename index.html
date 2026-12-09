@@ -967,6 +967,38 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1">Target Latihan Klien</label>
           <input type="text" id="edit-client-goal" placeholder="Contoh: Rekomposisi tubuh, naikkan kekuatan squat & hip thrust" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium" />
         </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Login Klien</label>
+          <input type="email" id="edit-client-email" placeholder="klien@email.com" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password Login Klien</label>
+          <div class="relative">
+            <input type="password" id="edit-client-password" class="w-full rounded-xl border border-slate-200 pl-3 pr-9 py-2 text-xs font-mono-num" />
+            <button type="button" onclick="togglePasswordVisibility('edit-client-password')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Koreksi Sesi (Jika Klien Batal Tambah Sesi / Koreksi Jumlah Pertemuan) -->
+      <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-900"><i class="fa-solid fa-calendar-pen mr-1.5"></i>Edit &amp; Koreksi Sesi Klien</span>
+          <span class="text-[10px] font-semibold text-amber-700">Batal tambah sesi / revisi kuota</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Sesi Selesai Saat Ini</label>
+            <input type="number" id="edit-client-completed-sessions" min="0" max="64" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono-num font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Total Kuota Sesi (1–64)</label>
+            <input type="number" id="edit-client-total-sessions" min="1" max="64" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono-num font-bold" />
+          </div>
+        </div>
+        <p class="text-[11px] text-amber-800 leading-snug">Gunakan kolom ini untuk mengurangi kembali total kuota jika klien membatalkan tambahan sesi, atau mengoreksi sesi selesai.</p>
       </div>
 
       <p id="edit-client-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
@@ -2479,11 +2511,80 @@
       document.getElementById('edit-client-goal').value = client.goal || '';
       document.getElementById('edit-client-email').value = client.email || '';
       const passInput = document.getElementById('edit-client-password');
-      passInput.type = 'password';
-      passInput.value = client.password || '';
+      if (passInput) {
+        passInput.type = 'password';
+        passInput.value = client.password || '';
+      }
+      document.getElementById('edit-client-completed-sessions').value = client.completedSessions ?? 0;
+      document.getElementById('edit-client-total-sessions').value = client.totalSessions ?? 10;
       const errEl = document.getElementById('edit-client-error');
       if (errEl) errEl.classList.add('hidden');
       openModal('modal-edit-client');
+    }
+
+    function saveEditedClient() {
+      const client = getActiveClient();
+      if (!client) return;
+
+      const name = document.getElementById('edit-client-name').value.trim();
+      const age = parseInt(document.getElementById('edit-client-age').value, 10) || client.age;
+      const height = parseInt(document.getElementById('edit-client-height').value, 10) || client.height;
+      const weightBefore = parseFloat(document.getElementById('edit-client-weight-before').value);
+      const proteinTarget = parseInt(document.getElementById('edit-client-protein').value, 10) || client.proteinTarget;
+      const goal = document.getElementById('edit-client-goal').value.trim() || client.goal || 'Rekomposisi & Kebugaran Tubuh';
+      const email = document.getElementById('edit-client-email').value.trim().toLowerCase();
+      const password = document.getElementById('edit-client-password').value.trim();
+      const completedSessions = parseInt(document.getElementById('edit-client-completed-sessions').value, 10);
+      const totalSessions = parseInt(document.getElementById('edit-client-total-sessions').value, 10);
+      const errEl = document.getElementById('edit-client-error');
+
+      if (!name || !email || !password) {
+        errEl.textContent = 'Nama, Email login, dan Password klien tidak boleh kosong.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (isNaN(totalSessions) || totalSessions < 1 || totalSessions > 64) {
+        errEl.textContent = 'Total kuota sesi harus berada di antara 1 sampai 64 sesi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (isNaN(completedSessions) || completedSessions < 0 || completedSessions > totalSessions) {
+        errEl.textContent = 'Sesi selesai tidak boleh kurang dari 0 atau melebihi total kuota sesi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const duplicateEmail = (appState.clients || []).some(
+        c => c.id !== client.id && c.email.toLowerCase() === email
+      );
+      if (duplicateEmail) {
+        errEl.textContent = 'Email ini sudah digunakan oleh klien lain.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+
+      client.name = name;
+      client.age = age;
+      client.height = height;
+      if (!isNaN(weightBefore) && weightBefore > 0) {
+        client.metricsBefore.weight = weightBefore;
+      }
+      client.proteinTarget = proteinTarget;
+      client.goal = goal;
+      client.email = email;
+      client.password = password;
+      client.completedSessions = completedSessions;
+      client.totalSessions = totalSessions;
+      client.isLocked = client.completedSessions >= client.totalSessions;
+
+      saveState();
+      closeModal('modal-edit-client');
+      renderClientSection();
+      showToast(`Data, sesi (${completedSessions}/${totalSessions}) & akun ${name} berhasil diperbarui!`);
     }
 
     function saveEditedClient() {
