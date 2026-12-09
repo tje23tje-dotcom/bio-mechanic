@@ -479,7 +479,7 @@
           </div>
 
           <!-- Date, 24h Time & Focus -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Latihan</label>
               <input type="date" id="personal-date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num font-medium focus:outline-none focus:border-sky-400" />
@@ -489,9 +489,16 @@
               <input type="time" id="personal-time" value="06:00" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num font-medium focus:outline-none focus:border-sky-400" />
             </div>
             <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Level Kelas</label>
+              <select id="personal-level" onchange="onPersonalFocusChange()" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-xs font-bold text-sky-700 focus:outline-none focus:border-sky-400">
+                <option value="INTERMEDIATE" selected>KELAS INTERMEDIATE</option>
+                <option value="PEMULA">KELAS PEMULA</option>
+              </select>
+            </div>
+            <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label class="block text-xs font-semibold text-slate-700">Fokus Otot / Sesi</label>
-                <button type="button" onclick="saveCurrentPersonalAsTemplate()" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700" title="Simpan susunan gerakan sebagai template kategori ini">
+                <button type="button" onclick="saveCurrentPersonalAsTemplate()" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700" title="Simpan susunan gerakan sebagai template kategori & level ini">
                   <i class="fa-solid fa-bookmark mr-0.5"></i> Simpan Format
                 </button>
               </div>
@@ -717,11 +724,19 @@
         </div>
 
         <!-- Check-In & Category Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Level Kelas Program</label>
+            <select id="client-workout-level" onchange="onClientWorkoutCategoryChange()" class="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-xs font-bold text-sky-700 focus:outline-none focus:border-sky-400">
+              <option value="INTERMEDIATE" selected>KELAS INTERMEDIATE</option>
+              <option value="PEMULA">KELAS PEMULA</option>
+            </select>
+          </div>
+
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label class="block text-xs font-semibold text-slate-700">Judul Latihan Hari Ini</label>
-              <button type="button" onclick="saveCurrentClientWorkoutAsTemplate()" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700" title="Simpan format gerakan ini untuk kategori terpilih">
+              <button type="button" onclick="saveCurrentClientWorkoutAsTemplate()" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700" title="Simpan format gerakan ini untuk level & kategori terpilih">
                 <i class="fa-solid fa-bookmark mr-0.5"></i> Simpan Format
               </button>
             </div>
@@ -803,12 +818,24 @@
       <div id="client-subtab-guides" class="hidden arch-card rounded-3xl p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h3 class="text-lg font-bold text-slate-900">Panduan Gerakan Sebelum Sesi</h3>
-            <p class="text-xs text-slate-500">Cek ciri postur yang benar dan tonton referensi gerakan di YouTube Shorts.</p>
+            <h3 class="text-lg font-bold text-slate-900">Panduan Gerakan per Kelas &amp; Kategori Latihan</h3>
+            <p class="text-xs text-slate-500">Pilih level kelas (Intermediate / Pemula) dan kelompok latihan untuk melihat ciri postur benar, istirahat, dan YouTube Shorts.</p>
           </div>
-          <span id="guide-checked-count" class="font-mono-num text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">0/4 Dipahami</span>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs font-bold">
+              <button type="button" id="glevel-ALL" onclick="setGuideLevelFilter('ALL')" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-xs">Semua Kelas</button>
+              <button type="button" id="glevel-INTERMEDIATE" onclick="setGuideLevelFilter('INTERMEDIATE')" class="px-2.5 py-1 rounded-lg text-slate-600">Intermediate</button>
+              <button type="button" id="glevel-PEMULA" onclick="setGuideLevelFilter('PEMULA')" class="px-2.5 py-1 rounded-lg text-slate-600">Pemula</button>
+            </div>
+            <span id="guide-checked-count" class="font-mono-num text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">0/0 Dipahami</span>
+          </div>
         </div>
-        <div id="movement-guides-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+        <!-- Category Filter Pills -->
+        <div id="guide-category-tabs" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
+
+        <!-- Grouped Movement Guide Cards -->
+        <div id="movement-guides-list" class="space-y-6"></div>
       </div>
 
       <!-- CLIENT SUB-TAB 3: FOLDER GALLERY (SESI 1 - N) -->
@@ -1061,199 +1088,9 @@
     const THEME_KEY = 'bio_mechanic_theme';
 
     // -------------------------------------------------------------------
-    // 1. DEFAULT WORKOUT TEMPLATES (EXACT 9 CATEGORIES)
+    // 1. DEFAULT WORKOUT TEMPLATES (INTERMEDIATE & PEMULA - FULL MENUS)
     // -------------------------------------------------------------------
-    const DEFAULT_WORKOUT_TEMPLATES = {
-      'PUSH DAY': [
-        {
-          name: 'Incline Dumbbell Chest Press',
-          setsList: [
-            { weight: '8 kg', reps: '12x' },
-            { weight: '10 kg', reps: '10x' },
-            { weight: '10 kg', reps: '10x' }
-          ],
-          note: 'Tarik belikat ke belakang, siku 45 derajat dari badan.'
-        },
-        {
-          name: 'Seated Dumbbell Shoulder Press',
-          setsList: [
-            { weight: '6 kg', reps: '12x' },
-            { weight: '7 kg', reps: '10x' },
-            { weight: '7 kg', reps: '10x' }
-          ],
-          note: 'Kencangkan core agar punggung bawah tidak melengkung berlebih.'
-        },
-        {
-          name: 'Machine Chest Fly / Pec Deck',
-          setsList: [
-            { weight: '15 kg', reps: '12x' },
-            { weight: '20 kg', reps: '12x' },
-            { weight: '20 kg', reps: '10x' }
-          ],
-          note: 'Kontrol fase membuka dada selama 2 detik.'
-        },
-        {
-          name: 'Cable Tricep Rope Pushdown',
-          setsList: [
-            { weight: '10 kg', reps: '15x' },
-            { weight: '12.5 kg', reps: '12x' },
-            { weight: '12.5 kg', reps: '12x' }
-          ],
-          note: 'Kunci siku di samping rusuk, buka tali penuh di bawah.'
-        }
-      ],
-      'PULL DAY': [
-        {
-          name: 'Lat Pulldown',
-          setsList: [
-            { weight: '15 kg', reps: '10x' },
-            { weight: '15 kg', reps: '10x' },
-            { weight: '15 kg', reps: '8x' }
-          ],
-          note: 'Turunkan bahu sebelum menarik bar ke dada atas. Sesi berikutnya bisa naik 17.5 kg.'
-        },
-        {
-          name: 'Seated Cable Row',
-          setsList: [
-            { weight: '20 kg', reps: '12x' },
-            { weight: '25 kg', reps: '10x' },
-            { weight: '25 kg', reps: '10x' }
-          ],
-          note: 'Tarik siku ke arah pinggang, jaga dada tetap tegak.'
-        },
-        {
-          name: 'Cable Face Pull',
-          setsList: [
-            { weight: '10 kg', reps: '15x' },
-            { weight: '12.5 kg', reps: '15x' },
-            { weight: '12.5 kg', reps: '12x' }
-          ],
-          note: 'Tarik ke arah dahi sambil rotasi eksternal bahu.'
-        },
-        {
-          name: 'Dumbbell Bicep Curl',
-          setsList: [
-            { weight: '5 kg', reps: '12x' },
-            { weight: '6 kg', reps: '10x' },
-            { weight: '6 kg', reps: '10x' }
-          ],
-          note: 'Hindari mengayun bahu saat mengangkat dumbbell.'
-        }
-      ],
-      'LEGS DAY': [
-        {
-          name: 'Goblet Squat',
-          setsList: [
-            { weight: '10 kg', reps: '15x' },
-            { weight: '10 kg', reps: '15x' },
-            { weight: '12 kg', reps: '12x' }
-          ],
-          note: 'Tumit menapak penuh, lutut sejajar arah jari kaki.'
-        },
-        {
-          name: 'Leg Press Machine',
-          setsList: [
-            { weight: '40 kg', reps: '12x' },
-            { weight: '50 kg', reps: '12x' },
-            { weight: '50 kg', reps: '10x' }
-          ],
-          note: 'Jangan mengunci lutut (hyperextension) saat mendorong ke atas.'
-        },
-        {
-          name: 'Seated / Lying Leg Curl',
-          setsList: [
-            { weight: '15 kg', reps: '12x' },
-            { weight: '20 kg', reps: '12x' },
-            { weight: '20 kg', reps: '10x' }
-          ],
-          note: 'Pinggul menempel rapat di bantalan, tahan 1 detik di kontraksi bawah.'
-        },
-        {
-          name: 'Leg Extension + Standing Calf Raise',
-          setsList: [
-            { weight: '15 kg', reps: '15x' },
-            { weight: '20 kg', reps: '15x' },
-            { weight: '20 kg', reps: '12x' }
-          ],
-          note: 'Kontraksi penuh quads di atas, lanjut betis tempo lambat.'
-        }
-      ],
-      'UPPER BODY': [
-        {
-          name: 'Lat Pulldown (Wide / Neutral Grip)',
-          setsList: [
-            { weight: '20 kg', reps: '12x' },
-            { weight: '25 kg', reps: '10x' },
-            { weight: '25 kg', reps: '10x' }
-          ],
-          note: 'Fokus tarik dari siku, bukan pergelangan tangan.'
-        },
-        {
-          name: 'Incline Dumbbell Press',
-          setsList: [
-            { weight: '8 kg', reps: '12x' },
-            { weight: '10 kg', reps: '10x' },
-            { weight: '10 kg', reps: '10x' }
-          ],
-          note: 'Jaga pergelangan tangan lurus di atas siku.'
-        },
-        {
-          name: 'One-Arm Dumbbell Row',
-          setsList: [
-            { weight: '8 kg', reps: '12x' },
-            { weight: '10 kg', reps: '10x' },
-            { weight: '10 kg', reps: '10x' }
-          ],
-          note: 'Punggung rata sejajar lantai, hindari memutar pinggul.'
-        },
-        {
-          name: 'Dumbbell Lateral Raise',
-          setsList: [
-            { weight: '4 kg', reps: '15x' },
-            { weight: '5 kg', reps: '12x' },
-            { weight: '5 kg', reps: '12x' }
-          ],
-          note: 'Angkat setinggi bahu dengan siku sedikit ditekuk.'
-        }
-      ],
-      'LOWER BODY': [
-        {
-          name: 'Hip Thrust Machine / Barbell',
-          setsList: [
-            { weight: '20 kg', reps: '12x' },
-            { weight: '30 kg', reps: '12x' },
-            { weight: '35 kg', reps: '10x' }
-          ],
-          note: 'Chin tucked (dagu menunduk), posterior pelvic tilt di puncak.'
-        },
-        {
-          name: 'Dumbbell Romanian Deadlift (RDL)',
-          setsList: [
-            { weight: '10 kg', reps: '12x' },
-            { weight: '12 kg', reps: '10x' },
-            { weight: '12 kg', reps: '10x' }
-          ],
-          note: 'Dorong pinggul ke belakang hingga hamstring teregang maksimal.'
-        },
-        {
-          name: 'Bulgarian Split Squat',
-          setsList: [
-            { weight: 'Bodyweight', reps: '10x/sisi' },
-            { weight: '6 kg', reps: '10x/sisi' },
-            { weight: '6 kg', reps: '10x/sisi' }
-          ],
-          note: 'Condongkan torso sedikit ke depan untuk aktivasi glutes.'
-        },
-        {
-          name: 'Seated Hip Abduction',
-          setsList: [
-            { weight: '25 kg', reps: '15x' },
-            { weight: '30 kg', reps: '15x' },
-            { weight: '35 kg', reps: '12x' }
-          ],
-          note: 'Kontrol fase menutup lutut secara perlahan.'
-        }
-      ],
+    const SHARED_EXTRA_TEMPLATES = {
       'ARM+SHOULDER+CORE': [
         {
           name: 'Dumbbell Lateral Raise',
@@ -1262,7 +1099,7 @@
             { weight: '5 kg', reps: '12x' },
             { weight: '5 kg', reps: '12x' }
           ],
-          note: 'Jangan mengangkat bahu ke arah telinga (shrugging).'
+          note: 'Istirahat 60 detik. Jangan mengangkat bahu ke arah telinga (shrugging).'
         },
         {
           name: 'Hammer Curl + Overhead Tricep Extension',
@@ -1271,7 +1108,7 @@
             { weight: '6 kg', reps: '12x' },
             { weight: '6 kg', reps: '10x' }
           ],
-          note: 'Superset lengan dengan jeda istirahat 45 detik.'
+          note: 'Superset lengan dengan jeda istirahat 60 detik.'
         },
         {
           name: 'Dead Bug (Core Anti-Extension)',
@@ -1280,7 +1117,7 @@
             { weight: 'Bodyweight', reps: '12x/sisi' },
             { weight: 'Bodyweight', reps: '12x/sisi' }
           ],
-          note: 'Tempelkan punggung bawah rapat ke matras selama gerakan.'
+          note: 'Istirahat 45 detik. Tempelkan punggung bawah rapat ke matras selama gerakan.'
         },
         {
           name: 'Forearm Plank + Cable Pallof Press',
@@ -1289,7 +1126,7 @@
             { weight: '7.5 kg', reps: '12x/sisi' },
             { weight: '7.5 kg', reps: '12x/sisi' }
           ],
-          note: 'Buang napas penuh saat menahan posisi stabilitas core.'
+          note: 'Istirahat 45–60 detik. Buang napas penuh saat menahan stabilitas core.'
         }
       ],
       'FULL BODY': [
@@ -1300,7 +1137,7 @@
             { weight: '12 kg', reps: '12x' },
             { weight: '12 kg', reps: '10x' }
           ],
-          note: 'Bracing perut sebelum turun, jaga dada tetap tegak.'
+          note: 'Istirahat 75–90 detik. Bracing perut sebelum turun, jaga dada tetap tegak.'
         },
         {
           name: 'Lat Pulldown',
@@ -1309,7 +1146,7 @@
             { weight: '25 kg', reps: '10x' },
             { weight: '25 kg', reps: '10x' }
           ],
-          note: 'Tarik bar ke klavikula dengan bahu tertekan ke bawah.'
+          note: 'Istirahat 75–90 detik. Tarik bar ke klavikula dengan bahu tertekan ke bawah.'
         },
         {
           name: 'Dumbbell Bench Press / Push-Up',
@@ -1318,7 +1155,7 @@
             { weight: '8 kg', reps: '12x' },
             { weight: '10 kg', reps: '10x' }
           ],
-          note: 'Kontrol beban penuh di dasar gerakan.'
+          note: 'Istirahat 75 detik. Kontrol beban penuh di dasar gerakan.'
         },
         {
           name: 'Hip Thrust Machine + Plank',
@@ -1327,7 +1164,7 @@
             { weight: '30 kg', reps: '12x' },
             { weight: 'Bodyweight', reps: '45 detik' }
           ],
-          note: 'Akhiri sesi dengan aktivasi glutes dan stabilitas core.'
+          note: 'Istirahat 60 detik. Akhiri sesi dengan aktivasi glutes dan stabilitas core.'
         }
       ],
       'CARDIO': [
@@ -1376,72 +1213,1543 @@
       ]
     };
 
+    const DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL = {
+      'INTERMEDIATE': {
+        'PUSH DAY': [
+          {
+            name: 'Incline Dumbbell Press',
+            setsList: [
+              { weight: '10 kg', reps: '10x' },
+              { weight: '12 kg', reps: '9x' },
+              { weight: '12 kg', reps: '8x' },
+              { weight: '12 kg', reps: '8x' }
+            ],
+            note: '3–4 set × 8–10 reps | Istirahat: 2 menit. Rapatkan belikat, siku 45° dari badan.'
+          },
+          {
+            name: 'Flat Barbell / Machine Chest Press',
+            setsList: [
+              { weight: '25 kg', reps: '12x' },
+              { weight: '30 kg', reps: '10x' },
+              { weight: '30 kg', reps: '8x' }
+            ],
+            note: '3 set × 8–12 reps | Istirahat: 90 detik–2 menit. Kontrol fase turun 2 detik.'
+          },
+          {
+            name: 'Seated Dumbbell Shoulder Press',
+            setsList: [
+              { weight: '8 kg', reps: '12x' },
+              { weight: '9 kg', reps: '10x' },
+              { weight: '9 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 90 detik. Kunci core agar pinggang tidak melengkung.'
+          },
+          {
+            name: 'Cable / Dumbbell Lateral Raise',
+            setsList: [
+              { weight: '5 kg', reps: '15x' },
+              { weight: '6 kg', reps: '14x' },
+              { weight: '6 kg', reps: '12x' },
+              { weight: '6 kg', reps: '12x' }
+            ],
+            note: '4 set × 12–15 reps | Istirahat: 60 detik. Angkat setinggi garis bahu tanpa shrug.'
+          },
+          {
+            name: 'Cable Tricep Pushdown (Rope/Bar)',
+            setsList: [
+              { weight: '12.5 kg', reps: '15x' },
+              { weight: '15 kg', reps: '12x' },
+              { weight: '15 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Kunci siku rapat di samping rusuk.'
+          },
+          {
+            name: 'Overhead Cable Tricep Extension',
+            setsList: [
+              { weight: '10 kg', reps: '12x' },
+              { weight: '12.5 kg', reps: '10x' },
+              { weight: '12.5 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 60 detik. Regangkan long head tricep di belakang kepala.'
+          }
+        ],
+        'PULL DAY': [
+          {
+            name: 'Lat Pulldown (Wide / Neutral Grip)',
+            setsList: [
+              { weight: '25 kg', reps: '12x' },
+              { weight: '30 kg', reps: '10x' },
+              { weight: '30 kg', reps: '10x' },
+              { weight: '30 kg', reps: '8x' }
+            ],
+            note: '3–4 set × 8–12 reps | Istirahat: 90 detik–2 menit. Turunkan bahu sebelum menarik bar ke dada atas.'
+          },
+          {
+            name: 'Seated Cable Row / Chest-Supported Row',
+            setsList: [
+              { weight: '25 kg', reps: '12x' },
+              { weight: '30 kg', reps: '10x' },
+              { weight: '30 kg', reps: '8x' }
+            ],
+            note: '3 set × 8–12 reps | Istirahat: 90 detik. Tarik siku ke arah pinggang, dada tegak.'
+          },
+          {
+            name: 'Single-Arm Dumbbell Row',
+            setsList: [
+              { weight: '10 kg', reps: '12x/sisi' },
+              { weight: '12 kg', reps: '10x/sisi' },
+              { weight: '12 kg', reps: '10x/sisi' }
+            ],
+            note: '3 set × 10–12 reps/sisi | Istirahat: 60–90 detik. Punggung rata tanpa memutar pinggul.'
+          },
+          {
+            name: 'Reverse Pec Deck Fly / Face Pull',
+            setsList: [
+              { weight: '12.5 kg', reps: '15x' },
+              { weight: '15 kg', reps: '12x' },
+              { weight: '15 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Fokus aktivasi rear delts & bahu belakang.'
+          },
+          {
+            name: 'Incline Dumbbell Bicep Curl',
+            setsList: [
+              { weight: '6 kg', reps: '12x' },
+              { weight: '7 kg', reps: '10x' },
+              { weight: '7 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 60 detik. Posisi bangku 45–60°, regangan penuh di bawah.'
+          },
+          {
+            name: 'Hammer Curl',
+            setsList: [
+              { weight: '6 kg', reps: '15x' },
+              { weight: '7 kg', reps: '12x' },
+              { weight: '7 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Grip netral tanpa mengayunkan siku.'
+          }
+        ],
+        'LEGS DAY': [
+          {
+            name: 'Goblet Squat / Barbell Back Squat',
+            setsList: [
+              { weight: '14 kg', reps: '10x' },
+              { weight: '16 kg', reps: '10x' },
+              { weight: '16 kg', reps: '8x' },
+              { weight: '16 kg', reps: '8x' }
+            ],
+            note: '3–4 set × 8–10 reps | Istirahat: 2 menit. Bracing perut, tumit menapak penuh.'
+          },
+          {
+            name: 'Barbell / Machine Hip Thrust',
+            setsList: [
+              { weight: '35 kg', reps: '12x' },
+              { weight: '40 kg', reps: '10x' },
+              { weight: '45 kg', reps: '8x' },
+              { weight: '45 kg', reps: '8x' }
+            ],
+            note: '3–4 set × 8–12 reps | Istirahat: 90 detik–2 menit. Hold 1 detik di puncak, chin tucked.'
+          },
+          {
+            name: 'Romanian Deadlift (Dumbbell/Barbell)',
+            setsList: [
+              { weight: '12 kg', reps: '12x' },
+              { weight: '14 kg', reps: '10x' },
+              { weight: '14 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 90 detik. Dorong pinggul lurus ke belakang, punggung netral.'
+          },
+          {
+            name: 'Seated / Lying Leg Curl Machine',
+            setsList: [
+              { weight: '20 kg', reps: '15x' },
+              { weight: '25 kg', reps: '12x' },
+              { weight: '25 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Pinggul menempel rapat di bantalan.'
+          },
+          {
+            name: 'Hip Abduction & Adduction Machine',
+            setsList: [
+              { weight: '30 kg', reps: '15x' },
+              { weight: '35 kg', reps: '12x' },
+              { weight: '35 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Tempo terkontrol saat membuka & menutup.'
+          },
+          {
+            name: 'Standing / Seated Calf Raises',
+            setsList: [
+              { weight: '20 kg', reps: '20x' },
+              { weight: '25 kg', reps: '18x' },
+              { weight: '25 kg', reps: '15x' },
+              { weight: '25 kg', reps: '15x' }
+            ],
+            note: '4 set × 15–20 reps | Istirahat: 45–60 detik. Jeda 1 detik di puncak jinjit & regangan bawah.'
+          }
+        ],
+        'UPPER BODY': [
+          {
+            name: 'Flat Dumbbell / Machine Chest Press',
+            setsList: [
+              { weight: '10 kg', reps: '12x' },
+              { weight: '12 kg', reps: '10x' },
+              { weight: '12 kg', reps: '8x' }
+            ],
+            note: '3 set × 8–12 reps | Istirahat: 90 detik. Fokus stabilitas belikat & jalur dorong.'
+          },
+          {
+            name: 'Lat Pulldown / Assisted Pull-Up',
+            setsList: [
+              { weight: '25 kg', reps: '12x' },
+              { weight: '30 kg', reps: '10x' },
+              { weight: '30 kg', reps: '8x' }
+            ],
+            note: '3 set × 8–12 reps | Istirahat: 90 detik. Tarik siku ke bawah menuju pinggang.'
+          },
+          {
+            name: 'Machine / Dumbbell Shoulder Press',
+            setsList: [
+              { weight: '8 kg', reps: '12x' },
+              { weight: '9 kg', reps: '10x' },
+              { weight: '9 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 90 detik. Siku sedikit di depan garis bahu.'
+          },
+          {
+            name: 'Chest-Supported Machine Row',
+            setsList: [
+              { weight: '25 kg', reps: '12x' },
+              { weight: '30 kg', reps: '10x' },
+              { weight: '30 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 90 detik. Dada menempel bantalan untuk isolasi mid-back.'
+          },
+          {
+            name: 'Dumbbell Lateral Raise',
+            setsList: [
+              { weight: '5 kg', reps: '15x' },
+              { weight: '6 kg', reps: '12x' },
+              { weight: '6 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Kontrol penuh fase turun.'
+          },
+          {
+            name: 'Superset: Cable Bicep Curl + Tricep Pushdown',
+            setsList: [
+              { weight: '12.5 kg', reps: '15x' },
+              { weight: '15 kg', reps: '12x' },
+              { weight: '15 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Selesaikan curl langsung lanjut tricep.'
+          }
+        ],
+        'LOWER BODY': [
+          {
+            name: 'Bulgarian Split Squat / Walking Lunges',
+            setsList: [
+              { weight: '6 kg', reps: '10x/kaki' },
+              { weight: '8 kg', reps: '10x/kaki' },
+              { weight: '8 kg', reps: '10x/kaki' }
+            ],
+            note: '3 set × 10 reps/kaki | Istirahat: 90 detik. Torso sedikit condong ke depan untuk glutes.'
+          },
+          {
+            name: 'Hip Thrust Machine / Kas Glute Bridge',
+            setsList: [
+              { weight: '35 kg', reps: '12x' },
+              { weight: '40 kg', reps: '12x' },
+              { weight: '45 kg', reps: '10x' },
+              { weight: '45 kg', reps: '10x' }
+            ],
+            note: '3–4 set × 10–12 reps | Istirahat: 90 detik. Fokus penuh pada kontraksi puncak glutes.'
+          },
+          {
+            name: 'Leg Extension Machine',
+            setsList: [
+              { weight: '20 kg', reps: '15x' },
+              { weight: '25 kg', reps: '12x' },
+              { weight: '25 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Hold 1 detik saat lutut lurus di atas.'
+          },
+          {
+            name: 'Seated / Lying Leg Curl Machine',
+            setsList: [
+              { weight: '20 kg', reps: '15x' },
+              { weight: '25 kg', reps: '12x' },
+              { weight: '25 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Kontrol fase eksentrik 2–3 detik.'
+          },
+          {
+            name: 'Cable Glute Kickback / Hip Abduction',
+            setsList: [
+              { weight: '10 kg', reps: '15x/sisi' },
+              { weight: '12.5 kg', reps: '15x/sisi' },
+              { weight: '12.5 kg', reps: '15x/sisi' }
+            ],
+            note: '3 set × 15 reps | Istirahat: 60 detik. Kunci pinggul tetap menghadap ke depan.'
+          },
+          {
+            name: 'Dead Bug / Plank (Core Stability)',
+            setsList: [
+              { weight: 'Bodyweight', reps: '12x/sisi' },
+              { weight: 'Bodyweight', reps: '40 detik' },
+              { weight: 'Bodyweight', reps: '45 detik' }
+            ],
+            note: '3 set × 30–45 detik atau 12 reps | Istirahat: 45 detik. Punggung bawah menempel rapat.'
+          }
+        ],
+        ...JSON.parse(JSON.stringify(SHARED_EXTRA_TEMPLATES))
+      },
+      'PEMULA': {
+        'PUSH DAY': [
+          {
+            name: 'Incline Dumbbell Press (Sudut 15–30°)',
+            setsList: [
+              { weight: '5 kg', reps: '12x' },
+              { weight: '6 kg', reps: '10x' },
+              { weight: '6 kg', reps: '10x' }
+            ],
+            note: '2–3 set × 10–12 reps | Istirahat: 75–90 detik. Sudut ringan agar sendi bahu aman.'
+          },
+          {
+            name: 'Machine Chest Press',
+            setsList: [
+              { weight: '15 kg', reps: '15x' },
+              { weight: '15 kg', reps: '12x' },
+              { weight: '20 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–15 reps | Istirahat: 60–90 detik. Jalur mesin stabil untuk belajar kontraksi dada.'
+          },
+          {
+            name: 'Seated Dumbbell Shoulder Press',
+            setsList: [
+              { weight: '4 kg', reps: '12x' },
+              { weight: '5 kg', reps: '10x' },
+              { weight: '5 kg', reps: '10x' }
+            ],
+            note: '2–3 set × 10–12 reps | Istirahat: 75 detik. Sandarkan punggung penuh ke bangku.'
+          },
+          {
+            name: 'Cable Lateral Raise (Single-Arm)',
+            setsList: [
+              { weight: '2.5 kg', reps: '15x/sisi' },
+              { weight: '2.5 kg', reps: '12x/sisi' },
+              { weight: '2.5 kg', reps: '12x/sisi' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Fokus satu tangan agar postur bahu terkendali.'
+          },
+          {
+            name: 'Cable Tricep Pushdown (Rope)',
+            setsList: [
+              { weight: '7.5 kg', reps: '15x' },
+              { weight: '10 kg', reps: '12x' },
+              { weight: '10 kg', reps: '12x' }
+            ],
+            note: '2–3 set × 12–15 reps | Istirahat: 60 detik. Kunci siku di samping badan.'
+          }
+        ],
+        'PULL DAY': [
+          {
+            name: 'Lat Pulldown (Wide atau Neutral Grip)',
+            setsList: [
+              { weight: '15 kg', reps: '12x' },
+              { weight: '20 kg', reps: '10x' },
+              { weight: '20 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 75–90 detik. Fokus merasakan otot punggung menarik ke bawah.'
+          },
+          {
+            name: 'Chest-Supported Machine Row',
+            setsList: [
+              { weight: '15 kg', reps: '15x' },
+              { weight: '20 kg', reps: '12x' },
+              { weight: '20 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–15 reps | Istirahat: 60–90 detik. Dada ditopang bantalan untuk melindungi pinggang.'
+          },
+          {
+            name: 'Single-Arm Dumbbell Row (Topang Lutut/Bench)',
+            setsList: [
+              { weight: '6 kg', reps: '12x/sisi' },
+              { weight: '7 kg', reps: '10x/sisi' },
+              { weight: '7 kg', reps: '10x/sisi' }
+            ],
+            note: '2–3 set × 10–12 reps/sisi | Istirahat: 60–75 detik. Topang lutut & tangan stabil di bangku.'
+          },
+          {
+            name: 'Reverse Pec Deck Fly / Face Pull',
+            setsList: [
+              { weight: '7.5 kg', reps: '15x' },
+              { weight: '10 kg', reps: '12x' },
+              { weight: '10 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Memperbaiki postur bahu membungkuk.'
+          },
+          {
+            name: 'Incline Dumbbell Bicep Curl',
+            setsList: [
+              { weight: '4 kg', reps: '15x' },
+              { weight: '5 kg', reps: '12x' },
+              { weight: '5 kg', reps: '12x' }
+            ],
+            note: '2–3 set × 12–15 reps | Istirahat: 60 detik. Gerakan lambat tanpa ayunan bahu.'
+          }
+        ],
+        'LEGS DAY': [
+          {
+            name: 'Goblet Squat (Dumbbell/Kettlebell)',
+            setsList: [
+              { weight: '6 kg', reps: '12x' },
+              { weight: '8 kg', reps: '10x' },
+              { weight: '8 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 75–90 detik. Pelajari kedalaman squat dengan dada tegak.'
+          },
+          {
+            name: 'Hip Thrust Machine',
+            setsList: [
+              { weight: '20 kg', reps: '15x' },
+              { weight: '25 kg', reps: '12x' },
+              { weight: '25 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–15 reps | Istirahat: 75–90 detik. Fokus rasakan kontraksi glutes di puncak.'
+          },
+          {
+            name: 'Seated / Lying Leg Curl Machine',
+            setsList: [
+              { weight: '12.5 kg', reps: '15x' },
+              { weight: '15 kg', reps: '12x' },
+              { weight: '15 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60 detik. Tempo terkontrol untuk penguatan hamstring.'
+          },
+          {
+            name: 'Hip Abduction Machine',
+            setsList: [
+              { weight: '20 kg', reps: '15x' },
+              { weight: '25 kg', reps: '12x' },
+              { weight: '25 kg', reps: '12x' }
+            ],
+            note: '2–3 set × 12–15 reps | Istirahat: 60 detik. Menguatkan otot pinggul samping untuk stabilitas lutut.'
+          },
+          {
+            name: 'Seated Calf Raises',
+            setsList: [
+              { weight: '10 kg', reps: '15x' },
+              { weight: '15 kg', reps: '15x' },
+              { weight: '15 kg', reps: '15x' }
+            ],
+            note: '3 set × 15 reps | Istirahat: 45–60 detik. Rentang gerak penuh naik dan turun.'
+          }
+        ],
+        'UPPER BODY': [
+          {
+            name: 'Machine Chest Press',
+            setsList: [
+              { weight: '15 kg', reps: '12x' },
+              { weight: '15 kg', reps: '12x' },
+              { weight: '20 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 75 detik. Transisi alat ringkas & aman untuk sendi bahu.'
+          },
+          {
+            name: 'Lat Pulldown',
+            setsList: [
+              { weight: '15 kg', reps: '12x' },
+              { weight: '20 kg', reps: '10x' },
+              { weight: '20 kg', reps: '10x' }
+            ],
+            note: '3 set × 10–12 reps | Istirahat: 75 detik. Tarik bar ke dada atas dengan kontrol penuh.'
+          },
+          {
+            name: 'Dumbbell Shoulder Press / Lateral Raise',
+            setsList: [
+              { weight: '4 kg', reps: '15x' },
+              { weight: '4 kg', reps: '12x' },
+              { weight: '5 kg', reps: '12x' }
+            ],
+            note: '2–3 set × 12–15 reps | Istirahat: 60–75 detik. Jaga bahu tetap rileks dari leher.'
+          },
+          {
+            name: 'Seated Cable Row',
+            setsList: [
+              { weight: '15 kg', reps: '15x' },
+              { weight: '20 kg', reps: '12x' },
+              { weight: '20 kg', reps: '12x' }
+            ],
+            note: '2–3 set × 12–15 reps | Istirahat: 60–75 detik. Rapatkan tulang belikat di akhir tarikan.'
+          },
+          {
+            name: 'Cable Bicep Curl + Tricep Pushdown (Bergantian)',
+            setsList: [
+              { weight: '7.5 kg', reps: '15x' },
+              { weight: '10 kg', reps: '12x' },
+              { weight: '10 kg', reps: '12x' }
+            ],
+            note: '2–3 set × 12–15 reps | Istirahat: 60 detik. Latih bicep lalu tricep secara bergantian.'
+          }
+        ],
+        'LOWER BODY': [
+          {
+            name: 'Supported Split Squat / Reverse Lunge (Dumbbell Ringan / BW)',
+            setsList: [
+              { weight: 'Bodyweight', reps: '10x/kaki' },
+              { weight: '4 kg', reps: '8x/kaki' },
+              { weight: '4 kg', reps: '8x/kaki' }
+            ],
+            note: '2–3 set × 8–10 reps/kaki | Istirahat: 75 detik. Boleh pegang penyangga ringan untuk keseimbangan.'
+          },
+          {
+            name: 'Hip Thrust Machine / Glute Bridge',
+            setsList: [
+              { weight: '20 kg', reps: '15x' },
+              { weight: '25 kg', reps: '12x' },
+              { weight: '25 kg', reps: '12x' }
+            ],
+            note: '3 set × 12–15 reps | Istirahat: 60–75 detik. Fokus kontraksi glutes tanpa melengkungkan pinggang.'
+          },
+          {
+            name: 'Leg Extension Machine',
+            setsList: [
+              { weight: '12.5 kg', reps: '15x' },
+              { weight: '15 kg', reps: '12x' },
+              { weight: '15 kg', reps: '12x' }
+            ],
+            note: '2–3 set × 12–15 reps | Istirahat: 60 detik. Isolasi paha depan dengan jalur aman.'
+          },
+          {
+            name: 'Seated / Lying Leg Curl Machine',
+            setsList: [
+              { weight: '12.5 kg', reps: '15x' },
+              { weight: '15 kg', reps: '12x' },
+              { weight: '15 kg', reps: '12x' }
+            ],
+            note: '2–3 set × 12–15 reps | Istirahat: 60 detik. Keseimbangan otot paha depan & belakang.'
+          },
+          {
+            name: 'Dead Bug / Plank',
+            setsList: [
+              { weight: 'Bodyweight', reps: '10x/sisi' },
+              { weight: 'Bodyweight', reps: '25 detik' },
+              { weight: 'Bodyweight', reps: '30 detik' }
+            ],
+            note: '3 set × 20–30 detik atau 10 reps/sisi | Istirahat: 45–60 detik. Stabilitas inti tubuh ringan.'
+          }
+        ],
+        ...JSON.parse(JSON.stringify(SHARED_EXTRA_TEMPLATES))
+      }
+    };
+
     const MOVEMENT_GUIDES = [
+      // ==================== KELAS INTERMEDIATE ====================
+      // INTERMEDIATE - PUSH DAY
       {
-        id: 'g1',
-        name: 'Goblet Squat',
-        muscle: 'Quads, Glutes & Core Stability',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=goblet+squat+proper+form+shorts',
+        id: 'int-push-1',
+        level: 'INTERMEDIATE',
+        category: 'PUSH DAY',
+        name: 'Incline Dumbbell Press (3–4 set × 8–10 reps • Rest 2 mnt)',
+        muscle: 'Upper Pectorals & Anterior Deltoid',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=incline+dumbbell+chest+press+form+shorts',
         cues: [
-          'Pegang dumbbell dekat dada dengan siku mengarah ke bawah.',
-          'Tarik napas dalam (bracing) sebelum menurunkan pinggul di antara kedua lutut.',
-          'Jaga tumit menapak penuh dan dada tetap tegak.'
+          'Atur kemiringan bangku 30–45° dan rapatkan tulang belikat ke bantalan.',
+          'Turunkan dumbbell sejajar dada atas dengan siku membentuk sudut ~45° dari badan.',
+          'Dorong dumbbell ke atas dengan kontrol penuh tanpa membenturkan beban.'
         ],
-        avoid: 'Lutut melesak ke dalam (valgus) atau tumit terangkat saat posisi bawah.'
+        avoid: 'Membuka siku 90° sejajar bahu atau mengangkat punggung bawah secara berlebihan.'
       },
       {
-        id: 'g2',
-        name: 'Hip Thrust Machine',
-        muscle: 'Gluteus Maximus & Hamstrings',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+thrust+proper+form+shorts',
+        id: 'int-push-2',
+        level: 'INTERMEDIATE',
+        category: 'PUSH DAY',
+        name: 'Flat Barbell / Machine Chest Press (3 set × 8–12 reps • Rest 90–120 dtk)',
+        muscle: 'Mid Pectoralis Major & Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=flat+machine+or+barbell+chest+press+form+shorts',
         cues: [
-          'Sandarkan tulang belikat tepat di tepi bantalan bangku.',
-          'Tulang kering membentuk sudut 90 derajat saat posisi puncak.',
-          'Tahan kontraksi glutes 1 detik di atas dengan dagu sedikit menunduk.'
+          'Posisikan pegangan/bar sejajar garis tengah dada dengan pergelangan tangan lurus.',
+          'Turunkan beban terkontrol selama 2 detik sambil menjaga bahu tetap turun (depressed).',
+          'Dorong eksplosif namun terkendali hingga lengan hampir lurus.'
         ],
-        avoid: 'Melengkungkan punggung bawah (hyperextension) secara berlebihan saat mendorong.'
+        avoid: 'Memantulkan beban di dada atau membiarkan bahu maju ke depan saat dorongan akhir.'
       },
       {
-        id: 'g3',
-        name: 'Lat Pulldown',
-        muscle: 'Latissimus Dorsi & Upper Back',
+        id: 'int-push-3',
+        level: 'INTERMEDIATE',
+        category: 'PUSH DAY',
+        name: 'Seated Dumbbell Shoulder Press (3 set × 10–12 reps • Rest 90 dtk)',
+        muscle: 'Anterior & Lateral Deltoids',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+form+shorts',
+        cues: [
+          'Sandarkan punggung penuh ke bangku tegak dan kencangkan perut (bracing).',
+          'Posisikan siku sedikit di depan garis bahu (scapular plane) saat menurunkan beban.',
+          'Dorong lurus ke atas tanpa mengunci sendi siku secara kasar.'
+        ],
+        avoid: 'Melengkungkan pinggang bawah (rib flare) saat mengangkat beban berat.'
+      },
+      {
+        id: 'int-push-4',
+        level: 'INTERMEDIATE',
+        category: 'PUSH DAY',
+        name: 'Cable / Dumbbell Lateral Raise (4 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Lateral Deltoid',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+or+dumbbell+lateral+raise+form+shorts',
+        cues: [
+          'Condongkan torso sedikit ke depan (~10°) dengan siku sedikit ditekuk.',
+          'Angkat beban ke samping hingga sejajar tinggi bahu (posisi jam 10 & jam 2).',
+          'Turunkan beban perlahan selama 2 detik melawan gravitasi.'
+        ],
+        avoid: 'Mengangkat bahu ke atas (traps takeover) atau mengayunkan pinggang.'
+      },
+      {
+        id: 'int-push-5',
+        level: 'INTERMEDIATE',
+        category: 'PUSH DAY',
+        name: 'Cable Tricep Pushdown (Rope/Bar) (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Triceps Brachii (Lateral & Medial Head)',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+tricep+rope+pushdown+form+shorts',
+        cues: [
+          'Kunci posisi siku menempel di samping rusuk sepanjang repetisi.',
+          'Tekan tali/bar ke bawah hingga lengan lurus penuh dan buka ujung tali ke luar.',
+          'Naikkan kembali hanya sampai lengan bawah sejajar lantai.'
+        ],
+        avoid: 'Menggerakkan siku maju-mundur atau menggunakan ayunan bahu.'
+      },
+      {
+        id: 'int-push-6',
+        level: 'INTERMEDIATE',
+        category: 'PUSH DAY',
+        name: 'Overhead Cable Tricep Extension (3 set × 10–12 reps • Rest 60 dtk)',
+        muscle: 'Triceps Brachii (Long Head)',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=overhead+cable+tricep+extension+form+shorts',
+        cues: [
+          'Condongkan badan sedikit ke depan, arahkan siku stabil ke atas di samping kepala.',
+          'Biarkan lengan bawah turun penuh di belakang kepala untuk regangan maksimal.',
+          'Luruskan siku ke depan-atas dengan kontraksi penuh tricep.'
+        ],
+        avoid: 'Membuka siku melebar ke samping atau melengkungkan punggung bawah.'
+      },
+
+      // INTERMEDIATE - PULL DAY
+      {
+        id: 'int-pull-1',
+        level: 'INTERMEDIATE',
+        category: 'PULL DAY',
+        name: 'Lat Pulldown Wide / Neutral Grip (3–4 set × 8–12 reps • Rest 90–120 dtk)',
+        muscle: 'Latissimus Dorsi & Teres Major',
         youtubeUrl: 'https://www.youtube.com/results?search_query=lat+pulldown+proper+form+shorts',
         cues: [
-          'Turunkan bahu (scapular depression) sebelum menarik bar.',
+          'Turunkan bahu (scapular depression) terlebih dahulu sebelum menarik bar.',
           'Arahkan siku lurus ke bawah menuju sisi pinggang hingga bar menyentuh dada atas.',
           'Kembalikan bar ke atas dengan kontrol penuh selama 2–3 detik.'
         ],
         avoid: 'Mengayun tubuh terlalu jauh ke belakang atau menarik dengan pergelangan tangan.'
       },
       {
-        id: 'g4',
-        name: 'Romanian Deadlift (RDL)',
-        muscle: 'Hamstrings, Glutes & Posterior Chain',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift+form+shorts',
+        id: 'int-pull-2',
+        level: 'INTERMEDIATE',
+        category: 'PULL DAY',
+        name: 'Seated Cable Row / Chest-Supported Row (3 set × 8–12 reps • Rest 90 dtk)',
+        muscle: 'Mid-Back, Rhomboids & Lats',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+cable+row+proper+form+shorts',
+        cues: [
+          'Jaga tulang belakang netral dan dada tegak.',
+          'Tarik pegangan ke arah perut bawah sambil merapatkan tulang belikat.',
+          'Biarkan belikat meregang terkontrol ke depan tanpa membungkukkan pinggang.'
+        ],
+        avoid: 'Mengangkat bahu ke telinga atau memantulkan badan ke depan-belakang.'
+      },
+      {
+        id: 'int-pull-3',
+        level: 'INTERMEDIATE',
+        category: 'PULL DAY',
+        name: 'Single-Arm Dumbbell Row (3 set × 10–12 reps/sisi • Rest 60–90 dtk)',
+        muscle: 'Unilateral Lats & Upper Back',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=one+arm+dumbbell+row+proper+form+shorts',
+        cues: [
+          'Tumpu satu tangan di bangku dengan punggung rata sejajar lantai.',
+          'Tarik dumbbell ke arah pinggul (bukan ke dada) untuk mengisolasi lat.',
+          'Jaga kedua sisi pinggul tetap sejajar tanpa memutar torso.'
+        ],
+        avoid: 'Memutar bahu dan pinggul secara berlebihan untuk mencuri momentum.'
+      },
+      {
+        id: 'int-pull-4',
+        level: 'INTERMEDIATE',
+        category: 'PULL DAY',
+        name: 'Reverse Pec Deck Fly / Face Pull (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Rear Deltoids & Mid Traps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+face+pull+and+reverse+pec+deck+shorts',
+        cues: [
+          'Tarik beban ke belakang dengan siku tinggi dan bahu tetap turun.',
+          'Tahan 1 detik di posisi kontraksi belakang untuk aktivasi bahu belakang.',
+          'Kembalikan beban perlahan tanpa kehilangan tegangan.'
+        ],
+        avoid: 'Menarik menggunakan otot leher (upper traps) atau mengayunkan badan.'
+      },
+      {
+        id: 'int-pull-5',
+        level: 'INTERMEDIATE',
+        category: 'PULL DAY',
+        name: 'Incline Dumbbell Bicep Curl (3 set × 10–12 reps • Rest 60 dtk)',
+        muscle: 'Biceps Brachii (Long Head)',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=incline+dumbbell+bicep+curl+form+shorts',
+        cues: [
+          'Sandarkan punggung di bangku 45–60° agar lengan menggantung lurus di belakang tubuh.',
+          'Kunci siku di tempat dan tekuk lengan ke atas dengan telapak menghadap atas.',
+          'Turunkan dumbbell penuh hingga lengan lurus terkontrol.'
+        ],
+        avoid: 'Memajukan siku ke depan saat mengangkat beban.'
+      },
+      {
+        id: 'int-pull-6',
+        level: 'INTERMEDIATE',
+        category: 'PULL DAY',
+        name: 'Hammer Curl (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Brachialis, Biceps & Forearms',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+hammer+curl+proper+form+shorts',
+        cues: [
+          'Pegang dumbbell dengan posisi netral (ibu jari menghadap ke atas).',
+          'Kunci siku rapat di samping rusuk dan angkat beban terkontrol.',
+          'Turunkan perlahan 2 detik tanpa mengayunkan pinggang.'
+        ],
+        avoid: 'Menggunakan momentum pinggul atau membuka siku ke luar.'
+      },
+
+      // INTERMEDIATE - LEGS DAY
+      {
+        id: 'int-legs-1',
+        level: 'INTERMEDIATE',
+        category: 'LEGS DAY',
+        name: 'Goblet Squat / Barbell Back Squat (3–4 set × 8–10 reps • Rest 2 mnt)',
+        muscle: 'Quadriceps, Glutes & Core',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=goblet+and+barbell+back+squat+form+shorts',
+        cues: [
+          'Tarik napas dalam ke perut (bracing) sebelum menurunkan pinggul.',
+          'Dorong lutut sejajar arah jari kaki dan jaga tumit menapak penuh.',
+          'Dorong lantai kuat dengan seluruh telapak kaki saat berdiri kembali.'
+        ],
+        avoid: 'Lutut melesak ke dalam (knee valgus) atau tumit terangkat di bawah.'
+      },
+      {
+        id: 'int-legs-2',
+        level: 'INTERMEDIATE',
+        category: 'LEGS DAY',
+        name: 'Barbell / Machine Hip Thrust (3–4 set × 8–12 reps • Rest 90–120 dtk)',
+        muscle: 'Gluteus Maximus & Hamstrings',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=barbell+hip+thrust+proper+form+shorts',
+        cues: [
+          'Sandarkan tulang belikat tepat di tepi bantalan bangku dengan tulang kering vertikal 90° di atas.',
+          'Tahan kontraksi glutes 1 detik di puncak dengan dagu sedikit menunduk.',
+          'Turunkan pinggul terkontrol tanpa membanting beban.'
+        ],
+        avoid: 'Melengkungkan punggung bawah (hyperextension) saat mendorong ke atas.'
+      },
+      {
+        id: 'int-legs-3',
+        level: 'INTERMEDIATE',
+        category: 'LEGS DAY',
+        name: 'Romanian Deadlift Dumbbell/Barbell (3 set × 10–12 reps • Rest 90 dtk)',
+        muscle: 'Hamstrings & Glutes',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=romanian+deadlift+proper+form+shorts',
         cues: [
           'Tekuk lutut sedikit (soft knees) dan kunci sudutnya sepanjang gerakan.',
           'Dorong pinggul lurus ke belakang sambil menjaga beban dekat tulang kering.',
-          'Naik kembali dengan mendorong pinggul ke depan begitu hamstring teregang.'
+          'Naik kembali begitu hamstring teregang maksimal.'
         ],
-        avoid: 'Membulatkan punggung atas/bawah atau menurunkan beban terlalu rendah melewati mobilitas.'
+        avoid: 'Membulatkan punggung atas/bawah atau menurunkan beban melewati batas mobilitas.'
+      },
+      {
+        id: 'int-legs-4',
+        level: 'INTERMEDIATE',
+        category: 'LEGS DAY',
+        name: 'Seated / Lying Leg Curl Machine (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Hamstrings',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+leg+curl+proper+form+shorts',
+        cues: [
+          'Sejajarkan poros sendi lutut dengan titik putar mesin.',
+          'Tarik tumit ke arah belakang paha dan tahan 1 detik.',
+          'Kembalikan beban perlahan tanpa membanting tumpukan pelat.'
+        ],
+        avoid: 'Mengangkat pinggul dari bantalan saat menarik beban berat.'
+      },
+      {
+        id: 'int-legs-5',
+        level: 'INTERMEDIATE',
+        category: 'LEGS DAY',
+        name: 'Hip Abduction & Adduction Machine (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Gluteus Medius & Adductors',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+abduction+and+adduction+machine+shorts',
+        cues: [
+          'Duduk stabil sambil memegang pegangan kursi.',
+          'Buka/tutup paha penuh dan tahan kontraksi 1 detik di ujung gerakan.',
+          'Kontrol fase kembali secara perlahan.'
+        ],
+        avoid: 'Menggunakan momentum pinggang atau membanting bantalan.'
+      },
+      {
+        id: 'int-legs-6',
+        level: 'INTERMEDIATE',
+        category: 'LEGS DAY',
+        name: 'Standing / Seated Calf Raises (4 set × 15–20 reps • Rest 45–60 dtk)',
+        muscle: 'Gastrocnemius & Soleus',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=standing+and+seated+calf+raise+form+shorts',
+        cues: [
+          'Turunkan tumit penuh di bagian bawah untuk regangan betis.',
+          'Dorong naik jinjit setinggi mungkin melalui pangkal jempol kaki.',
+          'Tahan 1 detik di posisi puncak.'
+        ],
+        avoid: 'Memantul cepat di bagian bawah (bounce) tanpa kontrol.'
+      },
+
+      // INTERMEDIATE - UPPER BODY
+      {
+        id: 'int-upper-1',
+        level: 'INTERMEDIATE',
+        category: 'UPPER BODY',
+        name: 'Flat Dumbbell / Machine Chest Press (3 set × 8–12 reps • Rest 90 dtk)',
+        muscle: 'Pectoralis Major & Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=flat+dumbbell+chest+press+form+shorts',
+        cues: [
+          'Rapatkan tulang belikat ke bangku dan jaga pergelangan tangan lurus di atas siku.',
+          'Turunkan beban sejajar dada dengan sudut siku 45°.',
+          'Dorong stabil hingga lengan hampir lurus.'
+        ],
+        avoid: 'Siku melebar 90° atau mengangkat bahu dari bangku.'
+      },
+      {
+        id: 'int-upper-2',
+        level: 'INTERMEDIATE',
+        category: 'UPPER BODY',
+        name: 'Lat Pulldown / Assisted Pull-Up (3 set × 8–12 reps • Rest 90 dtk)',
+        muscle: 'Latissimus Dorsi & Upper Back',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=lat+pulldown+or+assisted+pull+up+form+shorts',
+        cues: [
+          'Tekan bahu ke bawah sebelum memulai tarikan.',
+          'Tarik dada menuju bar dengan siku mengarah ke samping pinggang.',
+          'Turun/naik kembali secara penuh dan terkontrol.'
+        ],
+        avoid: 'Membungkukkan bahu ke depan di puncak gerakan.'
+      },
+      {
+        id: 'int-upper-3',
+        level: 'INTERMEDIATE',
+        category: 'UPPER BODY',
+        name: 'Machine / Dumbbell Shoulder Press (3 set × 10–12 reps • Rest 90 dtk)',
+        muscle: 'Deltoids & Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=machine+shoulder+press+proper+form+shorts',
+        cues: [
+          'Atur kursi agar pegangan sejajar dengan tinggi dagu/bahu.',
+          'Kencangkan core dan dorong lurus ke atas.',
+          'Turunkan terkontrol sejajar dagu.'
+        ],
+        avoid: 'Mengangkat punggung bawah dari sandaran.'
+      },
+      {
+        id: 'int-upper-4',
+        level: 'INTERMEDIATE',
+        category: 'UPPER BODY',
+        name: 'Chest-Supported Machine Row (3 set × 10–12 reps • Rest 90 dtk)',
+        muscle: 'Rhomboids, Mid-Traps & Lats',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=chest+supported+machine+row+form+shorts',
+        cues: [
+          'Tempelkan dada rapat ke bantalan depan.',
+          'Tarik pegangan ke belakang sambil merapatkan tulang belikat.',
+          'Biarkan lengan lurus kembali secara perlahan.'
+        ],
+        avoid: 'Mengangkat dada menjauh dari bantalan untuk mencuri beban.'
+      },
+      {
+        id: 'int-upper-5',
+        level: 'INTERMEDIATE',
+        category: 'UPPER BODY',
+        name: 'Dumbbell Lateral Raise (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Lateral Deltoid',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+lateral+raise+proper+form+shorts',
+        cues: [
+          'Pimpin gerakan dengan siku hingga lengan sejajar lantai.',
+          'Jaga leher tetap rileks tanpa mengangkat traps.',
+          'Turunkan perlahan 2 detik.'
+        ],
+        avoid: 'Mengayun tubuh ke depan-belakang.'
+      },
+      {
+        id: 'int-upper-6',
+        level: 'INTERMEDIATE',
+        category: 'UPPER BODY',
+        name: 'Superset: Cable Bicep Curl + Tricep Pushdown (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Biceps & Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+bicep+curl+and+tricep+pushdown+shorts',
+        cues: [
+          'Lakukan Cable Bicep Curl 12–15 reps dengan siku terkunci di samping rusuk.',
+          'Langsung lanjutkan ke Cable Tricep Pushdown 12–15 reps tanpa jeda.',
+          'Istirahat 60 detik setelah kedua gerakan selesai.'
+        ],
+        avoid: 'Mengayunkan siku maju-mundur saat mulai lelah.'
+      },
+
+      // INTERMEDIATE - LOWER BODY
+      {
+        id: 'int-lower-1',
+        level: 'INTERMEDIATE',
+        category: 'LOWER BODY',
+        name: 'Bulgarian Split Squat / Walking Lunges (3 set × 10 reps/kaki • Rest 90 dtk)',
+        muscle: 'Glutes, Quads & Single-Leg Balance',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=bulgarian+split+squat+glute+bias+shorts',
+        cues: [
+          'Condongkan torso sedikit ke depan untuk memaksimalkan kerja glutes.',
+          'Turunkan pinggul lurus ke bawah hingga paha depan sejajar lantai.',
+          'Dorong naik melalui tumit kaki depan.'
+        ],
+        avoid: 'Lutut depan melesak ke dalam atau mendorong terlalu kuat dari kaki belakang.'
+      },
+      {
+        id: 'int-lower-2',
+        level: 'INTERMEDIATE',
+        category: 'LOWER BODY',
+        name: 'Hip Thrust Machine / Kas Glute Bridge (3–4 set × 10–12 reps • Rest 90 dtk)',
+        muscle: 'Gluteus Maximus',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=kas+glute+bridge+vs+hip+thrust+shorts',
+        cues: [
+          'Fokus pada rentang gerak atas (top range) dengan kontraksi glutes penuh.',
+          'Jaga tulang rusuk terkunci ke bawah dan dagu sedikit menunduk.',
+          'Tahan 1 detik di setiap puncak repetisi.'
+        ],
+        avoid: 'Menurunkan pinggul terlalu rendah hingga beban berpindah ke punggung bawah.'
+      },
+      {
+        id: 'int-lower-3',
+        level: 'INTERMEDIATE',
+        category: 'LOWER BODY',
+        name: 'Leg Extension Machine (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Quadriceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=leg+extension+proper+form+shorts',
+        cues: [
+          'Sejajarkan sendi lutut dengan poros mesin dan pegang tuas kursi.',
+          'Luruskan lutut penuh dan tahan 1 detik di atas.',
+          'Turunkan beban terkontrol 2 detik.'
+        ],
+        avoid: 'Mengangkat pantat dari dudukan saat menendang beban ke atas.'
+      },
+      {
+        id: 'int-lower-4',
+        level: 'INTERMEDIATE',
+        category: 'LOWER BODY',
+        name: 'Seated / Lying Leg Curl Machine (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Hamstrings',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=lying+leg+curl+proper+form+shorts',
+        cues: [
+          'Tekan pinggul rapat ke bantalan selama menarik tumit ke arah glutes.',
+          'Kontraksikan hamstring penuh di titik puncak.',
+          'Luruskan kaki perlahan tanpa membanting beban.'
+        ],
+        avoid: 'Melengkungkan punggung bawah saat kelelahan.'
+      },
+      {
+        id: 'int-lower-5',
+        level: 'INTERMEDIATE',
+        category: 'LOWER BODY',
+        name: 'Cable Glute Kickback / Hip Abduction (3 set × 15 reps • Rest 60 dtk)',
+        muscle: 'Gluteus Maximus & Medius',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+glute+kickback+proper+form+shorts',
+        cues: [
+          'Kunci core dan jaga pinggul tetap menghadap lurus ke depan.',
+          'Dorong tumit ke belakang-samping (~30°) dan tahan kontraksi glutes 1 detik.',
+          'Kembalikan kaki perlahan tanpa memutar pinggang.'
+        ],
+        avoid: 'Mengayun kaki terlalu tinggi hingga punggung bawah ikut melengkung.'
+      },
+      {
+        id: 'int-lower-6',
+        level: 'INTERMEDIATE',
+        category: 'LOWER BODY',
+        name: 'Dead Bug / Plank Core Stability (3 set × 30–45 dtk / 12 reps • Rest 45 dtk)',
+        muscle: 'Deep Core & Transverse Abdominis',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dead+bug+and+plank+core+form+shorts',
+        cues: [
+          'Tempelkan punggung bawah rapat ke matras pada Dead Bug.',
+          'Pada Plank, sejajarkan kepala, bahu, pinggul, dan tumit.',
+          'Buang napas panjang untuk mengunci tulang rusuk.'
+        ],
+        avoid: 'Membiarkan pinggul turun melengkung ke bawah.'
+      },
+
+      // ==================== KELAS PEMULA ====================
+      // PEMULA - PUSH DAY
+      {
+        id: 'beg-push-1',
+        level: 'PEMULA',
+        category: 'PUSH DAY',
+        name: 'Incline Dumbbell Press Sudut 15–30° (2–3 set × 10–12 reps • Rest 75–90 dtk)',
+        muscle: 'Upper Chest & Safe Shoulder Alignment',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=low+incline+dumbbell+press+beginner+shorts',
+        cues: [
+          'Gunakan sudut bangku landai (15–30°) agar sendi bahu nyaman dan aman.',
+          'Turunkan dumbbell perlahan dengan siku membentuk sudut 45° dari badan.',
+          'Dorong naik sambil menghembuskan napas teratur.'
+        ],
+        avoid: 'Menggunakan bangku terlalu tegak atau membuka siku melebar 90°.'
+      },
+      {
+        id: 'beg-push-2',
+        level: 'PEMULA',
+        category: 'PUSH DAY',
+        name: 'Machine Chest Press (3 set × 10–15 reps • Rest 60–90 dtk)',
+        muscle: 'Pectoralis Major & Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+machine+chest+press+beginner+shorts',
+        cues: [
+          'Atur tinggi kursi agar pegangan berada tepat di tengah dada.',
+          'Tempelkan punggung dan kepala santai di sandaran.',
+          'Dorong ke depan dengan jalur stabil dan kembali perlahan.'
+        ],
+        avoid: 'Mengangkat bahu mendekati telinga saat mendorong.'
+      },
+      {
+        id: 'beg-push-3',
+        level: 'PEMULA',
+        category: 'PUSH DAY',
+        name: 'Seated Dumbbell Shoulder Press (2–3 set × 10–12 reps • Rest 75 dtk)',
+        muscle: 'Deltoids & Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+beginner+shorts',
+        cues: [
+          'Sandarkan punggung penuh ke bangku untuk dukungan tulang belakang.',
+          'Angkat dumbbell dari sejajar dagu hingga lurus di atas bahu.',
+          'Turunkan terkontrol selama 2 detik.'
+        ],
+        avoid: 'Membenturkan dumbbell di atas kepala atau melengkungkan pinggang.'
+      },
+      {
+        id: 'beg-push-4',
+        level: 'PEMULA',
+        category: 'PUSH DAY',
+        name: 'Cable Lateral Raise Single-Arm (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Lateral Deltoid',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=single+arm+cable+lateral+raise+shorts',
+        cues: [
+          'Pegang tiang mesin dengan tangan yang tidak bekerja agar tubuh stabil.',
+          'Angkat kabel ke samping setinggi bahu dengan siku sedikit ditekuk.',
+          'Turunkan perlahan tanpa membiarkan beban jatuh bebas.'
+        ],
+        avoid: 'Memiringkan tubuh berlebihan untuk menarik kabel.'
+      },
+      {
+        id: 'beg-push-5',
+        level: 'PEMULA',
+        category: 'PUSH DAY',
+        name: 'Cable Tricep Pushdown Rope (2–3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Triceps Brachii',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=rope+tricep+pushdown+beginner+shorts',
+        cues: [
+          'Kunci siku menempel di samping badan.',
+          'Tarik tali ke bawah dan buka sedikit ke samping di posisi akhir.',
+          'Kembalikan tali sampai siku membentuk sudut 90°.'
+        ],
+        avoid: 'Mengayunkan siku ke depan dan ke belakang.'
+      },
+
+      // PEMULA - PULL DAY
+      {
+        id: 'beg-pull-1',
+        level: 'PEMULA',
+        category: 'PULL DAY',
+        name: 'Lat Pulldown Wide / Neutral Grip (3 set × 10–12 reps • Rest 75–90 dtk)',
+        muscle: 'Latissimus Dorsi & Posture',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=lat+pulldown+for+beginners+shorts',
+        cues: [
+          'Kunci bantalan paha dengan nyaman dan busungkan dada sedikit.',
+          'Tarik bar ke dada atas dengan mengarahkan siku ke bawah.',
+          'Luruskan lengan kembali ke atas secara perlahan.'
+        ],
+        avoid: 'Menarik bar sampai di belakang leher atau mengayun badan.'
+      },
+      {
+        id: 'beg-pull-2',
+        level: 'PEMULA',
+        category: 'PULL DAY',
+        name: 'Chest-Supported Machine Row (3 set × 10–15 reps • Rest 60–90 dtk)',
+        muscle: 'Mid-Back & Rhomboids',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=chest+supported+row+beginner+shorts',
+        cues: [
+          'Tempelkan dada di bantalan depan sehingga punggung bawah terlindungi.',
+          'Tarik pegangan ke belakang sambil merapatkan tulang belikat.',
+          'Tahan 1 detik di belakang lalu luruskan lengan kembali.'
+        ],
+        avoid: 'Mengangkat bahu ke telinga saat menarik.'
+      },
+      {
+        id: 'beg-pull-3',
+        level: 'PEMULA',
+        category: 'PULL DAY',
+        name: 'Single-Arm Dumbbell Row Topang Lutut/Bench (2–3 set × 10–12 reps • Rest 60–75 dtk)',
+        muscle: 'Lats & Upper Back',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=beginner+single+arm+dumbbell+row+shorts',
+        cues: [
+          'Topang satu lutut dan satu tangan di atas bangku datar agar punggung stabil.',
+          'Tarik dumbbell ke arah pinggul dengan siku dekat badan.',
+          'Turunkan dumbbell penuh dengan kontrol.'
+        ],
+        avoid: 'Membungkukkan punggung atau memutar pinggul.'
+      },
+      {
+        id: 'beg-pull-4',
+        level: 'PEMULA',
+        category: 'PULL DAY',
+        name: 'Reverse Pec Deck Fly / Face Pull (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Rear Delts & Posture Correction',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=reverse+pec+deck+fly+beginner+shorts',
+        cues: [
+          'Duduk tegak dan buka lengan ke belakang setinggi bahu.',
+          'Fokus merapatkan area di antara kedua tulang belikat.',
+          'Kembalikan beban perlahan tanpa membanting pelat.'
+        ],
+        avoid: 'Menekuk siku berlebihan atau mengangkat bahu.'
+      },
+      {
+        id: 'beg-pull-5',
+        level: 'PEMULA',
+        category: 'PULL DAY',
+        name: 'Incline Dumbbell Bicep Curl (2–3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Biceps Brachii',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=incline+dumbbell+curl+beginner+shorts',
+        cues: [
+          'Sandarkan punggung di bangku miring agar bahu tidak ikut mengayun.',
+          'Angkat dumbbell secara bergantian atau bersamaan dengan kontrol.',
+          'Turunkan hingga lengan lurus penuh.'
+        ],
+        avoid: 'Mengangkat siku ke depan.'
+      },
+
+      // PEMULA - LEGS DAY
+      {
+        id: 'beg-legs-1',
+        level: 'PEMULA',
+        category: 'LEGS DAY',
+        name: 'Goblet Squat Dumbbell/Kettlebell (3 set × 10–12 reps • Rest 75–90 dtk)',
+        muscle: 'Quads, Glutes & Core Stability',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=goblet+squat+for+beginners+shorts',
+        cues: [
+          'Pegang beban rapat di depan dada dengan kedua siku mengarah ke bawah.',
+          'Turunkan pinggul di antara kedua kaki sambil menjaga dada tetap tegak.',
+          'Dorong naik melalui seluruh telapak kaki.'
+        ],
+        avoid: 'Lutut jatuh ke dalam atau tumit terangkat.'
+      },
+      {
+        id: 'beg-legs-2',
+        level: 'PEMULA',
+        category: 'LEGS DAY',
+        name: 'Hip Thrust Machine (3 set × 10–15 reps • Rest 75–90 dtk)',
+        muscle: 'Gluteus Maximus',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+thrust+machine+beginner+shorts',
+        cues: [
+          'Pasang sabuk pengaman dengan nyaman di lipatan pinggul.',
+          'Dorong pinggul ke atas dan kencangkan otot glutes 1 detik di puncak.',
+          'Turunkan pinggul perlahan dan terkontrol.'
+        ],
+        avoid: 'Melengkungkan punggung bawah secara berlebihan.'
+      },
+      {
+        id: 'beg-legs-3',
+        level: 'PEMULA',
+        category: 'LEGS DAY',
+        name: 'Seated / Lying Leg Curl Machine (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Hamstrings',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+leg+curl+beginner+shorts',
+        cues: [
+          'Atur bantalan pergelangan kaki tepat di atas tumit.',
+          'Tekuk lutut penuh ke belakang dan tahan 1 detik.',
+          'Luruskan kaki kembali perlahan.'
+        ],
+        avoid: 'Mengangkat pinggul dari kursi.'
+      },
+      {
+        id: 'beg-legs-4',
+        level: 'PEMULA',
+        category: 'LEGS DAY',
+        name: 'Hip Abduction Machine (2–3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Gluteus Medius',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+abduction+machine+beginner+shorts',
+        cues: [
+          'Duduk tegak dan buka kedua paha ke samping secara terkontrol.',
+          'Tahan 1 detik di posisi terbuka maksimal.',
+          'Tutup kembali secara perlahan.'
+        ],
+        avoid: 'Membanting bantalan saat menutup.'
+      },
+      {
+        id: 'beg-legs-5',
+        level: 'PEMULA',
+        category: 'LEGS DAY',
+        name: 'Seated Calf Raises (3 set × 15 reps • Rest 45–60 dtk)',
+        muscle: 'Soleus & Gastrocnemius',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+calf+raise+proper+form+shorts',
+        cues: [
+          'Letakkan ujung telapak kaki di pijakan dan turunkan tumit penuh.',
+          'Angkat tumit setinggi mungkin dan tahan 1 detik.',
+          'Turunkan kembali dengan tempo lambat.'
+        ],
+        avoid: 'Memantul cepat tanpa jeda.'
+      },
+
+      // PEMULA - UPPER BODY
+      {
+        id: 'beg-upper-1',
+        level: 'PEMULA',
+        category: 'UPPER BODY',
+        name: 'Machine Chest Press (3 set × 10–12 reps • Rest 75 dtk)',
+        muscle: 'Chest & Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+machine+chest+press+beginner+shorts',
+        cues: [
+          'Atur kursi sejajar garis tengah dada dan rapatkan belikat.',
+          'Dorong pegangan ke depan hingga lengan hampir lurus.',
+          'Kembali ke posisi awal secara terkontrol.'
+        ],
+        avoid: 'Mengangkat bahu mendekati telinga.'
+      },
+      {
+        id: 'beg-upper-2',
+        level: 'PEMULA',
+        category: 'UPPER BODY',
+        name: 'Lat Pulldown (3 set × 10–12 reps • Rest 75 dtk)',
+        muscle: 'Latissimus Dorsi',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=lat+pulldown+for+beginners+shorts',
+        cues: [
+          'Tekan bahu ke bawah sebelum menarik bar ke dada atas.',
+          'Arahkan siku lurus ke bawah menuju pinggang.',
+          'Kembalikan bar perlahan ke atas.'
+        ],
+        avoid: 'Mengayun tubuh ke belakang.'
+      },
+      {
+        id: 'beg-upper-3',
+        level: 'PEMULA',
+        category: 'UPPER BODY',
+        name: 'Dumbbell Shoulder Press / Lateral Raise (2–3 set × 12–15 reps • Rest 60–75 dtk)',
+        muscle: 'Deltoids',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=beginner+dumbbell+shoulder+workout+shorts',
+        cues: [
+          'Pilih beban ringan agar bahu bergerak mulus tanpa kompensasi leher.',
+          'Jaga perut tetap kencang sepanjang repetisi.',
+          'Kontrol fase turun selama 2 detik.'
+        ],
+        avoid: 'Mengangkat bahu ke atas atau mengayun pinggang.'
+      },
+      {
+        id: 'beg-upper-4',
+        level: 'PEMULA',
+        category: 'UPPER BODY',
+        name: 'Seated Cable Row (2–3 set × 12–15 reps • Rest 60–75 dtk)',
+        muscle: 'Mid-Back & Posture',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+cable+row+beginner+shorts',
+        cues: [
+          'Duduk tegak dengan lutut sedikit tertekuk.',
+          'Tarik pegangan ke arah perut dan rapatkan belikat.',
+          'Luruskan lengan kembali dengan punggung tetap tegak.'
+        ],
+        avoid: 'Membungkukkan punggung ke depan.'
+      },
+      {
+        id: 'beg-upper-5',
+        level: 'PEMULA',
+        category: 'UPPER BODY',
+        name: 'Cable Bicep Curl + Tricep Pushdown Bergantian (2–3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Biceps & Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+curl+and+pushdown+beginner+shorts',
+        cues: [
+          'Lakukan 1 set Cable Bicep Curl lalu lanjutkan 1 set Tricep Pushdown.',
+          'Kunci siku di samping badan pada kedua gerakan.',
+          'Istirahat 60 detik sebelum masuk ke set berikutnya.'
+        ],
+        avoid: 'Menggunakan ayunan badan.'
+      },
+
+      // PEMULA - LOWER BODY
+      {
+        id: 'beg-lower-1',
+        level: 'PEMULA',
+        category: 'LOWER BODY',
+        name: 'Supported Split Squat / Reverse Lunge (2–3 set × 8–10 reps/kaki • Rest 75 dtk)',
+        muscle: 'Quads, Glutes & Balance',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=supported+split+squat+beginner+shorts',
+        cues: [
+          'Boleh pegang tiang/bangku ringan dengan satu tangan untuk menjaga keseimbangan.',
+          'Langkahkan kaki ke belakang dan turunkan lutut belakang perlahan menuju lantai.',
+          'Dorong naik melalui tumit kaki depan.'
+        ],
+        avoid: 'Lutut depan bergoyang ke dalam.'
+      },
+      {
+        id: 'beg-lower-2',
+        level: 'PEMULA',
+        category: 'LOWER BODY',
+        name: 'Hip Thrust Machine / Glute Bridge (3 set × 12–15 reps • Rest 60–75 dtk)',
+        muscle: 'Gluteus Maximus',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=glute+bridge+proper+form+beginner+shorts',
+        cues: [
+          'Dorong pinggul ke atas melalui tumit dan kencangkan otot glutes 1 detik.',
+          'Jaga tulang rusuk tetap turun agar punggung bawah aman.',
+          'Turunkan pinggul perlahan ke matras/bantalan.'
+        ],
+        avoid: 'Melengkungkan punggung bawah secara berlebihan.'
+      },
+      {
+        id: 'beg-lower-3',
+        level: 'PEMULA',
+        category: 'LOWER BODY',
+        name: 'Leg Extension Machine (2–3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Quadriceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=leg+extension+beginner+shorts',
+        cues: [
+          'Duduk rapat ke sandaran dan sejajarkan lutut dengan poros mesin.',
+          'Luruskan lutut ke depan dan tahan 1 detik.',
+          'Turunkan beban perlahan.'
+        ],
+        avoid: 'Mengangkat pinggul dari kursi.'
+      },
+      {
+        id: 'beg-lower-4',
+        level: 'PEMULA',
+        category: 'LOWER BODY',
+        name: 'Seated / Lying Leg Curl Machine (2–3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Hamstrings',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=leg+curl+machine+beginner+shorts',
+        cues: [
+          'Tekuk lutut penuh ke belakang dengan tempo terkontrol.',
+          'Tahan kontraksi hamstring 1 detik.',
+          'Kembalikan beban perlahan.'
+        ],
+        avoid: 'Membanting tumpukan beban.'
+      },
+      {
+        id: 'beg-lower-5',
+        level: 'PEMULA',
+        category: 'LOWER BODY',
+        name: 'Dead Bug / Plank (3 set × 20–30 dtk / 10 reps/sisi • Rest 45–60 dtk)',
+        muscle: 'Core Stability',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dead+bug+beginner+proper+form+shorts',
+        cues: [
+          'Tempelkan punggung bawah rapat ke matras sepanjang gerakan.',
+          'Gerakkan tangan dan kaki berlawanan secara perlahan sambil buang napas.',
+          'Jaga bahu dan leher tetap rileks.'
+        ],
+        avoid: 'Membiarkan punggung bawah melengkung terangkat dari lantai.'
+      },
+
+      // ==================== SHARED EXTRA CATEGORIES ====================
+      {
+        id: 'asc-1',
+        level: 'SEMUA',
+        category: 'ARM+SHOULDER+CORE',
+        name: 'Dumbbell Lateral Raise (3 set × 12–15 reps • Rest 60 dtk)',
+        muscle: 'Lateral Deltoid',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+or+dumbbell+lateral+raise+form+shorts',
+        cues: [
+          'Pimpin gerakan menggunakan siku, bukan pergelangan tangan.',
+          'Berhenti setinggi garis bahu dan kontrol fase turun selama 2 detik.',
+          'Jaga leher tetap rileks sepanjang repetisi.'
+        ],
+        avoid: 'Mengangkat beban terlalu tinggi di atas bahu sehingga trapezius mendominasi.'
+      },
+      {
+        id: 'asc-2',
+        level: 'SEMUA',
+        category: 'ARM+SHOULDER+CORE',
+        name: 'Hammer Curl + Overhead Tricep Extension (3 set × 10–12 reps • Rest 60 dtk)',
+        muscle: 'Brachialis, Biceps & Long Head Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=hammer+curl+and+overhead+tricep+extension+shorts',
+        cues: [
+          'Pada Hammer Curl, pegang dumbbell netral dengan siku terkunci.',
+          'Pada Overhead Extension, arahkan siku ke atas dan turunkan beban di belakang kepala.',
+          'Kencangkan otot perut agar punggung bawah tetap stabil.'
+        ],
+        avoid: 'Membuka siku terlalu lebar ke samping saat meluruskan tricep ke atas.'
+      },
+      {
+        id: 'asc-3',
+        level: 'SEMUA',
+        category: 'ARM+SHOULDER+CORE',
+        name: 'Dead Bug Core Anti-Extension (3 set × 12 reps/sisi • Rest 45 dtk)',
+        muscle: 'Transverse Abdominis & Deep Core',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dead+bug+exercise+proper+form+shorts',
+        cues: [
+          'Tempelkan punggung bawah rapat ke lantai sebelum bergerak.',
+          'Turunkan tangan kanan dan kaki kiri berlawanan secara perlahan sambil buang napas.',
+          'Kembali ke tengah sebelum berganti ke sisi sebaliknya.'
+        ],
+        avoid: 'Membiarkan punggung bawah terangkat dari matras saat kaki turun.'
+      },
+      {
+        id: 'asc-4',
+        level: 'SEMUA',
+        category: 'ARM+SHOULDER+CORE',
+        name: 'Forearm Plank + Cable Pallof Press (3 set × 45 dtk / 12 reps • Rest 45–60 dtk)',
+        muscle: 'Obliques & Core Anti-Rotation',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=pallof+press+and+plank+form+shorts',
+        cues: [
+          'Pada Plank, sejajarkan kepala, bahu, pinggul, dan tumit dalam satu garis lurus.',
+          'Pada Pallof Press, dorong pegangan kabel lurus ke depan dada dan tahan dari tarikan samping.',
+          'Bernapas teratur sambil menjaga tulang rusuk tetap terkunci.'
+        ],
+        avoid: 'Pinggul turun melengkung ke bawah atau memutar bahu mengikuti arah kabel.'
+      },
+      {
+        id: 'fb-1',
+        level: 'SEMUA',
+        category: 'FULL BODY',
+        name: 'Goblet Squat (3 set × 10–12 reps • Rest 75–90 dtk)',
+        muscle: 'Lower Body Compound & Core',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=goblet+squat+proper+form+shorts',
+        cues: [
+          'Tarik napas dalam ke perut sebelum memulai gerakan turun.',
+          'Dorong lutut mengikuti arah jari kaki dan jaga dada tetap tegak.',
+          'Dorong lantai dengan seluruh telapak kaki saat berdiri kembali.'
+        ],
+        avoid: 'Membungkukkan punggung atas atau mengangkat tumit di dasar squat.'
+      },
+      {
+        id: 'fb-2',
+        level: 'SEMUA',
+        category: 'FULL BODY',
+        name: 'Lat Pulldown (3 set × 10–12 reps • Rest 75–90 dtk)',
+        muscle: 'Upper Back & Pulling Compound',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=lat+pulldown+proper+form+shorts',
+        cues: [
+          'Mulai tarikan dengan menekan bahu ke bawah.',
+          'Tarik bar ke dada atas sambil mendekatkan siku ke sisi tubuh.',
+          'Kontrol kembali bar ke posisi awal dengan penuh kesadaran.'
+        ],
+        avoid: 'Menggunakan ayunan badan untuk menarik beban.'
+      },
+      {
+        id: 'fb-3',
+        level: 'SEMUA',
+        category: 'FULL BODY',
+        name: 'Dumbbell Bench Press / Push-Up (3 set × 10–12 reps • Rest 75 dtk)',
+        muscle: 'Chest, Front Delts & Triceps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+bench+press+proper+form+shorts',
+        cues: [
+          'Jaga posisi siku 45° dari torso (membentuk panah, bukan huruf T).',
+          'Turunkan beban hingga sejajar dada dengan kontrol penuh.',
+          'Dorong naik secara stabil tanpa mengangkat bahu dari bangku.'
+        ],
+        avoid: 'Pinggul turun pada Push-Up atau siku terbuka melebar 90°.'
+      },
+      {
+        id: 'fb-4',
+        level: 'SEMUA',
+        category: 'FULL BODY',
+        name: 'Hip Thrust Machine + Plank (3 set × 12 reps + 45 dtk • Rest 60 dtk)',
+        muscle: 'Posterior Chain & Core Finisher',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+thrust+form+tips+shorts',
+        cues: [
+          'Kunci tulang rusuk ke bawah saat mendorong pinggul ke atas pada Hip Thrust.',
+          'Lanjutkan segera ke posisi Plank dengan mengencangkan glutes dan perut.',
+          'Pertahankan kualitas postur hingga detik terakhir.'
+        ],
+        avoid: 'Menahan napas terlalu lama atau membiarkan pinggang bawah melengkung.'
+      },
+      {
+        id: 'cardio-1',
+        level: 'SEMUA',
+        category: 'CARDIO',
+        name: 'Incline Treadmill Walk Zone 2 (2 × 15 menit)',
+        muscle: 'Aerobic Endurance & Fat Oxidation',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=incline+treadmill+walk+proper+posture+shorts',
+        cues: [
+          'Atur incline 8–12% dengan kecepatan jalan cepat yang tetap memungkinkan berbicara singkat.',
+          'Tegakkan tubuh dan ayunkan lengan secara alami tanpa berpegangan pada konsol.',
+          'Melangkah dari tumit ke ujung jari kaki secara ritmis.'
+        ],
+        avoid: 'Memegang pegangan treadmill erat-erat sambil menyandarkan tubuh ke belakang.'
+      },
+      {
+        id: 'cardio-2',
+        level: 'SEMUA',
+        category: 'CARDIO',
+        name: 'Stairmaster / Stationary Bike (15–20 menit)',
+        muscle: 'Cardiovascular & Lower Body Conditioning',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=stairmaster+proper+posture+form+shorts',
+        cues: [
+          'Pijakkan seluruh telapak kaki di anak tangga Stairmaster untuk mengaktifkan glutes.',
+          'Jaga bahu tetap rileks dan dada tegak dengan sentuhan ringan jari di pegangan.',
+          'Atur ritme napas konsisten sepanjang durasi latihan.'
+        ],
+        avoid: 'Berjalan berjinjit di ujung jari kaki atau membungkuk menumpu berat badan pada pegangan.'
+      },
+      {
+        id: 'stretch-1',
+        level: 'SEMUA',
+        category: 'STRECHING/YOGA',
+        name: 'Cat-Cow & Thoracic Spine Opener (2 × 10 napas)',
+        muscle: 'Thoracic Spine Mobility & Posture',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cat+cow+thoracic+mobility+stretch+shorts',
+        cues: [
+          'Tarik napas saat melengkungkan punggung ke bawah dan membuka dada (Cow).',
+          'Buang napas penuh saat mendorong lantai dan melengkungkan punggung atas ke langit-langit (Cat).',
+          'Gerakkan tiap ruas tulang belakang secara perlahan dan sadar.'
+        ],
+        avoid: 'Menggerakkan leher secara terburu-buru atau menahan napas.'
+      },
+      {
+        id: 'stretch-2',
+        level: 'SEMUA',
+        category: 'STRECHING/YOGA',
+        name: '90/90 Hip Mobility & Pigeon Stretch (2 × 45 dtk/sisi)',
+        muscle: 'Hip Internal/External Rotators & Glutes',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=90+90+hip+mobility+stretch+shorts',
+        cues: [
+          'Bentuk sudut 90° pada kedua lutut di depan dan samping tubuh dengan tulang belakang tegak.',
+          'Condongkan dada perlahan ke depan dari lipatan pinggul hingga terasa regangan di glutes.',
+          'Tahan 30–45 detik per sisi sambil bernapas dalam.'
+        ],
+        avoid: 'Membungkukkan punggung bawah atau memaksakan lutut jika terasa nyeri tajam.'
+      },
+      {
+        id: 'stretch-3',
+        level: 'SEMUA',
+        category: 'STRECHING/YOGA',
+        name: 'Hamstring & Doorway Chest Stretch (2 × 45 dtk/sisi)',
+        muscle: 'Hamstrings, Pectorals & Anterior Shoulder',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=doorway+chest+stretch+posture+shorts',
+        cues: [
+          'Pada Doorway Stretch, tempelkan lengan bawah di kusen pintu dan langkahkan satu kaki ke depan.',
+          'Pada Hamstring Stretch, jaga punggung tetap lurus saat memajukan dada ke arah kaki.',
+          'Rilekskan bahu menjauh dari telinga di setiap hembusan napas.'
+        ],
+        avoid: 'Memantul-mantulkan badan (ballistic stretching) secara kasar.'
       }
     ];
 
+    const GUIDE_CATEGORIES = [
+      'SEMUA',
+      'PUSH DAY',
+      'PULL DAY',
+      'LEGS DAY',
+      'UPPER BODY',
+      'LOWER BODY',
+      'ARM+SHOULDER+CORE',
+      'FULL BODY',
+      'CARDIO',
+      'STRECHING/YOGA'
+    ];
+
     // -------------------------------------------------------------------
-    // 2. THEME & STATE MANAGEMENT
+    // 2. THEME & STATE INITIALIZATION
     // -------------------------------------------------------------------
     function setTheme(theme) {
-      const htmlEl = document.documentElement;
+      const html = document.documentElement;
       const btnWhite = document.getElementById('btn-theme-white');
       const btnBlack = document.getElementById('btn-theme-black');
       if (theme === 'black') {
-        htmlEl.classList.remove('theme-white');
-        htmlEl.classList.add('theme-black');
-        if (btnBlack) btnBlack.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-slate-800 text-sky-400 shadow-sm';
+        html.classList.remove('theme-white');
+        html.classList.add('theme-black');
+        if (btnBlack) btnBlack.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-slate-800 text-white shadow-sm';
         if (btnWhite) btnWhite.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-400 hover:text-white';
       } else {
-        htmlEl.classList.remove('theme-black');
-        htmlEl.classList.add('theme-white');
+        html.classList.remove('theme-black');
+        html.classList.add('theme-white');
         if (btnWhite) btnWhite.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm';
         if (btnBlack) btnBlack.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-500 hover:text-slate-900';
       }
@@ -1460,7 +2768,7 @@
             password: 'coach123'
           }
         ],
-        workoutTemplates: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES)),
+        workoutTemplatesByLevel: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL)),
         personal: {
           startWeight: 59.3,
           currentWeight: 59.1,
@@ -1477,12 +2785,12 @@
               id: 'plog-1',
               date: '2026-12-08',
               time: '06:00',
-              focus: 'LEGS DAY',
+              focus: 'LEGS DAY (INTERMEDIATE)',
               weight: 59.1,
               calories: 1690,
               protein: 115,
-              note: 'Sesi pagi bertenaga, form squat dan leg press terasa sangat stabil.',
-              exercises: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES['LEGS DAY']))
+              note: 'Sesi pagi bertenaga, form squat dan hip thrust terasa sangat stabil.',
+              exercises: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL['INTERMEDIATE']['LEGS DAY']))
             }
           ],
           gallery: [
@@ -1514,17 +2822,17 @@
             proteinTarget: 90,
             metricsBefore: { weight: 48.0, waist: 66.0, hip: 88.0, chest: 80.0 },
             metricsAfter: { weight: 49.4, waist: 64.5, hip: 90.0, chest: 81.5 },
-            checkedGuides: ['g1', 'g2'],
+            checkedGuides: ['int-legs-1', 'int-legs-2'],
             sessions: [
               {
                 sessionNo: 9,
                 date: '2026-12-07',
-                title: 'LOWER BODY',
+                title: 'LOWER BODY (INTERMEDIATE)',
                 doms: 'Ringan (Otot terasa aktif)',
                 proteinCheck: 'Tercapai sesuai target',
-                highlight: 'Hip thrust naik ke 35 kg dengan postur pinggul netral.',
+                highlight: 'Hip thrust naik ke 45 kg dengan postur pinggul netral.',
                 homework: 'Pertahankan 90g protein & tidur minimal 7 jam.',
-                exercises: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES['LOWER BODY']))
+                exercises: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL['INTERMEDIATE']['LOWER BODY']))
               }
             ],
             gallery: [
@@ -1562,17 +2870,17 @@
             proteinTarget: 145,
             metricsBefore: { weight: 85.0, waist: 92.0, hip: 101.0, chest: 102.0 },
             metricsAfter: { weight: 82.6, waist: 88.5, hip: 99.0, chest: 103.0 },
-            checkedGuides: ['g1', 'g3'],
+            checkedGuides: ['int-pull-1', 'int-pull-2'],
             sessions: [
               {
                 sessionNo: 6,
                 date: '2026-12-08',
-                title: 'PULL DAY',
+                title: 'PULL DAY (INTERMEDIATE)',
                 doms: 'Tidak ada (Segar)',
                 proteinCheck: 'Tercapai sesuai target',
-                highlight: 'Lat pulldown stabil 3 set penuh, lingkar pinggang turun 3.5 cm.',
+                highlight: 'Lat pulldown stabil 4 set penuh, lingkar pinggang turun 3.5 cm.',
                 homework: 'Target 8.000 langkah/hari & 145g protein.',
-                exercises: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES['PULL DAY']))
+                exercises: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL['INTERMEDIATE']['PULL DAY']))
               }
             ],
             gallery: [
@@ -1595,8 +2903,8 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
-        if (!parsed.workoutTemplates) {
-          parsed.workoutTemplates = JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES));
+        if (!parsed.workoutTemplatesByLevel) {
+          parsed.workoutTemplatesByLevel = JSON.parse(JSON.stringify(DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL));
         }
         // Ensure 10-session migration for default demo profiles
         (parsed.clients || []).forEach(c => {
@@ -1617,6 +2925,8 @@
     let appState = loadState();
     let editingPersonalLogId = null;
     let galleryAngleFilter = 'ALL';
+    let guideCategoryFilter = 'SEMUA';
+    let guideLevelFilter = 'ALL';
     let uploadGalleryContext = { target: 'personal', defaultSession: 1 };
 
     function saveState() {
@@ -1998,21 +3308,25 @@
     }
 
     function onPersonalFocusChange() {
+      const level = document.getElementById('personal-level')?.value || 'INTERMEDIATE';
       const focus = document.getElementById('personal-focus').value;
-      const tpl = appState.workoutTemplates[focus] || DEFAULT_WORKOUT_TEMPLATES[focus] || [];
+      const byLevel = appState.workoutTemplatesByLevel?.[level] || DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL[level] || {};
+      const tpl = byLevel[focus] || DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL['INTERMEDIATE'][focus] || [];
       renderMultiSetExerciseCards('personal-exercise-list', JSON.parse(JSON.stringify(tpl)), 'sky');
     }
 
     function saveCurrentPersonalAsTemplate() {
+      const level = document.getElementById('personal-level')?.value || 'INTERMEDIATE';
       const focus = document.getElementById('personal-focus').value;
       const exercises = collectExercisesFromContainer('personal-exercise-list');
       if (!exercises.length) {
         showToast('Isi minimal 1 gerakan sebelum menyimpan format.', 'error');
         return;
       }
-      appState.workoutTemplates[focus] = exercises;
+      if (!appState.workoutTemplatesByLevel[level]) appState.workoutTemplatesByLevel[level] = {};
+      appState.workoutTemplatesByLevel[level][focus] = exercises;
       saveState();
-      showToast(`Format gerakan untuk ${focus} berhasil disimpan!`);
+      showToast(`Format ${focus} (${level}) berhasil disimpan!`);
     }
 
     function addPersonalExerciseRow() {
@@ -2031,7 +3345,9 @@
     function savePersonalLog() {
       const date = document.getElementById('personal-date').value || new Date().toISOString().split('T')[0];
       const time = document.getElementById('personal-time').value || '06:00';
-      const focus = document.getElementById('personal-focus').value;
+      const level = document.getElementById('personal-level')?.value || 'INTERMEDIATE';
+      const rawFocus = document.getElementById('personal-focus').value;
+      const focus = `${rawFocus} (${level})`;
       const calories = parseInt(document.getElementById('personal-calories').value, 10) || 1680;
       const protein = parseInt(document.getElementById('personal-protein').value, 10) || 112;
       const weight = parseFloat(document.getElementById('personal-session-weight').value) || appState.personal.currentWeight;
@@ -2082,7 +3398,12 @@
       editingPersonalLogId = logId;
       document.getElementById('personal-date').value = log.date;
       document.getElementById('personal-time').value = log.time;
-      document.getElementById('personal-focus').value = log.focus;
+      const isPemula = log.focus.includes('(PEMULA)');
+      const cleanFocus = log.focus.replace(' (INTERMEDIATE)', '').replace(' (PEMULA)', '');
+      if (document.getElementById('personal-level')) {
+        document.getElementById('personal-level').value = isPemula ? 'PEMULA' : 'INTERMEDIATE';
+      }
+      document.getElementById('personal-focus').value = cleanFocus;
       document.getElementById('personal-calories').value = log.calories;
       document.getElementById('personal-protein').value = log.protein;
       document.getElementById('personal-session-weight').value = log.weight;
@@ -2158,16 +3479,16 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-[11px] text-slate-600 font-mono-num">
-            <span>Kalori: <strong>${log.calories} kkal</strong> • Protein: <strong>${log.protein}g</strong></span>
+            <span>Kalori: ${log.calories} kkal • Protein: ${log.protein}g</span>
+            ${log.note ? `<span class="text-slate-500 italic truncate max-w-full">"${escapeHtml(log.note)}"</span>` : ''}
           </div>
-          ${log.note ? `<p class="text-[11px] text-slate-500 italic">"${escapeHtml(log.note)}"</p>` : ''}
         </div>
       `).join('');
     }
 
     function savePersonalWeightModal() {
       const val = parseFloat(document.getElementById('modal-input-personal-weight').value);
-      if (!val || val < 30 || val > 200) {
+      if (!val || val < 30 || val > 250) {
         showToast('Masukkan angka berat badan yang valid.', 'error');
         return;
       }
@@ -2183,61 +3504,61 @@
       saveState();
       closeModal('modal-personal-weight');
       renderPersonalSection();
-      showToast(`Berat badan diperbarui ke ${val.toFixed(1)} kg`);
+      showToast(`Berat badan berhasil diperbarui menjadi ${val.toFixed(1)} kg!`);
     }
 
     function renderPersonalWeightChart() {
-      const chartContainer = document.getElementById('personal-weight-chart-container');
+      const container = document.getElementById('personal-weight-chart-container');
       const tableGrid = document.getElementById('personal-weight-table-grid');
-      if (!chartContainer || !tableGrid) return;
+      if (!container || !tableGrid) return;
 
-      const points = appState.personal.weightTimeline || [];
-      const w = 760, h = 230, padL = 46, padR = 24, padT = 20, padB = 34;
+      const timeline = appState.personal.weightTimeline || [];
+      const w = 760, h = 230, padL = 48, padR = 24, padT = 24, padB = 34;
       const minW = 50, maxW = 62;
+      const xStep = (w - padL - padR) / 11;
+      const yScale = (val) => padT + ((maxW - val) / (maxW - minW)) * (h - padT - padB);
 
-      const getX = s => padL + ((s - 1) / 11) * (w - padL - padR);
-      const getY = kg => padT + ((maxW - kg) / (maxW - minW)) * (h - padT - padB);
+      const targetTopY = yScale(55.0);
+      const targetBottomY = yScale(52.0);
 
-      const targetTopY = getY(55.0);
-      const targetBotY = getY(52.0);
+      const points = timeline.map((pt, i) => {
+        const x = padL + i * xStep;
+        const y = yScale(pt.weight);
+        return { x, y, ...pt };
+      });
+      const polyPoints = points.map(p => `${p.x},${p.y}`).join(' ');
 
-      let polyPoints = points.map(pt => `${getX(pt.session)},${getY(pt.weight)}`).join(' ');
-
-      chartContainer.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[620px] h-auto">
-          <!-- Target Recomp Zone (52 - 55 kg) -->
-          <rect x="${padL}" y="${targetTopY}" width="${w - padL - padR}" height="${targetBotY - targetTopY}" fill="rgba(16, 185, 129, 0.14)" rx="6" />
-          <text x="${w - padR - 6}" y="${targetTopY + 13}" text-anchor="end" font-size="10" fill="#059669" font-weight="700">Target Zone (52.0 – 55.0 kg)</text>
-
-          <!-- Grid Lines -->
-          ${[60, 58, 56, 54, 52].map(kg => `
-            <line x1="${padL}" y1="${getY(kg)}" x2="${w - padR}" y2="${getY(kg)}" stroke="#CBD5E1" stroke-dasharray="3 3" stroke-width="1" />
-            <text x="${padL - 8}" y="${getY(kg) + 4}" text-anchor="end" font-size="10" fill="#64748B" font-family="JetBrains Mono">${kg}kg</text>
-          `).join('')}
-
-          <!-- X-Axis Labels Sesi 1..12 -->
-          ${Array.from({ length: 12 }, (_, idx) => idx + 1).map(s => `
-            <text x="${getX(s)}" y="${h - 10}" text-anchor="middle" font-size="10" fill="#64748B" font-family="JetBrains Mono">S${s}</text>
-          `).join('')}
-
-          <!-- Curve -->
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[600px] h-auto select-none">
+          <rect x="${padL}" y="${targetTopY}" width="${w - padL - padR}" height="${targetBottomY - targetTopY}" fill="#10B981" fill-opacity="0.12" rx="6" />
+          <line x1="${padL}" y1="${targetTopY}" x2="${w - padR}" y2="${targetTopY}" stroke="#10B981" stroke-dasharray="4 4" stroke-width="1" />
+          <line x1="${padL}" y1="${targetBottomY}" x2="${w - padR}" y2="${targetBottomY}" stroke="#10B981" stroke-dasharray="4 4" stroke-width="1" />
+          ${[62, 59, 56, 53, 50].map(tick => {
+            const ty = yScale(tick);
+            return `
+              <line x1="${padL}" y1="${ty}" x2="${w - padR}" y2="${ty}" stroke="#CBD5E1" stroke-opacity="0.45" stroke-width="1" />
+              <text x="${padL - 8}" y="${ty + 4}" text-anchor="end" fill="#64748B" font-size="10" font-family="JetBrains Mono, monospace">${tick}kg</text>
+            `;
+          }).join('')}
+          ${Array.from({ length: 12 }, (_, i) => {
+            const sx = padL + i * xStep;
+            return `<text x="${sx}" y="${h - 10}" text-anchor="middle" fill="#64748B" font-size="10" font-family="JetBrains Mono, monospace">S${i + 1}</text>`;
+          }).join('')}
           ${points.length > 1 ? `<polyline fill="none" stroke="#0EA5E9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />` : ''}
-
-          <!-- Data Dots -->
-          ${points.map(pt => `
-            <circle cx="${getX(pt.session)}" cy="${getY(pt.weight)}" r="5" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2" />
-            <text x="${getX(pt.session)}" y="${getY(pt.weight) - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="#0284C7" font-family="JetBrains Mono">${Number(pt.weight).toFixed(1)}</text>
+          ${points.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="5" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2" />
+            <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${p.weight.toFixed(1)}</text>
           `).join('')}
         </svg>
       `;
 
-      tableGrid.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(s => {
-        const found = points.find(pt => pt.session === s);
+      tableGrid.innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const pt = timeline[i];
         return `
-          <div class="p-2.5 rounded-xl border ${found ? 'bg-sky-50/70 border-sky-200' : 'bg-slate-50 border-slate-200/70'} text-center">
-            <div class="font-mono-num text-[10px] font-bold text-slate-500">SESI ${s}</div>
-            <div class="font-mono-num text-xs font-extrabold ${found ? 'text-sky-700' : 'text-slate-400'} mt-0.5">
-              ${found ? `${Number(found.weight).toFixed(1)} kg` : '—'}
+          <div class="p-2.5 rounded-xl border ${pt ? 'bg-sky-50/60 border-sky-200' : 'bg-slate-50 border-slate-200/70'} text-center">
+            <div class="font-mono-num text-[10px] font-bold text-slate-500">Sesi #${i + 1}</div>
+            <div class="font-mono-num text-xs font-extrabold ${pt ? 'text-sky-700' : 'text-slate-400'} mt-0.5">
+              ${pt ? `${pt.weight.toFixed(1)} kg` : '—'}
             </div>
           </div>
         `;
@@ -2431,21 +3752,25 @@
     }
 
     function onClientWorkoutCategoryChange() {
+      const level = document.getElementById('client-workout-level')?.value || 'INTERMEDIATE';
       const category = document.getElementById('client-workout-title').value;
-      const tpl = appState.workoutTemplates[category] || DEFAULT_WORKOUT_TEMPLATES[category] || [];
+      const byLevel = appState.workoutTemplatesByLevel?.[level] || DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL[level] || {};
+      const tpl = byLevel[category] || DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL['INTERMEDIATE'][category] || [];
       renderMultiSetExerciseCards('client-exercise-list', JSON.parse(JSON.stringify(tpl)), 'rose');
     }
 
     function saveCurrentClientWorkoutAsTemplate() {
+      const level = document.getElementById('client-workout-level')?.value || 'INTERMEDIATE';
       const category = document.getElementById('client-workout-title').value;
       const exercises = collectExercisesFromContainer('client-exercise-list');
       if (!exercises.length) {
         showToast('Isi minimal 1 gerakan sebelum menyimpan format.', 'error');
         return;
       }
-      appState.workoutTemplates[category] = exercises;
+      if (!appState.workoutTemplatesByLevel[level]) appState.workoutTemplatesByLevel[level] = {};
+      appState.workoutTemplatesByLevel[level][category] = exercises;
       saveState();
-      showToast(`Format gerakan ${category} berhasil disimpan!`);
+      showToast(`Format gerakan ${category} (${level}) berhasil disimpan!`);
     }
 
     function addClientExerciseRow() {
@@ -2469,7 +3794,9 @@
       }
 
       const sessionNo = client.completedSessions + 1;
-      const title = document.getElementById('client-workout-title').value;
+      const level = document.getElementById('client-workout-level')?.value || 'INTERMEDIATE';
+      const rawTitle = document.getElementById('client-workout-title').value;
+      const title = `${rawTitle} (${level})`;
       const doms = document.getElementById('client-doms').value;
       const proteinCheck = document.getElementById('client-protein-check').value;
       const highlight = document.getElementById('client-highlight').value.trim();
@@ -2507,7 +3834,8 @@
     function copyClientSessionToClipboard() {
       const client = getActiveClient();
       if (!client) return;
-      const title = document.getElementById('client-workout-title').value;
+      const level = document.getElementById('client-workout-level')?.value || 'INTERMEDIATE';
+      const title = `${document.getElementById('client-workout-title').value} (${level})`;
       const highlight = document.getElementById('client-highlight').value.trim();
       const homework = document.getElementById('client-homework').value.trim();
       const exercises = collectExercisesFromContainer('client-exercise-list');
@@ -2591,25 +3919,31 @@
       client.renewalRequested = false;
       saveState();
       renderClientSection();
-      showToast(`Siklus ${client.cycle} (10 Sesi) aktif! Metrik After menjadi baseline Before baru.`);
+      showToast(`Siklus ${client.cycle} (+10 Sesi) untuk ${client.name} telah dibuka!`);
     }
 
     function createNewClient() {
       const name = document.getElementById('new-client-name').value.trim();
-      const email = document.getElementById('new-client-email').value.trim().toLowerCase();
-      const password = document.getElementById('new-client-password').value.trim() || 'klien123';
       const age = parseInt(document.getElementById('new-client-age').value, 10) || 25;
       const height = parseInt(document.getElementById('new-client-height').value, 10) || 160;
+      const email = document.getElementById('new-client-email').value.trim().toLowerCase();
+      const password = document.getElementById('new-client-password').value.trim() || 'klien123';
       const weight = parseFloat(document.getElementById('new-client-weight').value) || 55.0;
       const proteinTarget = parseInt(document.getElementById('new-client-protein').value, 10) || 95;
 
       if (!name || !email) {
-        showToast('Nama dan email login klien wajib diisi.', 'error');
+        showToast('Nama dan Email login klien wajib diisi.', 'error');
         return;
       }
 
-      const newClient = {
-        id: 'client-' + Date.now(),
+      if ((appState.clients || []).some(c => c.email.toLowerCase() === email)) {
+        showToast('Email klien ini sudah terdaftar.', 'error');
+        return;
+      }
+
+      const newId = 'client-' + Date.now();
+      appState.clients.push({
+        id: newId,
         coachId: appState.auth ? appState.auth.userId : 'coach-irena',
         name,
         email,
@@ -2622,49 +3956,124 @@
         isLocked: false,
         renewalRequested: false,
         proteinTarget,
-        metricsBefore: { weight, waist: 72.0, hip: 94.0, chest: 86.0 },
-        metricsAfter: { weight, waist: 72.0, hip: 94.0, chest: 86.0 },
+        metricsBefore: { weight, waist: 70.0, hip: 92.0, chest: 85.0 },
+        metricsAfter: { weight, waist: 70.0, hip: 92.0, chest: 85.0 },
         checkedGuides: [],
         sessions: [],
         gallery: []
-      };
+      });
 
-      appState.clients.push(newClient);
-      appState.selectedClientId = newClient.id;
+      appState.selectedClientId = newId;
       saveState();
       closeModal('modal-add-client');
       renderClientSection();
-      showToast(`Klien ${name} berhasil didaftarkan (Paket Awal 10x Pertemuan)!`);
+      showToast(`Klien ${name} berhasil didaftarkan dengan paket 10x pertemuan!`);
     }
 
-    // Movement Guides (YouTube Shorts)
+    // Movement Guides (Grouped by Level & Workout Split + YouTube Shorts)
+    function setGuideLevelFilter(level) {
+      guideLevelFilter = level;
+      ['ALL', 'INTERMEDIATE', 'PEMULA'].forEach(lv => {
+        const btn = document.getElementById(`glevel-${lv}`);
+        if (btn) {
+          btn.className = lv === level
+            ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-xs'
+            : 'px-2.5 py-1 rounded-lg text-slate-600';
+        }
+      });
+      renderMovementGuides(getActiveClient());
+    }
+
+    function setGuideCategoryFilter(category) {
+      guideCategoryFilter = category;
+      renderMovementGuides(getActiveClient());
+    }
+
     function renderMovementGuides(client) {
       const container = document.getElementById('movement-guides-list');
+      const tabsContainer = document.getElementById('guide-category-tabs');
+      if (!container || !client) return;
+
+      const levelFilteredGuides = MOVEMENT_GUIDES.filter(g => {
+        if (guideLevelFilter === 'ALL') return true;
+        return g.level === guideLevelFilter || g.level === 'SEMUA';
+      });
+
       const checked = client.checkedGuides || [];
       document.getElementById('guide-checked-count').textContent = `${checked.length}/${MOVEMENT_GUIDES.length} Dipahami`;
 
-      container.innerHTML = MOVEMENT_GUIDES.map(g => {
-        const isChecked = checked.includes(g.id);
+      if (tabsContainer) {
+        tabsContainer.innerHTML = GUIDE_CATEGORIES.map(cat => {
+          const isActive = guideCategoryFilter === cat;
+          const count = cat === 'SEMUA'
+            ? levelFilteredGuides.length
+            : levelFilteredGuides.filter(g => g.category === cat).length;
+          return `
+            <button type="button" onclick="setGuideCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all border ${
+              isActive
+                ? 'bg-sky-500 text-white border-sky-500 shadow-xs'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+            }">
+              ${cat} <span class="font-mono-num opacity-80">(${count})</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const categoriesToRender = guideCategoryFilter === 'SEMUA'
+        ? GUIDE_CATEGORIES.filter(c => c !== 'SEMUA')
+        : [guideCategoryFilter];
+
+      container.innerHTML = categoriesToRender.map(cat => {
+        const items = levelFilteredGuides.filter(g => g.category === cat);
+        if (!items.length) return '';
+
+        const catChecked = items.filter(g => checked.includes(g.id)).length;
         return `
-          <div class="p-4 rounded-2xl border ${isChecked ? 'bg-sky-50/50 border-sky-200' : 'bg-slate-50/80 border-slate-200/80'} space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <label class="flex items-start gap-2.5 cursor-pointer">
-                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleGuideCheck('${g.id}')" class="mt-1 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
-                <div>
-                  <div class="text-sm font-bold text-slate-900">${g.name}</div>
-                  <div class="text-[11px] text-slate-500">${g.muscle}</div>
-                </div>
-              </label>
-              <a href="${g.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold shadow-xs transition-colors flex items-center gap-1.5">
-                <i class="fa-brands fa-youtube"></i>
-                <span>Shorts</span>
-              </a>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-slate-100/90 border border-slate-200/80">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                <h4 class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900">${cat}</h4>
+              </div>
+              <span class="font-mono-num text-[11px] font-semibold text-slate-500">${catChecked}/${items.length} gerakan</span>
             </div>
-            <ul class="space-y-1 text-xs text-slate-600 pl-6 list-disc">
-              ${g.cues.map(c => `<li>${c}</li>`).join('')}
-            </ul>
-            <div class="text-[11px] font-medium text-rose-700 bg-rose-50/90 border border-rose-200/70 px-3 py-1.5 rounded-xl">
-              <strong>Hindari:</strong> ${g.avoid}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${items.map(g => {
+                const isChecked = checked.includes(g.id);
+                const levelBadge = g.level === 'PEMULA'
+                  ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">PEMULA</span>'
+                  : g.level === 'INTERMEDIATE'
+                  ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">INTERMEDIATE</span>'
+                  : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">UMUM</span>';
+                return `
+                  <div class="p-4 rounded-2xl border ${isChecked ? 'bg-sky-50/50 border-sky-200' : 'bg-slate-50/80 border-slate-200/80'} space-y-2.5 flex flex-col justify-between">
+                    <div class="space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <label class="flex items-start gap-2.5 cursor-pointer">
+                          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleGuideCheck('${g.id}')" class="mt-1 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                          <div>
+                            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">${levelBadge}</div>
+                            <div class="text-sm font-bold text-slate-900">${g.name}</div>
+                            <div class="text-[11px] text-slate-500">${g.muscle}</div>
+                          </div>
+                        </label>
+                        <a href="${g.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold shadow-xs transition-colors flex items-center gap-1.5">
+                          <i class="fa-brands fa-youtube"></i>
+                          <span>Shorts</span>
+                        </a>
+                      </div>
+                      <ul class="space-y-1 text-xs text-slate-600 pl-6 list-disc">
+                        ${g.cues.map(c => `<li>${c}</li>`).join('')}
+                      </ul>
+                    </div>
+                    <div class="text-[11px] font-medium text-rose-700 bg-rose-50/90 border border-rose-200/70 px-3 py-1.5 rounded-xl">
+                      <strong>Hindari:</strong> ${g.avoid}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
         `;
