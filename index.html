@@ -178,11 +178,6 @@
             <span class="hidden sm:inline">Keluar</span>
           </button>
         </div>
-
-        <button onclick="resetDemoData()" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-colors flex items-center gap-1.5" title="Reset Data Demo">
-          <i class="fa-solid fa-rotate-right"></i>
-          <span class="hidden lg:inline">Reset Demo</span>
-        </button>
       </div>
     </div>
   </nav>
@@ -193,10 +188,10 @@
     <!-- =================================================================== -->
     <!-- VIEW 0: LOGIN & REGISTER SCREEN (EMAIL & PASSWORD)                  -->
     <!-- =================================================================== -->
-    <section id="section-login" class="max-w-4xl mx-auto py-2 sm:py-6 fade-in">
+    <section id="section-login" class="max-w-4xl mx-auto py-4 sm:py-10 fade-in">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-        <!-- Left Brand & Quick Demo Access -->
+        <!-- Left Brand Info -->
         <div class="lg:col-span-5 arch-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-sky-50/70 via-white to-rose-50/70">
           <div class="space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-400 to-rose-400 flex items-center justify-center text-white shadow-md">
@@ -204,20 +199,21 @@
             </div>
             <div>
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100/80 text-sky-700 border border-sky-200">
-                <i class="fa-solid fa-shield-halved"></i> MULTI-USER WORKSPACE
+                <i class="fa-solid fa-shield-halved"></i> PERSONAL &amp; PT WORKSPACE
               </span>
               <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 mt-3">Masuk ke Akun Bio-Mechanic</h1>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Sistem pencatatan latihan presisi, pemantauan rekomposisi tubuh, dan manajemen progres klien PT.</p>
             </div>
 
-            <div class="space-y-2.5 pt-1 text-xs text-slate-600">
-              <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-white/90 border border-slate-200/80">
+            <div class="space-y-2.5 pt-2 text-xs text-slate-600">
+              <div class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-white/90 border border-slate-200/80">
                 <i class="fa-solid fa-user-tie text-sky-500 mt-0.5"></i>
                 <div>
                   <div class="font-bold text-slate-900">Coach Account</div>
                   <p class="text-[11px] text-slate-500 mt-0.5">Akses Jurnal Pribadi, kelola seluruh Klien PT, atur paket 8–64 sesi, dan *unlock* siklus.</p>
                 </div>
               </div>
-              <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-white/90 border border-slate-200/80">
+              <div class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-white/90 border border-slate-200/80">
                 <i class="fa-solid fa-user text-rose-500 mt-0.5"></i>
                 <div>
                   <div class="font-bold text-slate-900">Client Account</div>
@@ -227,25 +223,9 @@
             </div>
           </div>
 
-          <!-- 1-Click Demo Quick Login -->
-          <div class="mt-6 pt-5 border-t border-slate-200/80 space-y-2.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <i class="fa-solid fa-bolt text-amber-500"></i> Akses Cepat Simulasi (1-Klik)
-            </div>
-            <div class="grid grid-cols-1 gap-2">
-              <button onclick="quickDemoLogin('coach', 'irena@biomechanic.id')" class="w-full py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs transition-all flex items-center justify-between shadow-sm">
-                <span><i class="fa-solid fa-user-tie mr-1.5"></i> Coach Irena (Coach)</span>
-                <span class="font-mono-num text-[10px] bg-white/20 px-2 py-0.5 rounded-lg">irena@biomechanic.id</span>
-              </button>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="quickDemoLogin('client', 'nadia@client.id')" class="py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-[11px] transition-all text-left truncate">
-                  <i class="fa-solid fa-user mr-1"></i> Nadia (9/10)
-                </button>
-                <button onclick="quickDemoLogin('client', 'kevin@client.id')" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold text-[11px] transition-all text-left truncate">
-                  <i class="fa-solid fa-user mr-1"></i> Kevin (6/10)
-                </button>
-              </div>
-            </div>
+          <div class="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-400 font-mono-num">
+            <span>BIO-MECHANIC V2.6</span>
+            <span>READY FOR LAUNCH</span>
           </div>
         </div>
 
@@ -277,14 +257,14 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Coach</label>
               <div class="relative">
                 <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="email" id="login-coach-email" value="irena@biomechanic.id" required placeholder="nama@email.com" class="w-full rounded-xl border border-slate-200 pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-sky-400" />
+                <input type="email" id="login-coach-email" required placeholder="nama@email.com" class="w-full rounded-xl border border-slate-200 pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-sky-400" />
               </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
               <div class="relative">
                 <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="password" id="login-coach-password" value="coach123" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm font-medium focus:outline-none focus:border-sky-400" />
+                <input type="password" id="login-coach-password" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm font-medium focus:outline-none focus:border-sky-400" />
                 <button type="button" onclick="togglePasswordVisibility('login-coach-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
                   <i class="fa-solid fa-eye"></i>
                 </button>
@@ -307,14 +287,14 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Klien</label>
               <div class="relative">
                 <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="email" id="login-client-email" value="nadia@client.id" required placeholder="klien@email.com" class="w-full rounded-xl border border-slate-200 pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-rose-400" />
+                <input type="email" id="login-client-email" required placeholder="klien@email.com" class="w-full rounded-xl border border-slate-200 pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-rose-400" />
               </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
               <div class="relative">
                 <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="password" id="login-client-password" value="nadia123" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm font-medium focus:outline-none focus:border-rose-400" />
+                <input type="password" id="login-client-password" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm font-medium focus:outline-none focus:border-rose-400" />
                 <button type="button" onclick="togglePasswordVisibility('login-client-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
                   <i class="fa-solid fa-eye"></i>
                 </button>
