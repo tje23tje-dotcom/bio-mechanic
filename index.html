@@ -2,7 +2,15 @@
 <html lang="id" class="theme-white">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0EA5E9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bio-Mechanic" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+  <link id="pwa-favicon" rel="icon" type="image/svg+xml" />
   <title>Bio-Mechanic — Architectural Fitness &amp; PT Session Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -136,7 +144,7 @@
           <div class="flex items-center gap-2">
             <span class="font-bold tracking-tight text-slate-900 text-base sm:text-lg">BIO-MECHANIC</span>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-600 border border-sky-200/70">
-              V2.7 ACCOUNT SYNC
+              V2.7 PWA
             </span>
           </div>
           <p class="text-[11px] text-slate-500 hidden md:block">Architectural Precision Fitness &amp; 10-Session PT System</p>
@@ -155,8 +163,13 @@
         </button>
       </div>
 
-      <!-- Right Controls: Theme + User Session Badge + Account Settings + Logout -->
+      <!-- Right Controls: Theme + Install PWA + User Session Badge + Account Settings + Logout -->
       <div class="flex items-center gap-2">
+        <button id="btn-install-pwa" onclick="triggerPwaInstall()" class="hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5" title="Pasang Bio-Mechanic ke Layar Utama HP">
+          <i class="fa-solid fa-download text-[11px]"></i>
+          <span>Install App</span>
+        </button>
+
         <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" title="Ganti Tema Latar">
           <button id="btn-theme-white" onclick="setTheme('white')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
             <i class="fa-solid fa-sun text-amber-500 text-[11px]"></i>
@@ -187,7 +200,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
     <!-- =================================================================== -->
-    <!-- VIEW 0: LOGIN & REGISTER SCREEN (EMAIL & PASSWORD)                  -->
+    <!-- VIEW 0: LOGIN SCREEN (COACH & CLIENT)                               -->
     <!-- =================================================================== -->
     <section id="section-login" class="max-w-4xl mx-auto py-4 sm:py-10 fade-in">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -225,49 +238,51 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-400 font-mono-num">
-            <span>BIO-MECHANIC V2.7</span>
-            <span>READY FOR LAUNCH</span>
+            <span>BIO-MECHANIC V2.7 PWA</span>
+            <button type="button" onclick="openPwaGuideModal()" class="text-sky-600 hover:text-sky-700 font-sans font-semibold flex items-center gap-1">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+              <span>Cara Install di HP</span>
+            </button>
           </div>
         </div>
 
-        <!-- Right Login / Register Forms -->
-        <div class="lg:col-span-7 arch-card rounded-3xl p-6 sm:p-8 flex flex-col justify-center">
-          <!-- Auth Mode Tabs -->
-          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200/80 mb-6">
-            <button id="tab-login-coach" onclick="switchLoginTab('coach')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all bg-white text-sky-600 shadow-sm flex items-center justify-center gap-1.5">
+        <!-- Right Login Tabs & Forms -->
+        <div class="lg:col-span-7 arch-card rounded-3xl p-6 sm:p-8 flex flex-col justify-center space-y-5">
+          <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
+            <button type="button" id="tab-login-coach" onclick="switchLoginTab('coach')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all bg-white text-sky-600 shadow-sm flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-user-tie"></i>
               <span>Login Coach</span>
             </button>
-            <button id="tab-login-client" onclick="switchLoginTab('client')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+            <button type="button" id="tab-login-client" onclick="switchLoginTab('client')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-user"></i>
               <span>Login Klien</span>
             </button>
           </div>
 
-          <!-- FORM A: COACH EMAIL & PASSWORD LOGIN -->
+          <!-- Coach Login Form -->
           <form id="form-login-coach" onsubmit="handleCoachLogin(event)" class="space-y-4">
             <div>
               <h2 class="text-lg font-bold text-slate-900">Login Portal Coach</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Masukkan email dan password akun Coach kamu.</p>
+              <p class="text-xs text-slate-500">Masukkan email dan password akun Coach kamu.</p>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Coach</label>
               <div class="relative">
                 <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="email" id="login-coach-email" required placeholder="nama@email.com" class="w-full rounded-xl border border-slate-200 pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-sky-400" />
+                <input type="email" id="login-coach-email" required placeholder="irena@biomechanic.id" class="w-full rounded-2xl border border-slate-200 pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-sky-400" />
               </div>
             </div>
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label class="block text-xs font-semibold text-slate-700">Password</label>
-                <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 hover:underline">
+                <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700">
                   Lupa Password?
                 </button>
               </div>
               <div class="relative">
                 <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="password" id="login-coach-password" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm font-medium focus:outline-none focus:border-sky-400" />
-                <button type="button" onclick="togglePasswordVisibility('login-coach-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
+                <input type="password" id="login-coach-password" required placeholder="••••••••" class="w-full rounded-2xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm font-medium focus:outline-none focus:border-sky-400" />
+                <button type="button" onclick="togglePasswordVisibility('login-coach-password')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
                   <i class="fa-solid fa-eye"></i>
                 </button>
               </div>
@@ -279,25 +294,25 @@
             </button>
           </form>
 
-          <!-- FORM B: CLIENT EMAIL & PASSWORD LOGIN -->
+          <!-- Client Login Form -->
           <form id="form-login-client" onsubmit="handleClientLogin(event)" class="hidden space-y-4">
             <div>
               <h2 class="text-lg font-bold text-slate-900">Login Portal Klien PT</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Gunakan email dan password yang didaftarkan oleh Coach kamu.</p>
+              <p class="text-xs text-slate-500">Gunakan email dan password yang didaftarkan oleh Coach kamu.</p>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Klien</label>
               <div class="relative">
                 <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="email" id="login-client-email" required placeholder="klien@email.com" class="w-full rounded-xl border border-slate-200 pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-rose-400" />
+                <input type="email" id="login-client-email" required placeholder="klien@email.com" class="w-full rounded-2xl border border-slate-200 pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-rose-400" />
               </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
               <div class="relative">
                 <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="password" id="login-client-password" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm font-medium focus:outline-none focus:border-rose-400" />
-                <button type="button" onclick="togglePasswordVisibility('login-client-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
+                <input type="password" id="login-client-password" required placeholder="••••••••" class="w-full rounded-2xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm font-medium focus:outline-none focus:border-rose-400" />
+                <button type="button" onclick="togglePasswordVisibility('login-client-password')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
                   <i class="fa-solid fa-eye"></i>
                 </button>
               </div>
@@ -313,42 +328,43 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 1: MODE PRIBADI (SELF-TRAINING & BODY RECOMPOSITION)           -->
+    <!-- VIEW 1: MODE PRIBADI (PERSONAL LOG & RECOMPOSITION)                 -->
     <!-- =================================================================== -->
     <section id="section-personal" class="hidden space-y-6 fade-in">
-      <!-- Personal Recomp Header -->
+      <!-- Personal Header & Profile Summary -->
       <div class="arch-card rounded-3xl p-6 sm:p-8">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200/80 text-sky-700 text-xs font-semibold mb-3">
-              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-              SELF-TRAINING &amp; BODY RECOMPOSITION
-            </div>
-            <h1 id="personal-header-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Jurnal Latihan &amp; Rekomposisi</h1>
-            <p id="personal-header-subtitle" class="text-sm text-slate-500 mt-1">Tinggi 162 cm • BB Awal 59.3 kg • Target Latihan: Kekuatan, Postur &amp; Rekomposisi Tubuh</p>
-            <div id="coach-profile-strip" class="mt-3 inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-50/90 border border-slate-200/80 text-xs text-slate-600">
-              <span class="font-bold text-slate-900 flex items-center gap-1.5">
-                <i class="fa-solid fa-id-badge text-sky-500"></i>
-                <span id="coach-profile-name">Coach Irena</span>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs font-semibold">
+                <i class="fa-solid fa-compass-drafting"></i> PERSONAL TRAINING LOG
               </span>
-              <span class="text-slate-300">•</span>
-              <span id="coach-profile-email" class="font-mono-num text-[11px] text-slate-500">irena@biomechanic.id</span>
-              <span class="text-slate-300">•</span>
-              <span id="coach-profile-role" class="font-semibold text-[11px] px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/70">Certified Coach</span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200/80 text-slate-700 text-xs font-semibold">
+                <span id="coach-profile-name">Coach Irena</span> •
+                <span id="coach-profile-email" class="font-mono-num text-[11px]">irena@biomechanic.id</span> •
+                <span id="coach-profile-role" class="text-sky-600">Certified Coach</span>
+              </span>
             </div>
+            <h1 id="personal-header-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 pt-1">
+              Jurnal Latihan &amp; Rekomposisi — Coach Irena
+            </h1>
+            <p id="personal-header-subtitle" class="text-xs sm:text-sm text-slate-500">
+              Tinggi 162 cm • BB Awal 59.3 kg • Target Latihan: Kekuatan, Postur &amp; Rekomposisi Tubuh
+            </p>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button onclick="openCoachAccountSettingsModal()" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-sky-50 text-slate-800 border border-slate-200 hover:border-sky-300 text-xs sm:text-sm font-semibold shadow-2xs transition-all flex items-center gap-2">
-              <i class="fa-solid fa-user-shield text-sky-500"></i>
-              <span>Pengaturan Akun &amp; Email</span>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openCoachAccountSettingsModal()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition-colors flex items-center gap-1.5">
+              <i class="fa-solid fa-envelope-circle-check"></i>
+              <span>Pengaturan Email &amp; Password</span>
             </button>
-            <button onclick="openModal('modal-personal-weight')" class="px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
-              <i class="fa-solid fa-scale-balanced"></i>
-              <span>Update Berat Badan</span>
-            </button>
-            <button id="btn-manage-coaches" onclick="openManageCoachesModal()" class="hidden px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
-              <i class="fa-solid fa-user-gear"></i>
+            <button type="button" id="btn-manage-coaches" onclick="openManageCoachesModal()" class="hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold transition-colors flex items-center gap-1.5">
+              <i class="fa-solid fa-users-gear text-sky-600"></i>
               <span>Kelola User Coach</span>
+            </button>
+            <button type="button" onclick="document.getElementById('modal-input-personal-weight').value = appState.personal.currentWeight; openModal('modal-personal-weight')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors flex items-center gap-1.5">
+              <i class="fa-solid fa-weight-scale"></i>
+              <span>Update BB</span>
             </button>
           </div>
         </div>
@@ -594,30 +610,31 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3 pt-1">
-            <select id="client-selector" onchange="selectClient(this.value)" class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-base sm:text-lg font-bold text-slate-900 focus:outline-none focus:border-rose-400"></select>
-            <div id="coach-client-actions" class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openModal('modal-add-client')" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5">
-                <i class="fa-solid fa-user-plus"></i>
-                <span>+ Klien Baru (10x)</span>
-              </button>
-              <button type="button" onclick="openEditClientModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Edit Profil & Akun Klien">
-                <i class="fa-solid fa-pen"></i>
-                <span>Edit</span>
-              </button>
-              <button type="button" onclick="openModal('modal-manage-sessions')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Tambah atau Atur Kuota Sesi (8-64)">
-                <i class="fa-solid fa-sliders"></i>
-                <span>Atur Sesi</span>
-              </button>
-              <button type="button" onclick="openDeleteClientModal()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Hapus Klien">
-                <i class="fa-solid fa-trash-can"></i>
-                <span>Hapus</span>
-              </button>
+              <select id="client-selector" onchange="selectClient(this.value)" class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-base sm:text-lg font-bold text-slate-900 focus:outline-none focus:border-rose-400"></select>
+              <div id="coach-client-actions" class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openModal('modal-add-client')" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-plus"></i>
+                  <span>+ Klien Baru (10x)</span>
+                </button>
+                <button type="button" onclick="openEditClientModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Edit Profil & Akun Klien">
+                  <i class="fa-solid fa-pen"></i>
+                  <span>Edit</span>
+                </button>
+                <button type="button" onclick="openModal('modal-manage-sessions')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Tambah atau Atur Kuota Sesi (8-64)">
+                  <i class="fa-solid fa-sliders"></i>
+                  <span>Atur Sesi</span>
+                </button>
+                <button type="button" onclick="openDeleteClientModal()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Hapus Klien">
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>Hapus</span>
+                </button>
+              </div>
+              <span id="client-bio-meta" class="text-xs sm:text-sm text-slate-500 font-medium">Usia 25 th • 155 cm • Awal 48.0 kg</span>
             </div>
-            <span id="client-bio-meta" class="text-xs sm:text-sm text-slate-500 font-medium">Usia 25 th • 155 cm • Awal 48.0 kg</span>
-          </div>
-          <div id="client-goal-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-rose-50/80 border border-rose-200/80 text-xs font-semibold text-rose-700">
-            <i class="fa-solid fa-bullseye"></i>
-            <span>Target Latihan: <strong id="client-goal-text">Rekomposisi Tubuh &amp; Kekuatan Glutes</strong></span>
+            <div id="client-goal-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-rose-50/80 border border-rose-200/80 text-xs font-semibold text-rose-700">
+              <i class="fa-solid fa-bullseye"></i>
+              <span>Target Latihan: <strong id="client-goal-text">Rekomposisi Tubuh &amp; Kekuatan Glutes</strong></span>
+            </div>
           </div>
         </div>
 
@@ -1365,6 +1382,64 @@
     </div>
   </div>
 
+  <!-- Modal 11: PWA Install Guide (Android & iOS) -->
+  <div id="modal-pwa-guide" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="arch-card rounded-3xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-400 to-rose-400 flex items-center justify-center text-white shadow-xs">
+            <i class="fa-solid fa-mobile-screen-button text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Install Aplikasi ke HP</h3>
+            <p class="text-[11px] text-slate-500">Tampil layar penuh tanpa bar browser &amp; ikon khusus</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-pwa-guide')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="pwa-direct-install-box" class="hidden p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-3">
+        <div class="text-xs text-sky-900">
+          <div class="font-bold">Perangkat Mendukung Install 1-Klik</div>
+          <p class="text-[11px] text-sky-700">Pasang langsung ke layar utama sekarang.</p>
+        </div>
+        <button type="button" onclick="triggerPwaInstall()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold shrink-0">
+          Install Sekarang
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="font-bold text-slate-900 flex items-center gap-1.5">
+            <i class="fa-brands fa-android text-emerald-600 text-sm"></i>
+            <span>Android (Google Chrome)</span>
+          </div>
+          <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-600">
+            <li>Buka link website <strong>Bio-Mechanic</strong> di Chrome.</li>
+            <li>Ketuk tombol <strong>Install App</strong> di pojok kanan atas aplikasi, atau ketuk menu titik tiga (<i class="fa-solid fa-ellipsis-vertical"></i>) di kanan atas browser.</li>
+            <li>Pilih <strong>"Install app" / "Tambahkan ke Layar Utama"</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="font-bold text-slate-900 flex items-center gap-1.5">
+            <i class="fa-brands fa-apple text-slate-800 text-sm"></i>
+            <span>iPhone / iPad (Safari)</span>
+          </div>
+          <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-600">
+            <li>Buka link website <strong>Bio-Mechanic</strong> menggunakan browser <strong>Safari</strong>.</li>
+            <li>Ketuk ikon <strong>Share</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) di bilah bawah layar.</li>
+            <li>Gulir ke bawah lalu pilih <strong>"Add to Home Screen" (Tambah ke Layar Utama)</strong>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button onclick="closeModal('modal-pwa-guide')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
   <!-- =================================================================== -->
   <!-- JAVASCRIPT APPLICATION LOGIC                                        -->
   <!-- =================================================================== -->
@@ -1379,6 +1454,119 @@
     let uploadGalleryContext = { target: 'personal', defaultSession: 1 };
     let pendingDeleteCoachId = null;
     let pendingResetCoachId = null;
+    let deferredPwaPrompt = null;
+
+    // -------------------------------------------------------------------
+    // 0. PWA MANIFEST, APP ICON & SERVICE WORKER SETUP
+    // -------------------------------------------------------------------
+    function initPwaCapabilities() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38BDF8"/>
+            <stop offset="50%" stop-color="#818CF8"/>
+            <stop offset="100%" stop-color="#FB7185"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#bmGrad)"/>
+        <circle cx="256" cy="256" r="156" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-opacity="0.3"/>
+        <path d="M256 116 L346 376 L256 322 L166 376 Z" fill="#FFFFFF"/>
+        <circle cx="256" cy="236" r="22" fill="#0F172A"/>
+      </svg>`;
+      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const faviconEl = document.getElementById('pwa-favicon');
+      const appleIconEl = document.getElementById('pwa-apple-icon');
+      if (faviconEl) faviconEl.href = iconDataUrl;
+      if (appleIconEl) appleIconEl.href = iconDataUrl;
+
+      const manifestObj = {
+        name: 'Bio-Mechanic — PT & Fitness Tracker',
+        short_name: 'Bio-Mechanic',
+        description: 'Architectural Precision Fitness & 10-Session PT Session Tracker',
+        start_url: window.location.href,
+        display: 'standalone',
+        orientation: 'portrait-primary',
+        background_color: '#F8FAFC',
+        theme_color: '#0EA5E9',
+        icons: [
+          { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const manifestLink = document.getElementById('pwa-manifest-link');
+      if (manifestLink) manifestLink.href = manifestUrl;
+
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE_NAME = 'biomechanic-pwa-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request)
+                .then((res) => {
+                  const resClone = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (_) {}
+      }
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const installBtn = document.getElementById('btn-install-pwa');
+      if (!isStandalone && installBtn) {
+        installBtn.classList.remove('hidden');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+        if (installBtn) installBtn.classList.remove('hidden');
+        const directBox = document.getElementById('pwa-direct-install-box');
+        if (directBox) directBox.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPwaPrompt = null;
+        if (installBtn) installBtn.classList.add('hidden');
+        closeModal('modal-pwa-guide');
+        showToast('Aplikasi Bio-Mechanic berhasil terpasang di perangkatmu!');
+      });
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const { outcome } = await deferredPwaPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredPwaPrompt = null;
+        }
+      } else {
+        openPwaGuideModal();
+      }
+    }
+
+    function openPwaGuideModal() {
+      const directBox = document.getElementById('pwa-direct-install-box');
+      if (directBox) directBox.classList.toggle('hidden', !deferredPwaPrompt);
+      openModal('modal-pwa-guide');
+    }
 
     // -------------------------------------------------------------------
     // 1. DEFAULT WORKOUT TEMPLATES (INTERMEDIATE & PEMULA)
@@ -1817,7 +2005,6 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         const fallback = getDefaultState();
         if (!raw) {
-          // Migrate from v26 if available
           const v26Raw = localStorage.getItem('biomechanic_state_v26');
           if (v26Raw) {
             const p26 = JSON.parse(v26Raw);
@@ -1990,19 +2177,22 @@
       const navAccountBtn = document.getElementById('btn-nav-coach-account');
 
       if (!appState.auth) {
-        loginSec.classList.remove('hidden');
-        personalSec.classList.add('hidden');
-        clientSec.classList.add('hidden');
-        modeSwitcher.classList.add('hidden');
-        authControls.classList.add('hidden');
+        if (loginSec) loginSec.classList.remove('hidden');
+        if (personalSec) personalSec.classList.add('hidden');
+        if (clientSec) clientSec.classList.add('hidden');
+        if (modeSwitcher) modeSwitcher.classList.add('hidden');
+        if (authControls) authControls.classList.add('hidden');
         return;
       }
 
-      loginSec.classList.add('hidden');
-      authControls.classList.remove('hidden');
-      document.getElementById('nav-user-label').textContent = appState.auth.name;
-      document.getElementById('nav-user-dot').className =
-        appState.auth.role === 'coach' ? 'w-2 h-2 rounded-full bg-sky-500' : 'w-2 h-2 rounded-full bg-rose-500';
+      if (loginSec) loginSec.classList.add('hidden');
+      if (authControls) authControls.classList.remove('hidden');
+      const userLabelEl = document.getElementById('nav-user-label');
+      const userDotEl = document.getElementById('nav-user-dot');
+      if (userLabelEl) userLabelEl.textContent = appState.auth.name;
+      if (userDotEl) {
+        userDotEl.className = appState.auth.role === 'coach' ? 'w-2 h-2 rounded-full bg-sky-500' : 'w-2 h-2 rounded-full bg-rose-500';
+      }
 
       if (navAccountBtn) {
         navAccountBtn.disabled = appState.auth.role !== 'coach';
@@ -2010,13 +2200,13 @@
       }
 
       if (appState.auth.role === 'client') {
-        modeSwitcher.classList.add('hidden');
-        personalSec.classList.add('hidden');
-        clientSec.classList.remove('hidden');
+        if (modeSwitcher) modeSwitcher.classList.add('hidden');
+        if (personalSec) personalSec.classList.add('hidden');
+        if (clientSec) clientSec.classList.remove('hidden');
         appState.selectedClientId = appState.auth.userId;
         renderClientSection();
       } else {
-        modeSwitcher.classList.remove('hidden');
+        if (modeSwitcher) modeSwitcher.classList.remove('hidden');
         switchMode(appState.activeMode || 'personal');
       }
     }
@@ -2031,16 +2221,16 @@
       const secC = document.getElementById('section-client');
 
       if (mode === 'personal') {
-        btnP.className = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-white text-sky-600 shadow-sm';
-        btnC.className = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900';
-        secP.classList.remove('hidden');
-        secC.classList.add('hidden');
+        if (btnP) btnP.className = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-white text-sky-600 shadow-sm';
+        if (btnC) btnC.className = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900';
+        if (secP) secP.classList.remove('hidden');
+        if (secC) secC.classList.add('hidden');
         renderPersonalSection();
       } else {
-        btnC.className = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-white text-rose-600 shadow-sm';
-        btnP.className = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900';
-        secC.classList.remove('hidden');
-        secP.classList.add('hidden');
+        if (btnC) btnC.className = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-white text-rose-600 shadow-sm';
+        if (btnP) btnP.className = 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900';
+        if (secC) secC.classList.remove('hidden');
+        if (secP) secP.classList.add('hidden');
         renderClientSection();
       }
     }
@@ -2304,7 +2494,9 @@
       const heightVal = p.height || coachObj.height || 162;
       const goalVal = p.goal || coachObj.goal || 'Kekuatan, Postur & Rekomposisi Tubuh';
 
-      document.getElementById('personal-header-title').textContent = `Jurnal Latihan & Rekomposisi — ${coachName}`;
+      const headerTitleEl = document.getElementById('personal-header-title');
+      if (headerTitleEl) headerTitleEl.textContent = `Jurnal Latihan & Rekomposisi — ${coachName}`;
+
       const subEl = document.getElementById('personal-header-subtitle');
       if (subEl) {
         subEl.textContent = `Tinggi ${heightVal} cm • BB Awal ${Number(p.startWeight).toFixed(1)} kg • Target Latihan: ${goalVal}`;
@@ -3630,6 +3822,7 @@
     // 7. INITIALIZATION ON WINDOW LOAD
     // -------------------------------------------------------------------
     window.onload = function () {
+      initPwaCapabilities();
       const savedTheme = localStorage.getItem(THEME_KEY) || 'white';
       setTheme(savedTheme);
       applyAuthUIState();
