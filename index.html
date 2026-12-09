@@ -1710,125 +1710,448 @@
     ];
 
     const MOVEMENT_GUIDES = [
+      // ===================== PUSH DAY (INTERMEDIATE & PEMULA) =====================
       {
-        id: 'g-push-1', level: 'INTERMEDIATE', category: 'PUSH DAY',
+        id: 'g-push-int-1', level: 'INTERMEDIATE', category: 'PUSH DAY',
         name: 'Incline Dumbbell Press', muscle: 'Upper Chest • Anterior Deltoid • Tricep',
         cues: ['Atur kemiringan bench 15–30 derajat', 'Tarik tulang belikat ke belakang & kunci di pad', 'Turunkan dumbbell dengan sudut siku ~45° dari badan'],
         avoid: 'Membuka siku 90° melebar yang menekan sendi bahu depan',
         youtubeUrl: 'https://www.youtube.com/results?search_query=incline+dumbbell+press+form+shorts'
       },
       {
-        id: 'g-push-2', level: 'PEMULA', category: 'PUSH DAY',
-        name: 'Machine Chest Press', muscle: 'Pectoralis Major • Tricep',
-        cues: ['Sejajarkan pegangan dengan garis tengah dada', 'Dorong hingga siku hampir lurus tanpa mengunci sendi', 'Tahan beban 2 detik saat kembali ke posisi awal'],
-        avoid: 'Mengangkat bahu ke arah telinga saat mendorong beban berat',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=machine+chest+press+form+shorts'
+        id: 'g-push-int-2', level: 'INTERMEDIATE', category: 'PUSH DAY',
+        name: 'Flat Barbell / Machine Chest Press', muscle: 'Mid Chest • Anterior Deltoid • Tricep',
+        cues: ['Bahu tetap menempel rapat pada bantalan sandaran', 'Turunkan beban sejajar garis tengah dada dengan kontrol', 'Dorong penuh tanpa mengunci siku secara kasar'],
+        avoid: 'Mengangkat pinggul atau bahu maju ke depan saat mendorong',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=flat+chest+press+machine+form+shorts'
       },
       {
-        id: 'g-push-3', level: 'INTERMEDIATE', category: 'PUSH DAY',
-        name: 'Cable / Dumbbell Lateral Raise', muscle: 'Medial Deltoid (Bahu Samping)',
-        cues: ['Condongkan torso sedikit ke depan (~10°)', 'Angkat beban ke samping dengan siku sedikit menekuk', 'Berhenti saat lengan sejajar tinggi bahu'],
-        avoid: 'Mengayun pinggang atau mengangkat beban lebih tinggi dari bahu',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+lateral+raise+form+shorts'
-      },
-      {
-        id: 'g-push-4', level: 'PEMULA', category: 'PUSH DAY',
-        name: 'Cable Tricep Pushdown (Rope)', muscle: 'Triceps Brachii',
-        cues: ['Kunci siku rapat di samping tulang rusuk', 'Dorong tali ke bawah dan pisahkan ujung tali di titik bawah', 'Kontrol tali naik hanya sampai siku membentuk 90°'],
-        avoid: 'Siku maju-mundur ikut mengayun saat mendorong beban',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+tricep+pushdown+rope+shorts'
-      },
-      {
-        id: 'g-pull-1', level: 'INTERMEDIATE', category: 'PULL DAY',
-        name: 'Lat Pulldown (Wide / Neutral Grip)', muscle: 'Latissimus Dorsi • Teres Major',
-        cues: ['Turunkan bahu (depress scapula) sebelum menarik bar', 'Tarik bar ke arah tulang selangka / dada atas', 'Arahkan siku turun ke arah pinggul'],
-        avoid: 'Mengayun tubuh jauh ke belakang menggunakan momentum',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=lat+pulldown+proper+form+shorts'
-      },
-      {
-        id: 'g-pull-2', level: 'PEMULA', category: 'PULL DAY',
-        name: 'Chest-Supported Machine Row', muscle: 'Mid-Back • Rhomboids • Rear Delt',
-        cues: ['Tempelkan dada penuh pada bantalan kursi', 'Tarik pegangan ke arah rusuk bawah sambil menjepit belikat', 'Kembalikan beban perlahan hingga punggung terregang'],
-        avoid: 'Melepas dada dari bantalan saat kelelahan',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=chest+supported+row+form+shorts'
-      },
-      {
-        id: 'g-pull-3', level: 'INTERMEDIATE', category: 'PULL DAY',
-        name: 'Reverse Pec Deck Fly / Face Pull', muscle: 'Posterior Deltoid • Rotator Cuff',
-        cues: ['Tarik tali ke arah dahi/mata dengan ibu jari mengarah ke belakang', 'Buka siku sejajar tinggi bahu di akhir tarikan', 'Gunakan beban ringan-sedang dengan kontrol tinggi'],
-        avoid: 'Menarik terlalu rendah ke arah dada sehingga didominasi traps',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=face+pull+proper+form+shorts'
-      },
-      {
-        id: 'g-legs-1', level: 'PEMULA', category: 'LEGS DAY',
-        name: 'Goblet Squat (Dumbbell/Kettlebell)', muscle: 'Quadriceps • Glutes • Core',
-        cues: ['Pegang beban rapat di depan dada, siku mengarah ke bawah', 'Turunkan pinggul di antara kedua tumit dengan dada tetap tegak', 'Dorong lantai melalui seluruh telapak kaki saat naik'],
-        avoid: 'Tumit terangkat atau lutut jatuh masuk ke dalam (knee valgus)',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=goblet+squat+form+shorts'
-      },
-      {
-        id: 'g-legs-2', level: 'INTERMEDIATE', category: 'LEGS DAY',
-        name: 'Barbell / Machine Hip Thrust', muscle: 'Gluteus Maximus • Hamstrings',
-        cues: ['Sandarkan ujung bawah tulang belikat pada tepi bench', 'Tundukkan dagu (chin tuck) & tatap ke depan sepanjang gerakan', 'Kunci glutes penuh di puncak dengan tulang kering vertikal 90°'],
-        avoid: 'Mendongakkan kepala ke atas sehingga punggung bawah hyperextend',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+thrust+proper+form+shorts'
-      },
-      {
-        id: 'g-legs-3', level: 'INTERMEDIATE', category: 'LEGS DAY',
-        name: 'Romanian Deadlift (RDL)', muscle: 'Hamstrings • Glutes • Erector Spinae',
-        cues: ['Tekuk lutut sedikit (soft knees) dan pertahankan sudutnya tetap', 'Dorong pinggul lurus ke belakang seperti menutup pintu dengan pinggul', 'Turunkan beban hanya sampai pinggul berhenti bergerak ke belakang'],
-        avoid: 'Membungkukkan punggung bawah untuk memaksa beban menyentuh lantai',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=romanian+deadlift+form+shorts'
-      },
-      {
-        id: 'g-upper-1', level: 'INTERMEDIATE', category: 'UPPER BODY',
+        id: 'g-push-int-3', level: 'INTERMEDIATE', category: 'PUSH DAY',
         name: 'Seated Dumbbell Shoulder Press', muscle: 'Anterior & Medial Deltoid • Tricep',
         cues: ['Posisikan siku sedikit di depan garis bahu (scapular plane)', 'Dorong dumbbell ke atas tanpa membenturkan kedua beban', 'Kencangkan otot perut agar punggung bawah tetap netral'],
         avoid: 'Melengkungkan punggung bawah secara berlebihan dari sandaran',
         youtubeUrl: 'https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+shorts'
       },
       {
-        id: 'g-upper-2', level: 'PEMULA', category: 'UPPER BODY',
-        name: 'Seated Cable Row', muscle: 'Lats • Rhomboids • Mid Traps',
-        cues: ['Duduk tegak dengan dada terbuka dan bahu turun', 'Tarik pegangan ke arah pusar / perut bagian bawah', 'Jeda 1 detik saat belikat terjepit di belakang'],
-        avoid: 'Membungkukkan bahu ke depan di akhir fase eksentrik',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+cable+row+form+shorts'
+        id: 'g-push-int-4', level: 'INTERMEDIATE', category: 'PUSH DAY',
+        name: 'Cable / Dumbbell Lateral Raise', muscle: 'Medial Deltoid (Bahu Samping)',
+        cues: ['Condongkan torso sedikit ke depan (~10°)', 'Angkat beban ke samping dengan siku sedikit menekuk', 'Berhenti saat lengan sejajar tinggi bahu'],
+        avoid: 'Mengayun pinggang atau mengangkat beban lebih tinggi dari bahu',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+lateral+raise+form+shorts'
       },
       {
-        id: 'g-lower-1', level: 'INTERMEDIATE', category: 'LOWER BODY',
-        name: 'Bulgarian Split Squat', muscle: 'Glutes • Quadriceps • Hip Stabilizers',
-        cues: ['Letakkan punggung kaki belakang dengan santai di atas bench', 'Condongkan torso ~15° ke depan untuk memaksimalkan kerja glutes', 'Dorong melalui tumit kaki depan untuk berdiri tegak'],
-        avoid: 'Jarak kaki terlalu sempit sehingga lutut depan tertekan',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=bulgarian+split+squat+glute+bias+shorts'
+        id: 'g-push-int-5', level: 'INTERMEDIATE', category: 'PUSH DAY',
+        name: 'Cable Tricep Pushdown (Rope/Bar)', muscle: 'Triceps Brachii (Lateral & Medial Head)',
+        cues: ['Kunci siku rapat di samping tulang rusuk', 'Dorong beban ke bawah hingga lengan lurus penuh', 'Kontrol naik perlahan hingga siku membentuk sudut 90°'],
+        avoid: 'Siku ikut maju-mundur mengayun menggunakan momentum bahu',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+tricep+pushdown+form+shorts'
       },
       {
-        id: 'g-lower-2', level: 'PEMULA', category: 'LOWER BODY',
-        name: 'Seated / Lying Leg Curl Machine', muscle: 'Hamstrings (Biceps Femoris)',
-        cues: ['Sejajarkan sendi lutut persis dengan titik poros mesin', 'Tarik tumit penuh ke arah glutes dengan pinggul menempel kursi', 'Tahan 2 detik saat meluruskan kaki kembali'],
-        avoid: 'Mengangkat pinggul dari bantalan saat memulai tarikan',
-        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+leg+curl+proper+form+shorts'
+        id: 'g-push-int-6', level: 'INTERMEDIATE', category: 'PUSH DAY',
+        name: 'Overhead Cable Tricep Extension', muscle: 'Triceps Brachii (Long Head)',
+        cues: ['Condongkan badan sedikit ke depan dengan core aktif', 'Regangkan siku penuh di belakang kepala sebelum meluruskan lengan', 'Jaga posisi lengan atas tetap stabil'],
+        avoid: 'Membuka siku terlalu lebar ke samping saat mendorong',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=overhead+cable+tricep+extension+shorts'
       },
       {
-        id: 'g-asc-1', level: 'INTERMEDIATE', category: 'ARM+SHOULDER+CORE',
+        id: 'g-push-pem-1', level: 'PEMULA', category: 'PUSH DAY',
+        name: 'Incline Dumbbell Press (Sudut 15–30°)', muscle: 'Upper Chest • Anterior Deltoid',
+        cues: ['Atur bench kemiringan rendah 15–30 derajat', 'Telapak kaki menapak mantap di lantai, dada terbuka', 'Turunkan beban perlahan selama 2 detik dengan siku 45°'],
+        avoid: 'Menurunkan dumbbell terlalu dalam hingga bahu depan tertarik',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=incline+dumbbell+press+beginner+shorts'
+      },
+      {
+        id: 'g-push-pem-2', level: 'PEMULA', category: 'PUSH DAY',
+        name: 'Machine Chest Press', muscle: 'Pectoralis Major • Tricep',
+        cues: ['Sejajarkan pegangan dengan garis tengah dada', 'Dorong hingga siku hampir lurus tanpa mengunci sendi', 'Tahan beban 2 detik saat kembali ke posisi awal'],
+        avoid: 'Mengangkat bahu ke arah telinga saat mendorong beban berat',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=machine+chest+press+form+shorts'
+      },
+      {
+        id: 'g-push-pem-3', level: 'PEMULA', category: 'PUSH DAY',
+        name: 'Seated Dumbbell Shoulder Press (Pemula)', muscle: 'Anterior Deltoid • Bahu Atas',
+        cues: ['Gunakan sandaran kursi tegak untuk menopang punggung', 'Dorong dumbbell lurus ke atas sejajar telinga', 'Turunkan perlahan hingga sejajar dagu'],
+        avoid: 'Menggunakan beban terlalu berat hingga leher menegang',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+beginner+shorts'
+      },
+      {
+        id: 'g-push-pem-4', level: 'PEMULA', category: 'PUSH DAY',
+        name: 'Cable Lateral Raise (Single-Arm)', muscle: 'Medial Deltoid (Bahu Samping)',
+        cues: ['Pegang tiang mesin dengan tangan bebas untuk stabilitas', 'Angkat kabel ke samping setinggi bahu dengan siku lembut', 'Turunkan perlahan menahan tarikan kabel'],
+        avoid: 'Mengangkat bahu (shrugging) ke arah telinga',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=single+arm+cable+lateral+raise+shorts'
+      },
+      {
+        id: 'g-push-pem-5', level: 'PEMULA', category: 'PUSH DAY',
+        name: 'Cable Tricep Pushdown (Rope)', muscle: 'Triceps Brachii',
+        cues: ['Kunci siku rapat di samping tulang rusuk', 'Dorong tali ke bawah dan pisahkan ujung tali di titik bawah', 'Kontrol tali naik hanya sampai siku membentuk 90°'],
+        avoid: 'Siku maju-mundur ikut mengayun saat mendorong beban',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+tricep+pushdown+rope+shorts'
+      },
+
+      // ===================== PULL DAY (INTERMEDIATE & PEMULA) =====================
+      {
+        id: 'g-pull-int-1', level: 'INTERMEDIATE', category: 'PULL DAY',
+        name: 'Lat Pulldown (Wide / Neutral Grip)', muscle: 'Latissimus Dorsi • Teres Major',
+        cues: ['Turunkan bahu (depress scapula) sebelum menarik bar', 'Tarik bar ke arah tulang selangka / dada atas', 'Arahkan siku turun ke arah pinggul'],
+        avoid: 'Mengayun tubuh jauh ke belakang menggunakan momentum',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=lat+pulldown+proper+form+shorts'
+      },
+      {
+        id: 'g-pull-int-2', level: 'INTERMEDIATE', category: 'PULL DAY',
+        name: 'Seated Cable Row', muscle: 'Mid-Back • Lats • Rhomboids',
+        cues: ['Duduk tegak dengan dada terbuka dan lutut sedikit menekuk', 'Tarik pegangan ke arah pusar sambil menjepit belikat', 'Regangkan punggung ke depan tanpa membungkuk berlebihan'],
+        avoid: 'Mengayun punggung bawah maju-mundur saat menarik',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+cable+row+proper+form+shorts'
+      },
+      {
+        id: 'g-pull-int-3', level: 'INTERMEDIATE', category: 'PULL DAY',
+        name: 'Single-Arm Dumbbell Row', muscle: 'Latissimus Dorsi • Mid-Back',
+        cues: ['Topang satu tangan dan lutut di atas bench dengan punggung rata', 'Tarik dumbbell ke arah saku celana / pinggul', 'Jeda sejenak di puncak sebelum menurunkan beban'],
+        avoid: 'Memutar bahu atau pinggul untuk mengangkat beban',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=single+arm+dumbbell+row+form+shorts'
+      },
+      {
+        id: 'g-pull-int-4', level: 'INTERMEDIATE', category: 'PULL DAY',
+        name: 'Reverse Pec Deck Fly / Face Pull', muscle: 'Posterior Deltoid • Rotator Cuff',
+        cues: ['Tarik tali ke arah dahi/mata dengan ibu jari mengarah ke belakang', 'Buka siku sejajar tinggi bahu di akhir tarikan', 'Gunakan beban ringan-sedang dengan kontrol tinggi'],
+        avoid: 'Menarik terlalu rendah ke arah dada sehingga didominasi traps',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=face+pull+proper+form+shorts'
+      },
+      {
+        id: 'g-pull-int-5', level: 'INTERMEDIATE', category: 'PULL DAY',
         name: 'Incline Dumbbell Bicep Curl', muscle: 'Biceps Brachii (Long Head)',
         cues: ['Sandarkan punggung pada bench kemiringan 45–60°', 'Biarkan lengan menggantung vertikal ke bawah di belakang torso', 'Tekuk siku penuh tanpa memajukan siku ke depan'],
         avoid: 'Mengangkat bahu atau mengayunkan lengan atas ke depan',
         youtubeUrl: 'https://www.youtube.com/results?search_query=incline+dumbbell+curl+form+shorts'
       },
       {
-        id: 'g-asc-2', level: 'PEMULA', category: 'ARM+SHOULDER+CORE',
+        id: 'g-pull-int-6', level: 'INTERMEDIATE', category: 'PULL DAY',
+        name: 'Hammer Curl (Dumbbell / Rope)', muscle: 'Brachialis • Brachioradialis • Bicep',
+        cues: ['Pegang beban dengan posisi telapak tangan saling berhadapan (neutral grip)', 'Kunci siku di sisi tubuh dan angkat beban tanpa ayunan', 'Turunkan perlahan 2 detik hingga lengan lurus'],
+        avoid: 'Mengayunkan tubuh ke belakang untuk mengangkat beban',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+hammer+curl+form+shorts'
+      },
+      {
+        id: 'g-pull-pem-1', level: 'PEMULA', category: 'PULL DAY',
+        name: 'Lat Pulldown (Pemula — Neutral/Wide Grip)', muscle: 'Latissimus Dorsi • Punggung Atas',
+        cues: ['Kunci paha di bawah bantalan kursi dengan rapat', 'Busungkan dada sedikit lalu tarik bar ke dada atas', 'Fokus menarik lewat siku, bukan pergelangan tangan'],
+        avoid: 'Menarik bar sampai ke belakang leher atau ke perut',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=lat+pulldown+beginner+form+shorts'
+      },
+      {
+        id: 'g-pull-pem-2', level: 'PEMULA', category: 'PULL DAY',
+        name: 'Chest-Supported Machine Row', muscle: 'Mid-Back • Rhomboids • Rear Delt',
+        cues: ['Tempelkan dada penuh pada bantalan kursi', 'Tarik pegangan ke arah rusuk bawah sambil menjepit belikat', 'Kembalikan beban perlahan hingga punggung terregang'],
+        avoid: 'Melepas dada dari bantalan saat kelelahan',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=chest+supported+row+form+shorts'
+      },
+      {
+        id: 'g-pull-pem-3', level: 'PEMULA', category: 'PULL DAY',
+        name: 'Single-Arm Dumbbell Row (Topang Bench)', muscle: 'Lats • Punggung Tengah',
+        cues: ['Jaga tulang punggung lurus sejajar lantai', 'Tarik dumbbell perlahan ke arah pinggul (bukan ke bahu)', 'Kontrol beban turun hingga lengan lurus'],
+        avoid: 'Membungkukkan punggung atas saat menurunkan dumbbell',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=one+arm+dumbbell+row+beginner+shorts'
+      },
+      {
+        id: 'g-pull-pem-4', level: 'PEMULA', category: 'PULL DAY',
+        name: 'Reverse Pec Deck Fly (Bahu Belakang)', muscle: 'Posterior Deltoid • Postur Bahu',
+        cues: ['Atur tinggi kursi agar pegangan sejajar bahu', 'Dorong tangan ke samping belakang dengan siku sedikit lembut', 'Tahan 1 detik saat bahu belakang berkontraksi'],
+        avoid: 'Menjepit belikat terlalu keras dengan bahu terangkat',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=reverse+pec+deck+fly+form+shorts'
+      },
+      {
+        id: 'g-pull-pem-5', level: 'PEMULA', category: 'PULL DAY',
+        name: 'Seated / Incline Dumbbell Bicep Curl', muscle: 'Biceps Brachii',
+        cues: ['Tempelkan punggung di sandaran bench agar badan tidak mengayun', 'Tekuk siku perlahan ke atas sambil memutar telapak menghadap atas', 'Turunkan beban penuh dengan kendali'],
+        avoid: 'Memajukan siku ke depan saat mengangkat beban',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+bicep+curl+form+shorts'
+      },
+
+      // ===================== LEGS DAY (INTERMEDIATE & PEMULA) =====================
+      {
+        id: 'g-legs-int-1', level: 'INTERMEDIATE', category: 'LEGS DAY',
+        name: 'Barbell Back Squat / Goblet Squat', muscle: 'Quadriceps • Glutes • Core',
+        cues: ['Tarik napas dalam ke perut (bracing) sebelum turun', 'Turunkan pinggul dengan lutut sejajar arah jari kaki', 'Dorong lantai melalui seluruh telapak kaki saat naik'],
+        avoid: 'Tumit terangkat atau lutut jatuh masuk ke dalam (knee valgus)',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=barbell+back+squat+proper+form+shorts'
+      },
+      {
+        id: 'g-legs-int-2', level: 'INTERMEDIATE', category: 'LEGS DAY',
+        name: 'Barbell / Machine Hip Thrust', muscle: 'Gluteus Maximus • Hamstrings',
+        cues: ['Sandarkan ujung bawah tulang belikat pada tepi bench', 'Tundukkan dagu (chin tuck) & tatap ke depan sepanjang gerakan', 'Kunci glutes penuh di puncak dengan tulang kering vertikal 90°'],
+        avoid: 'Mendongakkan kepala ke atas sehingga punggung bawah hyperextend',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+thrust+proper+form+shorts'
+      },
+      {
+        id: 'g-legs-int-3', level: 'INTERMEDIATE', category: 'LEGS DAY',
+        name: 'Romanian Deadlift (RDL)', muscle: 'Hamstrings • Glutes • Erector Spinae',
+        cues: ['Tekuk lutut sedikit (soft knees) dan pertahankan sudutnya tetap', 'Dorong pinggul lurus ke belakang seperti menutup pintu dengan pinggul', 'Turunkan beban hanya sampai pinggul berhenti bergerak ke belakang'],
+        avoid: 'Membungkukkan punggung bawah untuk memaksa beban menyentuh lantai',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=romanian+deadlift+form+shorts'
+      },
+      {
+        id: 'g-legs-int-4', level: 'INTERMEDIATE', category: 'LEGS DAY',
+        name: 'Seated / Lying Leg Curl Machine', muscle: 'Hamstrings (Biceps Femoris)',
+        cues: ['Sejajarkan sendi lutut persis dengan titik poros mesin', 'Tarik tumit penuh ke arah glutes dengan pinggul menempel kursi', 'Tahan 2 detik saat meluruskan kaki kembali'],
+        avoid: 'Mengangkat pinggul dari bantalan saat memulai tarikan',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+leg+curl+proper+form+shorts'
+      },
+      {
+        id: 'g-legs-int-5', level: 'INTERMEDIATE', category: 'LEGS DAY',
+        name: 'Hip Abduction & Adduction Machine', muscle: 'Gluteus Medius • Inner Thigh',
+        cues: ['Duduk tegak dengan punggung menempel sandaran', 'Buka/tutup paha secara terkontrol dengan jeda 1 detik di puncak', 'Kembalikan beban perlahan tanpa membanting tumpukan beban'],
+        avoid: 'Menghentakkan tubuh ke depan untuk memaksa bukaan paha',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+abduction+machine+form+shorts'
+      },
+      {
+        id: 'g-legs-int-6', level: 'INTERMEDIATE', category: 'LEGS DAY',
+        name: 'Standing / Seated Calf Raises', muscle: 'Gastrocnemius • Soleus (Betis)',
+        cues: ['Turunkan tumit penuh di bawah batas pijakan untuk regangan penuh', 'Jinjit setinggi mungkin dan tahan 1 detik di puncak', 'Jaga lutut tetap stabil dan tidak memantul cepat'],
+        avoid: 'Gerakan memantul cepat tanpa jeda di titik terbawah',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=standing+calf+raise+proper+form+shorts'
+      },
+      {
+        id: 'g-legs-pem-1', level: 'PEMULA', category: 'LEGS DAY',
+        name: 'Goblet Squat (Dumbbell/Kettlebell)', muscle: 'Quadriceps • Glutes • Core',
+        cues: ['Pegang beban rapat di depan dada, siku mengarah ke bawah', 'Turunkan pinggul di antara kedua tumit dengan dada tetap tegak', 'Dorong lantai melalui seluruh telapak kaki saat naik'],
+        avoid: 'Tumit terangkat atau lutut jatuh masuk ke dalam (knee valgus)',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=goblet+squat+form+shorts'
+      },
+      {
+        id: 'g-legs-pem-2', level: 'PEMULA', category: 'LEGS DAY',
+        name: 'Hip Thrust Machine (Pemula)', muscle: 'Gluteus Maximus • Hamstrings',
+        cues: ['Pasang sabuk pengaman tepat di lipatan pinggul', 'Tundukkan dagu ke dada dan dorong pinggul naik lewat tumit', 'Kencangkan bokong 1 detik di atas tanpa melengkungkan pinggang'],
+        avoid: 'Mendorong pinggul terlalu tinggi hingga pinggang bawah nyeri',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+thrust+machine+beginner+shorts'
+      },
+      {
+        id: 'g-legs-pem-3', level: 'PEMULA', category: 'LEGS DAY',
+        name: 'Seated Leg Curl Machine (Pemula)', muscle: 'Hamstrings (Paha Belakang)',
+        cues: ['Kunci bantalan paha di atas lutut dengan nyaman', 'Tekuk lutut penuh ke bawah dengan tempo stabil', 'Luruskan kaki perlahan selama 2 detik'],
+        avoid: 'Mengangkat pantat dari kursi saat menarik beban',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+leg+curl+beginner+shorts'
+      },
+      {
+        id: 'g-legs-pem-4', level: 'PEMULA', category: 'LEGS DAY',
+        name: 'Hip Abduction Machine (Pemula)', muscle: 'Gluteus Medius (Pinggul Samping)',
+        cues: ['Sandarkan punggung penuh ke kursi', 'Dorong bantalan ke luar menggunakan sisi paha luar', 'Tahan sejenak di bukaan maksimal lalu tutup perlahan'],
+        avoid: 'Membungkuk ke depan terlalu jauh dengan beban terlalu berat',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=hip+abduction+machine+beginner+shorts'
+      },
+      {
+        id: 'g-legs-pem-5', level: 'PEMULA', category: 'LEGS DAY',
+        name: 'Seated Calf Raises (Pemula)', muscle: 'Soleus • Betis Bawah',
+        cues: ['Letakkan bola telapak kaki di ujung pijakan', 'Angkat tumit setinggi mungkin dengan kontrol penuh', 'Turunkan tumit perlahan hingga betis terasa teregang'],
+        avoid: 'Memantulkan tumit dengan cepat',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+calf+raise+form+shorts'
+      },
+
+      // ===================== UPPER BODY (INTERMEDIATE & PEMULA) =====================
+      {
+        id: 'g-upper-int-1', level: 'INTERMEDIATE', category: 'UPPER BODY',
+        name: 'Flat Dumbbell / Machine Chest Press', muscle: 'Pectoralis Major • Tricep',
+        cues: ['Kunci tulang belikat di sandaran bench', 'Dorong beban secara simetris hingga lengan hampir lurus', 'Kontrol fase turun 2 detik'],
+        avoid: 'Siku terbuka 90° sejajar bahu',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=flat+dumbbell+chest+press+form+shorts'
+      },
+      {
+        id: 'g-upper-int-2', level: 'INTERMEDIATE', category: 'UPPER BODY',
+        name: 'Lat Pulldown / Assisted Pull-Up', muscle: 'Latissimus Dorsi • Upper Back',
+        cues: ['Tarik bahu turun menjauhi telinga sebelum menarik', 'Arahkan dada atas menuju bar', 'Jeda 1 detik di titik tarikan terbawah'],
+        avoid: 'Mengayunkan badan ke belakang menggunakan momentum',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=assisted+pull+up+form+shorts'
+      },
+      {
+        id: 'g-upper-int-3', level: 'INTERMEDIATE', category: 'UPPER BODY',
+        name: 'Seated Dumbbell Shoulder Press', muscle: 'Anterior & Medial Deltoid • Tricep',
+        cues: ['Posisikan siku sedikit di depan garis bahu (scapular plane)', 'Dorong dumbbell ke atas tanpa membenturkan kedua beban', 'Kencangkan otot perut agar punggung bawah tetap netral'],
+        avoid: 'Melengkungkan punggung bawah secara berlebihan dari sandaran',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+shorts'
+      },
+      {
+        id: 'g-upper-int-4', level: 'INTERMEDIATE', category: 'UPPER BODY',
+        name: 'Chest-Supported Machine Row', muscle: 'Mid-Back • Rhomboids • Rear Delt',
+        cues: ['Tempelkan dada rapat di pad sepanjang gerakan', 'Tarik siku ke belakang melewati garis rusuk', 'Kembalikan beban perlahan tanpa melepas ketegangan'],
+        avoid: 'Mengangkat dada dari pad saat beban terasa berat',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=chest+supported+machine+row+shorts'
+      },
+      {
+        id: 'g-upper-int-5', level: 'INTERMEDIATE', category: 'UPPER BODY',
+        name: 'Dumbbell Lateral Raise & Arm Superset', muscle: 'Medial Deltoid • Bicep • Tricep',
+        cues: ['Angkat dumbbell ke samping setinggi bahu dengan kontrol', 'Lanjutkan curl & tricep pushdown dengan siku terkunci di sisi rusuk', 'Jaga postur tegak tanpa mengayun pinggang'],
+        avoid: 'Menggunakan momentum badan saat kelelahan',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=lateral+raise+proper+form+shorts'
+      },
+      {
+        id: 'g-upper-pem-1', level: 'PEMULA', category: 'UPPER BODY',
+        name: 'Machine Chest Press (Upper Pemula)', muscle: 'Dada • Bahu Depan • Tricep',
+        cues: ['Atur pegangan sejajar garis tengah dada', 'Dorong perlahan ke depan sambil buang napas', 'Tahan 2 detik saat kembali ke posisi awal'],
+        avoid: 'Bahu terangkat mendekati telinga',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=machine+chest+press+form+shorts'
+      },
+      {
+        id: 'g-upper-pem-2', level: 'PEMULA', category: 'UPPER BODY',
+        name: 'Lat Pulldown (Upper Pemula)', muscle: 'Lats • Punggung Lebar',
+        cues: ['Pegang bar selebar bahu atau sedikit lebih lebar', 'Tarik ke arah dada atas dengan dada sedikit membusung', 'Naikkan bar kembali dengan kendali penuh'],
+        avoid: 'Membungkukkan bahu ke depan saat bar naik',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=lat+pulldown+proper+form+shorts'
+      },
+      {
+        id: 'g-upper-pem-3', level: 'PEMULA', category: 'UPPER BODY',
+        name: 'Dumbbell Lateral Raise (Pemula)', muscle: 'Medial Deltoid (Bahu Samping)',
+        cues: ['Gunakan beban ringan agar gerakan murni dari bahu', 'Angkat tangan ke samping hingga sejajar tinggi bahu', 'Turunkan perlahan 2 detik'],
+        avoid: 'Mengangkat beban lebih tinggi dari bahu',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+lateral+raise+beginner+shorts'
+      },
+      {
+        id: 'g-upper-pem-4', level: 'PEMULA', category: 'UPPER BODY',
+        name: 'Seated Cable Row', muscle: 'Lats • Rhomboids • Mid Traps',
+        cues: ['Duduk tegak dengan dada terbuka dan bahu turun', 'Tarik pegangan ke arah pusar / perut bagian bawah', 'Jeda 1 detik saat belikat terjepit di belakang'],
+        avoid: 'Membungkukkan bahu ke depan di akhir fase eksentrik',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+cable+row+form+shorts'
+      },
+      {
+        id: 'g-upper-pem-5', level: 'PEMULA', category: 'UPPER BODY',
+        name: 'Cable Bicep Curl + Rope Pushdown', muscle: 'Biceps • Triceps',
+        cues: ['Kunci siku di samping tubuh pada kedua gerakan', 'Lakukan gerakan penuh dari regangan hingga kontraksi puncak', 'Jaga pergelangan tangan tetap lurus'],
+        avoid: 'Mengayunkan siku maju-mundur',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+bicep+curl+form+shorts'
+      },
+
+      // ===================== LOWER BODY (INTERMEDIATE & PEMULA) =====================
+      {
+        id: 'g-lower-int-1', level: 'INTERMEDIATE', category: 'LOWER BODY',
+        name: 'Bulgarian Split Squat', muscle: 'Glutes • Quadriceps • Hip Stabilizers',
+        cues: ['Letakkan punggung kaki belakang dengan santai di atas bench', 'Condongkan torso ~15° ke depan untuk memaksimalkan kerja glutes', 'Dorong melalui tumit kaki depan untuk berdiri tegak'],
+        avoid: 'Jarak kaki terlalu sempit sehingga lutut depan tertekan',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=bulgarian+split+squat+glute+bias+shorts'
+      },
+      {
+        id: 'g-lower-int-2', level: 'INTERMEDIATE', category: 'LOWER BODY',
+        name: 'Kas Glute Bridge / Hip Thrust Machine', muscle: 'Gluteus Maximus (Upper Range)',
+        cues: ['Fokus pada rentang gerak atas untuk kontraksi glutes maksimal', 'Dagu menunduk dan tulang rusuk tetap terkunci (ribcage down)', 'Tahan puncak 1–2 detik setiap repetisi'],
+        avoid: 'Menurunkan pinggul terlalu rendah hingga didominasi paha depan',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=kas+glute+bridge+form+shorts'
+      },
+      {
+        id: 'g-lower-int-3', level: 'INTERMEDIATE', category: 'LOWER BODY',
+        name: 'Leg Extension Machine', muscle: 'Quadriceps (Vastus Lateralis & Medialis)',
+        cues: ['Sejajarkan lutut dengan poros rotasi mesin', 'Luruskan kaki penuh dan tahan 1 detik di puncak', 'Turunkan beban perlahan selama 2 detik'],
+        avoid: 'Menghentakkan kaki ke atas menggunakan momentum',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=leg+extension+proper+form+shorts'
+      },
+      {
+        id: 'g-lower-int-4', level: 'INTERMEDIATE', category: 'LOWER BODY',
+        name: 'Cable Glute Kickback', muscle: 'Gluteus Maximus & Medius',
+        cues: ['Condongkan torso sedikit ke depan dengan tangan berpegangan stabil', 'Dorong tumit lurus ke belakang sedikit menyerong 15°', 'Kencangkan glutes di puncak tanpa memutar pinggang'],
+        avoid: 'Melengkungkan punggung bawah saat kaki menendang ke belakang',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+glute+kickback+form+shorts'
+      },
+      {
+        id: 'g-lower-pem-1', level: 'PEMULA', category: 'LOWER BODY',
+        name: 'Supported Split Squat / Reverse Lunge', muscle: 'Quadriceps • Glutes • Keseimbangan',
+        cues: ['Boleh berpegangan ringan pada tiang/bench untuk stabilitas', 'Langkahkan satu kaki ke belakang dan turunkan lutut perlahan', 'Dorong melalui tumit kaki depan untuk kembali berdiri'],
+        avoid: 'Lutut depan goyang masuk ke dalam saat berdiri',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=reverse+lunge+proper+form+shorts'
+      },
+      {
+        id: 'g-lower-pem-2', level: 'PEMULA', category: 'LOWER BODY',
+        name: 'Glute Bridge / Hip Thrust Machine', muscle: 'Glutes • Hamstrings',
+        cues: ['Tumit menapak kuat sejajar lebar pinggul', 'Angkat pinggul hingga bahu-pinggul-lutut membentuk garis lurus', 'Tahan kontraksi bokong 1 detik di puncak'],
+        avoid: 'Mendorong terlalu tinggi hingga pinggang melengkung',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=glute+bridge+proper+form+shorts'
+      },
+      {
+        id: 'g-lower-pem-3', level: 'PEMULA', category: 'LOWER BODY',
+        name: 'Leg Extension Machine (Pemula)', muscle: 'Quadriceps (Paha Depan)',
+        cues: ['Atur sandaran kursi agar lutut pas di tepi bantalan kursi', 'Angkat bantalan pergelangan kaki hingga lutut lurus', 'Turunkan perlahan tanpa membanting beban'],
+        avoid: 'Mengangkat pinggul dari kursi saat beban terasa berat',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=leg+extension+beginner+shorts'
+      },
+      {
+        id: 'g-lower-pem-4', level: 'PEMULA', category: 'LOWER BODY',
+        name: 'Seated / Lying Leg Curl Machine', muscle: 'Hamstrings (Biceps Femoris)',
+        cues: ['Sejajarkan sendi lutut persis dengan titik poros mesin', 'Tarik tumit penuh ke arah glutes dengan pinggul menempel kursi', 'Tahan 2 detik saat meluruskan kaki kembali'],
+        avoid: 'Mengangkat pinggul dari bantalan saat memulai tarikan',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=seated+leg+curl+proper+form+shorts'
+      },
+
+      // ===================== ARM+SHOULDER+CORE (INTERMEDIATE & PEMULA) =====================
+      {
+        id: 'g-asc-int-1', level: 'INTERMEDIATE', category: 'ARM+SHOULDER+CORE',
+        name: 'Incline Dumbbell Bicep Curl', muscle: 'Biceps Brachii (Long Head)',
+        cues: ['Sandarkan punggung pada bench kemiringan 45–60°', 'Biarkan lengan menggantung vertikal ke bawah di belakang torso', 'Tekuk siku penuh tanpa memajukan siku ke depan'],
+        avoid: 'Mengangkat bahu atau mengayunkan lengan atas ke depan',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=incline+dumbbell+curl+form+shorts'
+      },
+      {
+        id: 'g-asc-int-2', level: 'INTERMEDIATE', category: 'ARM+SHOULDER+CORE',
+        name: 'Cable Crunch / Hanging Knee Raise', muscle: 'Rectus Abdominis (Core)',
+        cues: ['Lengkungkan tulang rusuk ke arah pinggul (spinal flexion)', 'Buang napas penuh saat perut berkontraksi di bawah', 'Tahan pinggul tetap diam tanpa menarik dengan lengan'],
+        avoid: 'Menarik beban dengan otot pinggul/paha atau ayunan badan',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+crunch+proper+form+shorts'
+      },
+      {
+        id: 'g-asc-int-3', level: 'INTERMEDIATE', category: 'ARM+SHOULDER+CORE',
+        name: 'Pallof Press (Anti-Rotation Core)', muscle: 'Obliques • Transverse Abdominis',
+        cues: ['Berdiri menyamping dari mesin kabel dengan lutut sedikit lembut', 'Dorong pegangan lurus ke depan dada melawan tarikan samping', 'Tahan 2 detik di depan sebelum kembali ke dada'],
+        avoid: 'Membiarkan bahu atau pinggul ikut berputar ke arah mesin',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=pallof+press+core+exercise+shorts'
+      },
+      {
+        id: 'g-asc-pem-1', level: 'PEMULA', category: 'ARM+SHOULDER+CORE',
+        name: 'Cable Lateral Raise & Rope Pushdown', muscle: 'Medial Deltoid • Triceps',
+        cues: ['Gunakan kabel untuk ketegangan konstan yang ramah sendi', 'Jaga bahu turun dan siku tetap terkunci di posisinya', 'Kontrol tempo naik dan turun selama 2 detik'],
+        avoid: 'Mengayunkan tubuh saat mengakhiri repetisi',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cable+tricep+pushdown+rope+shorts'
+      },
+      {
+        id: 'g-asc-pem-2', level: 'PEMULA', category: 'ARM+SHOULDER+CORE',
         name: 'Dead Bug (Core Anti-Extension)', muscle: 'Transverse Abdominis • Deep Core',
         cues: ['Tekan punggung bawah rapat ke matras tanpa celah', 'Turunkan tangan dan kaki berlawanan secara perlahan sambil buang napas', 'Kembali ke tengah sebelum pinggang bawah terangkat'],
         avoid: 'Menahan napas atau membiarkan punggung bawah melengkung',
         youtubeUrl: 'https://www.youtube.com/results?search_query=dead+bug+exercise+proper+form+shorts'
       },
       {
-        id: 'g-full-1', level: 'PEMULA', category: 'FULL BODY',
+        id: 'g-asc-pem-3', level: 'PEMULA', category: 'ARM+SHOULDER+CORE',
+        name: 'Forearm Plank (Stabilitas Inti)', muscle: 'Deep Core • Bahu • Glutes',
+        cues: ['Sejajarkan siku tepat di bawah bahu', 'Kencangkan perut dan glutes agar pinggul tidak turun', 'Bernapas teratur lewat hidung selama menahan posisi'],
+        avoid: 'Mengangkat bokong terlalu tinggi atau membiarkan pinggang melengkung',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=forearm+plank+proper+form+shorts'
+      },
+
+      // ===================== FULL BODY (INTERMEDIATE & PEMULA) =====================
+      {
+        id: 'g-full-int-1', level: 'INTERMEDIATE', category: 'FULL BODY',
+        name: 'Goblet Squat + Dumbbell RDL Combo', muscle: 'Quads • Glutes • Hamstrings',
+        cues: ['Jaga tulang belakang netral pada kedua pola gerak', 'Dorong lutut searah jari kaki saat squat, dorong pinggul ke belakang saat RDL', 'Atur napas di setiap repetisi'],
+        avoid: 'Membungkukkan punggung bawah saat kelelahan',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift+form+shorts'
+      },
+      {
+        id: 'g-full-int-2', level: 'INTERMEDIATE', category: 'FULL BODY',
+        name: 'Incline Press + Neutral Lat Pulldown', muscle: 'Chest • Lats • Upper Back',
+        cues: ['Kunci bahu tetap stabil di kedua gerakan', 'Kontrol fase negatif (turun/naik beban) selama 2 detik', 'Fokus pada kualitas kontraksi otot target'],
+        avoid: 'Menggunakan momentum ayunan tubuh',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=neutral+grip+lat+pulldown+shorts'
+      },
+      {
+        id: 'g-full-pem-1', level: 'PEMULA', category: 'FULL BODY',
+        name: 'Goblet Squat + Machine Chest Press', muscle: 'Lower & Upper Push Foundation',
+        cues: ['Mulai dengan beban ringan untuk melatih koordinasi gerak', 'Tumit menapak penuh saat squat dan bahu menempel pad saat press', 'Jaga ritme napas konsisten'],
+        avoid: 'Terburu-buru menyelesaikan repetisi tanpa kontrol',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=goblet+squat+form+shorts'
+      },
+      {
+        id: 'g-full-pem-2', level: 'PEMULA', category: 'FULL BODY',
         name: 'Glute Bridge & Core Bracing', muscle: 'Glutes • Hamstrings • Core',
         cues: ['Jarak tumit sekitar satu telapak tangan dari glutes', 'Lakukan posterior pelvic tilt ringan sebelum mengangkat pinggul', 'Kencangkan glutes di puncak tanpa menekan leher'],
         avoid: 'Mendorong terlalu tinggi hingga punggung bawah nyeri',
         youtubeUrl: 'https://www.youtube.com/results?search_query=glute+bridge+proper+form+shorts'
       },
+
+      // ===================== CARDIO & STRECHING/YOGA =====================
       {
         id: 'g-cardio-1', level: 'SEMUA', category: 'CARDIO',
         name: 'Incline Treadmill Walk (Zone 2)', muscle: 'Cardiovascular • Glutes • Calves',
@@ -1837,11 +2160,25 @@
         youtubeUrl: 'https://www.youtube.com/results?search_query=incline+treadmill+walk+posture+shorts'
       },
       {
+        id: 'g-cardio-2', level: 'SEMUA', category: 'CARDIO',
+        name: 'Stationary Bike / Low-Impact Conditioning', muscle: 'Cardiovascular • Quadriceps',
+        cues: ['Atur tinggi sadel sejajar tulang pinggul saat berdiri di samping sepeda', 'Jaga lutut sedikit menekuk saat pedal berada di titik terbawah', 'Pertahankan kayuhan halus dengan bahu rileks'],
+        avoid: 'Sadel terlalu rendah yang membebani tempurung lutut',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=stationary+bike+proper+setup+shorts'
+      },
+      {
         id: 'g-stretch-1', level: 'SEMUA', category: 'STRECHING/YOGA',
         name: '90/90 Hip Mobility & Thoracic Opener', muscle: 'Hip Rotators • Thoracic Spine',
         cues: ['Duduk tegak dengan kedua lutut membentuk sudut 90 derajat', 'Condongkan dada perlahan ke depan dengan punggung tetap panjang', 'Tarik napas dalam melalui hidung dan hembuskan perlahan 5 detik'],
         avoid: 'Memaksakan rentang gerak hingga muncul nyeri tajam pada sendi',
         youtubeUrl: 'https://www.youtube.com/results?search_query=90+90+hip+mobility+stretch+shorts'
+      },
+      {
+        id: 'g-stretch-2', level: 'SEMUA', category: 'STRECHING/YOGA',
+        name: 'Cat-Cow, Child Pose & Doorway Chest Stretch', muscle: 'Spine Mobility • Pectorals • Lats',
+        cues: ['Gerakkan tulang belakang ruas demi ruas selaras dengan napas', 'Tahan peregangan dada 30–45 detik per sisi dengan bahu rileks', 'Gunakan untuk pendinginan setelah sesi beban'],
+        avoid: 'Menahan napas saat melakukan peregangan statis',
+        youtubeUrl: 'https://www.youtube.com/results?search_query=cat+cow+child+pose+stretch+shorts'
       }
     ];
 
