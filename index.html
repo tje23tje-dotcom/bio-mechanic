@@ -1970,6 +1970,11 @@ alter publication supabase_realtime add table public.biomechanic_workspace;</pre
     // -------------------------------------------------------------------
     // 2B. SUPABASE CLOUD DATABASE & REAL-TIME SYNC ENGINE
     // -------------------------------------------------------------------
+    function normalizeSupabaseUrl(rawUrl) {
+      if (!rawUrl) return '';
+      return rawUrl.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    }
+
     function getCloudConfig() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -1977,12 +1982,15 @@ alter publication supabase_realtime add table public.biomechanic_workspace;</pre
         const qKey = params.get('sb_key');
         const qWs = params.get('sb_ws') || 'biomechanic-main';
         if (qUrl && qKey) {
-          const cfg = { url: qUrl.trim(), key: qKey.trim(), workspaceId: qWs.trim() };
+          const cfg = { url: normalizeSupabaseUrl(qUrl), key: qKey.trim(), workspaceId: qWs.trim() };
           localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cfg));
           return cfg;
         }
         const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
-        return raw ? JSON.parse(raw) : null;
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        parsed.url = normalizeSupabaseUrl(parsed.url);
+        return parsed;
       } catch (e) {
         return null;
       }
@@ -2166,13 +2174,14 @@ alter publication supabase_realtime add table public.biomechanic_workspace;</pre
     }
 
     async function saveAndConnectSupabase() {
-      const url = document.getElementById('sb-input-url').value.trim();
+      const url = normalizeSupabaseUrl(document.getElementById('sb-input-url').value);
       const key = document.getElementById('sb-input-key').value.trim();
       const workspaceId = document.getElementById('sb-input-workspace').value.trim() || 'biomechanic-main';
       if (!url || !key) {
         showToast('Masukkan Supabase Project URL dan Anon Key.', 'error');
         return;
       }
+      document.getElementById('sb-input-url').value = url;
       localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ url, key, workspaceId }));
       await initSupabaseSync(true);
     }
