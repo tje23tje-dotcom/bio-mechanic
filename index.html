@@ -370,7 +370,7 @@
         </div>
 
         <!-- Personal KPI Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-100">
           <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60">
             <div class="flex items-center justify-between text-xs font-medium text-slate-500">
               <span>BERAT BADAN SAAT INI</span>
@@ -404,21 +404,6 @@
             <p class="mt-3 text-[11px] text-slate-500 flex items-center gap-1.5">
               <i class="fa-solid fa-circle-check text-emerald-500"></i>
               <span>Zona rekomposisi aman tanpa kehilangan massa otot</span>
-            </p>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>TARGET PROTEIN HARIAN</span>
-              <i class="fa-solid fa-dna text-indigo-500"></i>
-            </div>
-            <div class="mt-2 flex items-baseline gap-1.5">
-              <span id="personal-prot-display" class="font-mono-num text-2xl font-bold text-slate-900">112</span>
-              <span class="text-xs font-semibold text-slate-500">g / 105–120 g</span>
-            </div>
-            <p class="mt-3 text-[11px] text-slate-500 flex items-center gap-1.5">
-              <i class="fa-solid fa-shield-heart text-sky-500"></i>
-              <span>~1.9 g/kg BB untuk pemulihan &amp; retensi otot</span>
             </p>
           </div>
 
@@ -865,7 +850,7 @@
             <span>Update Pengukuran After</span>
           </button>
         </div>
-        <div id="client-metrics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+        <div id="client-metrics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
       <!-- CLIENT SUB-TAB 5: SESSION HISTORY -->
@@ -935,13 +920,9 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1">Password Awal Klien</label>
           <input type="text" id="new-client-password" value="klien123" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
         </div>
-        <div>
+        <div class="sm:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">Berat Badan Awal (kg)</label>
           <input type="number" step="0.1" id="new-client-weight" value="55.0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Target Protein Harian (g)</label>
-          <input type="number" id="new-client-protein" value="95" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">Target Latihan Klien</label>
@@ -989,6 +970,10 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Target Protein Harian (g)</label>
           <input type="number" id="edit-client-protein" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Berat Badan Awal (kg)</label>
+          <input type="number" step="0.1" id="edit-client-weight-before" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">Target Latihan Klien</label>
@@ -2902,7 +2887,6 @@
       document.getElementById('personal-weight-bar').style.width = `${pct}%`;
 
       document.getElementById('personal-cal-display').textContent = Number(p.calories).toLocaleString('id-ID');
-      document.getElementById('personal-prot-display').textContent = p.protein;
       document.getElementById('personal-total-logs').textContent = p.logs.length;
       document.getElementById('personal-last-focus').textContent = p.logs.length ? `Terakhir: ${p.logs[0].focus}` : 'Belum ada sesi';
 
@@ -3408,7 +3392,6 @@
       document.getElementById('edit-client-age').value = client.age || 25;
       document.getElementById('edit-client-height').value = client.height || 160;
       document.getElementById('edit-client-weight-before').value = client.metricsBefore?.weight ?? 50.0;
-      document.getElementById('edit-client-protein').value = client.proteinTarget || 95;
       document.getElementById('edit-client-goal').value = client.goal || '';
       document.getElementById('edit-client-email').value = client.email || '';
       const passInput = document.getElementById('edit-client-password');
@@ -3432,7 +3415,6 @@
       const age = parseInt(document.getElementById('edit-client-age').value, 10) || client.age;
       const height = parseInt(document.getElementById('edit-client-height').value, 10) || client.height;
       const weightBefore = parseFloat(document.getElementById('edit-client-weight-before').value);
-      const proteinTarget = parseInt(document.getElementById('edit-client-protein').value, 10) || client.proteinTarget;
       const goal = document.getElementById('edit-client-goal').value.trim() || client.goal || 'Rekomposisi & Kebugaran Tubuh';
       const email = document.getElementById('edit-client-email').value.trim().toLowerCase();
       const password = document.getElementById('edit-client-password').value.trim();
@@ -3475,7 +3457,6 @@
       if (!isNaN(weightBefore) && weightBefore > 0) {
         client.metricsBefore.weight = weightBefore;
       }
-      client.proteinTarget = proteinTarget;
       client.goal = goal;
       client.email = email;
       client.password = password;
@@ -3550,7 +3531,7 @@
       if (!client) return;
 
       document.getElementById('client-bio-meta').textContent =
-        `Usia ${client.age} th • ${client.height} cm • Awal ${client.metricsBefore.weight.toFixed(1)} kg • Target Protein ${client.proteinTarget}g`;
+        `Usia ${client.age} th • ${client.height} cm • Awal ${client.metricsBefore.weight.toFixed(1)} kg`;
       const goalTextEl = document.getElementById('client-goal-text');
       if (goalTextEl) {
         goalTextEl.textContent = client.goal || 'Rekomposisi & Kebugaran Tubuh';
@@ -3854,7 +3835,6 @@
       const email = document.getElementById('new-client-email').value.trim().toLowerCase();
       const password = document.getElementById('new-client-password').value.trim() || 'klien123';
       const weight = parseFloat(document.getElementById('new-client-weight').value) || 55.0;
-      const proteinTarget = parseInt(document.getElementById('new-client-protein').value, 10) || 95;
       const goal = document.getElementById('new-client-goal').value.trim() || 'Rekomposisi & Kebugaran Tubuh';
 
       if (!name || !email) {
@@ -3882,7 +3862,7 @@
         completedSessions: 0,
         isLocked: false,
         renewalRequested: false,
-        proteinTarget,
+        proteinTarget: 95,
         metricsBefore: { weight, waist: 70.0, hip: 92.0, chest: 85.0 },
         metricsAfter: { weight, waist: 70.0, hip: 92.0, chest: 85.0 },
         checkedGuides: [],
@@ -4209,8 +4189,7 @@
         { label: 'BERAT BADAN', unit: 'kg', before: client.metricsBefore.weight, after: client.metricsAfter.weight },
         { label: 'PINGGANG (WAIST)', unit: 'cm', before: client.metricsBefore.waist, after: client.metricsAfter.waist },
         { label: 'PINGGUL (HIP)', unit: 'cm', before: client.metricsBefore.hip, after: client.metricsAfter.hip },
-        { label: 'DADA (CHEST)', unit: 'cm', before: client.metricsBefore.chest, after: client.metricsAfter.chest },
-        { label: 'TARGET PROTEIN', unit: 'g/hari', before: client.proteinTarget, after: client.proteinTarget }
+        { label: 'DADA (CHEST)', unit: 'cm', before: client.metricsBefore.chest, after: client.metricsAfter.chest }
       ];
 
       grid.innerHTML = items.map(m => {
