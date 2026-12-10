@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-canvas: #F8FAFC;
@@ -165,6 +166,12 @@
 
       <!-- Right Controls: Theme + Install PWA + User Session Badge + Account Settings + Logout -->
       <div class="flex items-center gap-2">
+        <button id="btn-cloud-sync" onclick="openCloudSyncModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-200 text-xs font-semibold text-slate-700 transition-colors flex items-center gap-1.5" title="Pengaturan Sinkronisasi Cloud (Supabase)">
+          <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <i class="fa-solid fa-cloud text-[11px] text-sky-500"></i>
+          <span id="cloud-sync-label" class="hidden md:inline">Cloud Sync</span>
+        </button>
+
         <button id="btn-install-pwa" onclick="triggerPwaInstall()" class="hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5" title="Pasang Bio-Mechanic ke Layar Utama HP">
           <i class="fa-solid fa-download text-[11px]"></i>
           <span>Install App</span>
@@ -1457,12 +1464,113 @@
     </div>
   </div>
 
+  <!-- Modal 13: Supabase Cloud Database & Real-Time Sync Setup -->
+  <div id="modal-cloud-sync" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="arch-card rounded-3xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+            <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Sinkronisasi Cloud Real-Time (Supabase)</h3>
+            <p class="text-[11px] text-slate-500">Hubungkan database agar data Coach &amp; Klien sinkron otomatis di semua HP &amp; browser.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-cloud-sync')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Status Banner -->
+      <div id="cloud-modal-status-banner" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
+        <span id="cloud-modal-status-text"><i class="fa-solid fa-circle-info mr-1.5"></i>Belum terhubung ke Supabase (Mode Penyimpanan Lokal).</span>
+        <button type="button" onclick="syncNowWithCloud()" id="btn-force-sync-now" class="hidden px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-bold shrink-0">
+          <i class="fa-solid fa-rotate mr-1"></i> Sync Sekarang
+        </button>
+      </div>
+
+      <!-- Credentials Form -->
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+          <input type="url" id="sb-input-url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon / Public Key</label>
+          <input type="text" id="sb-input-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ID Workspace (Gunakan sama antara Coach &amp; Klien)</label>
+          <input type="text" id="sb-input-workspace" value="biomechanic-main" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num font-bold" />
+        </div>
+      </div>
+
+      <!-- Shareable Client Magic Link -->
+      <div id="cloud-share-link-box" class="hidden p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-link mr-1.5"></i>Link Akses Otomatis untuk HP Klien</span>
+          <button type="button" onclick="copyClientCloudMagicLink()" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
+            <i class="fa-solid fa-copy mr-1"></i> Salin Link Klien
+          </button>
+        </div>
+        <p class="text-[11px] text-emerald-800 leading-relaxed">
+          Bagikan link ini ke WhatsApp klien. Saat klien membuka link ini di HP-nya, aplikasi akan otomatis terhubung ke database Supabase tanpa perlu mengatur kunci secara manual.
+        </p>
+      </div>
+
+      <!-- 1-Click Copyable SQL Setup -->
+      <details class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
+        <summary class="font-bold text-slate-800 cursor-pointer flex items-center justify-between">
+          <span><i class="fa-solid fa-database text-sky-500 mr-1.5"></i>Panduan 1x Setup Tabel di Supabase (SQL Editor)</span>
+          <span class="text-[11px] text-sky-600 font-semibold">Klik untuk lihat</span>
+        </summary>
+        <div class="mt-3 space-y-2 text-[11px] text-slate-600">
+          <p>1. Buat proyek gratis di <strong>supabase.com</strong> &rarr; buka menu <strong>SQL Editor</strong> &rarr; tempel dan jalankan (<em>Run</em>) perintah berikut:</p>
+          <pre id="sb-sql-snippet" class="p-2.5 rounded-xl bg-slate-900 text-sky-300 font-mono-num text-[10px] overflow-x-auto select-all">create table if not exists public.biomechanic_workspace (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.biomechanic_workspace enable row level security;
+drop policy if exists "Public sync access" on public.biomechanic_workspace;
+create policy "Public sync access" on public.biomechanic_workspace
+  for all using (true) with check (true);
+alter publication supabase_realtime add table public.biomechanic_workspace;</pre>
+          <div class="flex justify-end">
+            <button type="button" onclick="copySupabaseSql()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold">
+              <i class="fa-solid fa-copy mr-1"></i> Salin Kode SQL
+            </button>
+          </div>
+          <p>2. Buka <strong>Project Settings &rarr; API</strong>, lalu salin <strong>Project URL</strong> dan <strong>anon public key</strong> ke kolom di atas.</p>
+        </div>
+      </details>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="disconnectSupabaseCloud()" id="btn-disconnect-cloud" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">
+          Putuskan Koneksi
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="closeModal('modal-cloud-sync')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
+          <button onclick="saveAndConnectSupabase()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-plug"></i>
+            <span>Hubungkan &amp; Sinkronkan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- =================================================================== -->
   <!-- JAVASCRIPT APPLICATION LOGIC                                        -->
   <!-- =================================================================== -->
   <script>
     const STORAGE_KEY = 'biomechanic_state_v28';
     const THEME_KEY = 'biomechanic_theme_v1';
+    const CLOUD_CONFIG_KEY = 'biomechanic_supabase_cfg_v1';
+
+    let supabaseClient = null;
+    let supabaseChannel = null;
+    let isApplyingRemoteUpdate = false;
+    let cloudSyncDebounceTimer = null;
 
     let editingPersonalLogId = null;
     let galleryAngleFilter = 'ALL';
@@ -1852,8 +1960,271 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
-        showToast('Penyimpanan penuh. Hapus sebagian foto lama jika diperlukan.', 'error');
+        showToast('Penyimpanan lokal penuh. Mengandalkan sinkronisasi cloud.', 'info');
       }
+      if (!isApplyingRemoteUpdate && supabaseClient) {
+        scheduleCloudPush();
+      }
+    }
+
+    // -------------------------------------------------------------------
+    // 2B. SUPABASE CLOUD DATABASE & REAL-TIME SYNC ENGINE
+    // -------------------------------------------------------------------
+    function getCloudConfig() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qUrl = params.get('sb_url');
+        const qKey = params.get('sb_key');
+        const qWs = params.get('sb_ws') || 'biomechanic-main';
+        if (qUrl && qKey) {
+          const cfg = { url: qUrl.trim(), key: qKey.trim(), workspaceId: qWs.trim() };
+          localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cfg));
+          return cfg;
+        }
+        const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateCloudSyncBadge(status, labelText) {
+      const dot = document.getElementById('cloud-sync-dot');
+      const lbl = document.getElementById('cloud-sync-label');
+      const modalBanner = document.getElementById('cloud-modal-status-banner');
+      const modalText = document.getElementById('cloud-modal-status-text');
+      const btnForce = document.getElementById('btn-force-sync-now');
+      const btnDisconnect = document.getElementById('btn-disconnect-cloud');
+      const shareBox = document.getElementById('cloud-share-link-box');
+
+      if (lbl) lbl.textContent = labelText;
+      if (status === 'connected') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        if (modalBanner) modalBanner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2';
+        if (modalText) modalText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>Terhubung Real-Time ke Supabase Cloud.`;
+        btnForce?.classList.remove('hidden');
+        btnDisconnect?.classList.remove('hidden');
+        shareBox?.classList.remove('hidden');
+      } else if (status === 'syncing') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-ping';
+      } else if (status === 'error') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        if (modalBanner) modalBanner.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-center justify-between gap-2';
+        if (modalText) modalText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1.5"></i>Gagal terhubung. Periksa URL, Anon Key, dan SQL tabel Supabase.`;
+        btnDisconnect?.classList.remove('hidden');
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (modalBanner) modalBanner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2';
+        if (modalText) modalText.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i>Belum terhubung ke Supabase (Mode Penyimpanan Lokal).`;
+        btnForce?.classList.add('hidden');
+        btnDisconnect?.classList.add('hidden');
+        shareBox?.classList.add('hidden');
+      }
+    }
+
+    function buildSyncablePayload() {
+      // Sinkronkan seluruh data bersama (coaches, personal, clients, workoutTemplatesByLevel)
+      // tanpa menimpa sesi login aktif (currentUser) di perangkat masing-masing
+      return {
+        workoutTemplatesByLevel: appState.workoutTemplatesByLevel,
+        coaches: appState.coaches,
+        personal: appState.personal,
+        clients: appState.clients
+      };
+    }
+
+    function applyRemotePayload(remotePayload) {
+      if (!remotePayload || typeof remotePayload !== 'object') return;
+      isApplyingRemoteUpdate = true;
+      try {
+        const def = getDefaultState();
+        if (remotePayload.workoutTemplatesByLevel) {
+          appState.workoutTemplatesByLevel = remotePayload.workoutTemplatesByLevel;
+        }
+        if (Array.isArray(remotePayload.coaches) && remotePayload.coaches.length) {
+          appState.coaches = remotePayload.coaches;
+        }
+        if (remotePayload.personal) {
+          appState.personal = { ...def.personal, ...remotePayload.personal };
+        }
+        if (Array.isArray(remotePayload.clients) && remotePayload.clients.length) {
+          appState.clients = remotePayload.clients;
+          if (!appState.clients.some(c => c.id === appState.activeClientId)) {
+            appState.activeClientId = appState.clients[0].id;
+          }
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        renderApp();
+      } finally {
+        isApplyingRemoteUpdate = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      clearTimeout(cloudSyncDebounceTimer);
+      updateCloudSyncBadge('syncing', 'Menyimpan...');
+      cloudSyncDebounceTimer = setTimeout(() => {
+        pushStateToCloud(false);
+      }, 600);
+    }
+
+    async function pushStateToCloud(showNotification = false) {
+      const cfg = getCloudConfig();
+      if (!supabaseClient || !cfg) return;
+      try {
+        const { error } = await supabaseClient
+          .from('biomechanic_workspace')
+          .upsert({
+            id: cfg.workspaceId || 'biomechanic-main',
+            payload: buildSyncablePayload(),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'id' });
+
+        if (error) throw error;
+        updateCloudSyncBadge('connected', 'Cloud Sync');
+        if (showNotification) showToast('Data berhasil disinkronkan ke Supabase Cloud!');
+      } catch (err) {
+        updateCloudSyncBadge('error', 'Sync Error');
+        if (showNotification) showToast('Gagal mengirim data ke Supabase: ' + (err.message || 'Cek koneksi'), 'error');
+      }
+    }
+
+    async function pullStateFromCloud(pushIfEmpty = true) {
+      const cfg = getCloudConfig();
+      if (!supabaseClient || !cfg) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('biomechanic_workspace')
+          .select('payload, updated_at')
+          .eq('id', cfg.workspaceId || 'biomechanic-main')
+          .maybeSingle();
+
+        if (error) throw error;
+        if (data && data.payload) {
+          applyRemotePayload(data.payload);
+          updateCloudSyncBadge('connected', 'Cloud Sync');
+        } else if (pushIfEmpty) {
+          await pushStateToCloud(false);
+        }
+      } catch (err) {
+        updateCloudSyncBadge('error', 'Sync Error');
+        throw err;
+      }
+    }
+
+    async function initSupabaseSync(isManualConnect = false) {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key || typeof window.supabase === 'undefined') {
+        updateCloudSyncBadge('offline', 'Lokal');
+        return;
+      }
+      try {
+        if (supabaseChannel) {
+          await supabaseClient?.removeChannel(supabaseChannel);
+          supabaseChannel = null;
+        }
+        supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+        updateCloudSyncBadge('syncing', 'Menghubungkan...');
+        await pullStateFromCloud(true);
+
+        const wsId = cfg.workspaceId || 'biomechanic-main';
+        supabaseChannel = supabaseClient
+          .channel('biomechanic-realtime-' + wsId)
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'biomechanic_workspace', filter: `id=eq.${wsId}` },
+            (payload) => {
+              if (payload.new && payload.new.payload) {
+                applyRemotePayload(payload.new.payload);
+                updateCloudSyncBadge('connected', 'Cloud Sync');
+                showToast('Data diperbarui secara real-time dari perangkat lain!', 'info');
+              }
+            }
+          )
+          .subscribe();
+
+        if (isManualConnect) {
+          showToast('Berhasil terhubung ke Supabase Cloud Real-Time!');
+        }
+      } catch (err) {
+        supabaseClient = null;
+        updateCloudSyncBadge('error', 'Sync Error');
+        if (isManualConnect) {
+          showToast('Koneksi Supabase gagal. Pastikan URL, Key & tabel SQL sudah benar.', 'error');
+        }
+      }
+    }
+
+    function openCloudSyncModal() {
+      const cfg = getCloudConfig();
+      if (cfg) {
+        document.getElementById('sb-input-url').value = cfg.url || '';
+        document.getElementById('sb-input-key').value = cfg.key || '';
+        document.getElementById('sb-input-workspace').value = cfg.workspaceId || 'biomechanic-main';
+      }
+      openModal('modal-cloud-sync');
+    }
+
+    async function saveAndConnectSupabase() {
+      const url = document.getElementById('sb-input-url').value.trim();
+      const key = document.getElementById('sb-input-key').value.trim();
+      const workspaceId = document.getElementById('sb-input-workspace').value.trim() || 'biomechanic-main';
+      if (!url || !key) {
+        showToast('Masukkan Supabase Project URL dan Anon Key.', 'error');
+        return;
+      }
+      localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ url, key, workspaceId }));
+      await initSupabaseSync(true);
+    }
+
+    async function syncNowWithCloud() {
+      await pushStateToCloud(true);
+    }
+
+    async function disconnectSupabaseCloud() {
+      if (supabaseChannel && supabaseClient) {
+        await supabaseClient.removeChannel(supabaseChannel);
+      }
+      supabaseChannel = null;
+      supabaseClient = null;
+      localStorage.removeItem(CLOUD_CONFIG_KEY);
+      updateCloudSyncBadge('offline', 'Lokal');
+      showToast('Koneksi Supabase diputus.', 'info');
+    }
+
+    function copyClientCloudMagicLink() {
+      const cfg = getCloudConfig();
+      if (!cfg) return;
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?sb_url=${encodeURIComponent(cfg.url)}&sb_key=${encodeURIComponent(cfg.key)}&sb_ws=${encodeURIComponent(cfg.workspaceId || 'biomechanic-main')}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showToast('Link otomatis untuk HP klien berhasil disalin!');
+        }).catch(() => fallbackCopyText(shareUrl));
+      } else {
+        fallbackCopyText(shareUrl);
+      }
+    }
+
+    function copySupabaseSql() {
+      const sql = document.getElementById('sb-sql-snippet')?.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(sql).then(() => {
+          showToast('Kode SQL berhasil disalin!');
+        }).catch(() => fallbackCopyText(sql));
+      } else {
+        fallbackCopyText(sql);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Berhasil disalin ke clipboard!');
     }
 
     // -------------------------------------------------------------------
@@ -3525,6 +3896,7 @@
       setTheme(savedTheme);
       initPwaCapabilities();
       renderApp();
+      initSupabaseSync(false);
     });
   </script>
 </body>
