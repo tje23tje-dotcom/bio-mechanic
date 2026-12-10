@@ -516,7 +516,9 @@
                 <span class="text-[11px] text-slate-500">Paket awal: <strong>10x pertemuan</strong></span>
                 <div class="flex items-center gap-2">
                   <span id="client-package-badge" class="text-[11px] font-bold text-emerald-600">Sisa 10x</span>
-                  <button onclick="renewClientPackage()" class="text-[11px] font-bold text-sky-600 hover:underline">+ Perpanjang 10x</button>
+                  <button id="btn-manage-quota" type="button" onclick="openManageQuotaModal()" class="text-[11px] font-bold text-sky-600 hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-plus-circle text-[10px]"></i> Tambah / Atur Sesi
+                  </button>
                 </div>
               </div>
             </div>
@@ -1084,215 +1086,234 @@ end $$;</pre>
   </div>
 
   <!-- ========================================================= -->
-  <!-- JAVASCRIPT APPLICATION ENGINE                             -->
+  <!-- MODAL 7: TAMBAH / ATUR KUOTA SESI KLIEN SECARA MANUAL     -->
   <!-- ========================================================= -->
+  <div id="modal-manage-quota" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card bg-white rounded-3xl w-full max-w-md p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Tambah / Atur Kuota Sesi PT</h3>
+          <p id="quota-modal-client-name" class="text-xs text-slate-500">Klien: -</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-manage-quota')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- Ringkasan Kuota Saat Ini -->
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="block text-[10px] text-slate-500">Total Kuota</span>
+          <span id="quota-modal-current-total" class="text-sm font-extrabold font-mono-num text-slate-900">10 Sesi</span>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="block text-[10px] text-slate-500">Terpakai</span>
+          <span id="quota-modal-used" class="text-sm font-extrabold font-mono-num text-rose-600">0 Sesi</span>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="block text-[10px] text-slate-500">Sisa Kuota</span>
+          <span id="quota-modal-remaining" class="text-sm font-extrabold font-mono-num text-emerald-600">10 Sesi</span>
+        </div>
+      </div>
+
+      <!-- Form Tambah Sesi Manual -->
+      <form onsubmit="applyManualSessionAddition(event)" class="space-y-3 p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
+        <label class="block text-xs font-bold text-slate-800">Tambah Jumlah Sesi Baru (Manual)</label>
+        <div class="flex items-center gap-2">
+          <input type="number" id="manual-add-sessions-input" min="1" max="200" value="1" required class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-mono-num font-bold" />
+          <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm">
+            + Tambah
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <span class="text-[11px] text-slate-500 mr-1">Cepat:</span>
+          <button type="button" onclick="setQuickAddSessions(1)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono-num font-bold text-slate-700 hover:bg-slate-100">+1</button>
+          <button type="button" onclick="setQuickAddSessions(4)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono-num font-bold text-slate-700 hover:bg-slate-100">+4</button>
+          <button type="button" onclick="setQuickAddSessions(8)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono-num font-bold text-slate-700 hover:bg-slate-100">+8</button>
+          <button type="button" onclick="setQuickAddSessions(10)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono-num font-bold text-slate-700 hover:bg-slate-100">+10</button>
+        </div>
+      </form>
+
+      <!-- Form Koreksi Total Kuota Langsung -->
+      <form onsubmit="applyDirectTotalQuota(event)" class="space-y-2.5 pt-2 border-t border-slate-200">
+        <label class="block text-xs font-semibold text-slate-600">Atau Atur Total Kuota Keseluruhan (Koreksi)</label>
+        <div class="flex items-center gap-2">
+          <input type="number" id="manual-direct-total-input" min="1" max="500" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-mono-num" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 whitespace-nowrap transition">
+            Simpan Total
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox Preview Foto -->
+  <div id="modal-photo-lightbox" onclick="closeModal('modal-photo-lightbox')" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="max-w-lg w-full bg-slate-900 border border-slate-700 rounded-3xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 text-white">
+        <span id="lightbox-title" class="text-xs font-bold">Pratinjau Foto</span>
+        <button type="button" onclick="closeModal('modal-photo-lightbox')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="aspect-[3/4] max-h-[75vh] mx-auto bg-black flex items-center justify-center">
+        <img id="lightbox-img" src="" alt="Preview" class="w-full h-full object-contain" />
+      </div>
+      <div class="px-4 py-3 text-xs text-slate-300" id="lightbox-caption"></div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'biomechanic_state_v28';
-    const CLOUD_CFG_KEY = 'biomechanic_cloud_cfg_v1';
-
-    let supabaseClient = null;
-    let supabaseChannel = null;
-    let isPushingToCloud = false;
-    let cloudPushTimer = null;
-    let deferredInstallPrompt = null;
-
-    // ---------------------------------------------------------
-    // 1. WORKOUT TEMPLATES (7 KATEGORI x 2 LEVEL) - FITBOD
-    // ---------------------------------------------------------
+    // =========================================================
+    // 1. DATABASE TEMPLATE & PANDUAN GERAKAN FITBOD (7 KATEGORI)
+    // =========================================================
     const WORKOUT_TEMPLATES = {
       'PUSH': {
         'Pemula': [
-          '• Machine Chest Press: 3 set × 10–15 repetisi (Istirahat: 60–90 detik)',
-          '• Incline Dumbbell Press (Sudut 15–30°): 2–3 set × 10–12 repetisi (Istirahat: 75–90 detik)',
-          '• Seated Dumbbell Shoulder Press: 2–3 set × 10–12 repetisi (Istirahat: 75 detik)',
-          '• Cable Lateral Raise (Single-Arm): 3 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Cable Tricep Pushdown (Rope): 3 set × 12–15 repetisi (Istirahat: 60 detik)'
+          'Machine Chest Press: 3 set × 10–15 repetisi (Istirahat: 60–90 detik)',
+          'Incline Dumbbell Press (Sudut 15–30°): 2–3 set × 10–12 repetisi (Istirahat: 75–90 detik)',
+          'Seated Dumbbell Shoulder Press: 2–3 set × 10–12 repetisi (Istirahat: 75 detik)',
+          'Cable Lateral Raise (Single-Arm): 3 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Cable Tricep Pushdown (Rope): 3 set × 12–15 repetisi (Istirahat: 60 detik)'
         ].join('\n'),
         'Lanjutan': [
-          '• Barbell / Incline Barbell Bench Press: 4 set × 6–8 repetisi (Istirahat: 2–3 menit)',
-          '• Flat Dumbbell Press: 3 set × 8–10 repetisi (Istirahat: 90 detik–2 menit)',
-          '• Standing Barbell / Dumbbell Overhead Press: 3–4 set × 6–10 repetisi (Istirahat: 2 menit)',
-          '• Cable Lateral Raise + Leaning Cable Lateral Raise: 4 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Overhead Cable Tricep Extension + Dip / Close-Grip Press: 3–4 set × 8–12 repetisi (Istirahat: 75–90 detik)'
+          'Barbell / Incline Barbell Bench Press: 4 set × 6–8 repetisi (Istirahat: 2–3 menit)',
+          'Flat Dumbbell Press: 3 set × 8–10 repetisi (Istirahat: 90 detik–2 menit)',
+          'Standing Barbell / Dumbbell Overhead Press: 3–4 set × 6–10 repetisi (Istirahat: 2 menit)',
+          'Cable Lateral Raise + Leaning Cable Lateral Raise: 4 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Overhead Cable Tricep Extension + Dip / Close-Grip Press: 3–4 set × 8–12 repetisi (Istirahat: 75–90 detik)'
         ].join('\n')
       },
       'PULL': {
         'Pemula': [
-          '• Lat Pulldown (Wide / Neutral Grip): 3 set × 10–12 repetisi (Istirahat: 75–90 detik)',
-          '• Chest-Supported Machine Row: 3 set × 10–15 repetisi (Istirahat: 60–90 detik)',
-          '• Single-Arm Dumbbell Row (Topang Lutut/Bench): 2–3 set × 10–12 repetisi per sisi (Istirahat: 60–75 detik)',
-          '• Reverse Pec Deck Fly / Face Pull: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Incline Dumbbell Bicep Curl: 2–3 set × 12–15 repetisi (Istirahat: 60 detik)'
+          'Lat Pulldown (Wide / Neutral Grip): 3 set × 10–12 repetisi (Istirahat: 75–90 detik)',
+          'Chest-Supported Machine Row: 3 set × 10–15 repetisi (Istirahat: 60–90 detik)',
+          'Single-Arm Dumbbell Row (Topang Lutut/Bench): 2–3 set × 10–12 repetisi per sisi (Istirahat: 60–75 detik)',
+          'Reverse Pec Deck Fly / Face Pull: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Incline Dumbbell Bicep Curl: 2–3 set × 12–15 repetisi (Istirahat: 60 detik)'
         ].join('\n'),
         'Lanjutan': [
-          '• Weighted / Strict Pull-Up atau Lat Pulldown Heavy: 4 set × 6–10 repetisi (Istirahat: 2–3 menit)',
-          '• Barbell Bent-Over Row / Pendlay Row: 3–4 set × 6–10 repetisi (Istirahat: 2 menit)',
-          '• Single-Arm Cable / Dumbbell Row (Stretch Focus): 3 set × 10–12 repetisi per sisi (Istirahat: 75–90 detik)',
-          '• Rear Delt Cable Fly + Face Pull: 3–4 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• EZ-Bar Curl + Hammer Curl: 3–4 set × 8–12 repetisi (Istirahat: 60–75 detik)'
+          'Weighted / Strict Pull-Up atau Lat Pulldown Heavy: 4 set × 6–10 repetisi (Istirahat: 2–3 menit)',
+          'Barbell Bent-Over Row / Pendlay Row: 3–4 set × 6–10 repetisi (Istirahat: 2 menit)',
+          'Single-Arm Cable / Dumbbell Row (Stretch Focus): 3 set × 10–12 repetisi per sisi (Istirahat: 75–90 detik)',
+          'Rear Delt Cable Fly + Face Pull: 3–4 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'EZ-Bar Curl + Hammer Curl: 3–4 set × 8–12 repetisi (Istirahat: 60–75 detik)'
         ].join('\n')
       },
       'LEG': {
         'Pemula': [
-          '• Goblet Squat: 3 set × 10–12 repetisi (Istirahat: 75–90 detik)',
-          '• Hip Thrust Machine: 3 set × 10–15 repetisi (Istirahat: 75–90 detik)',
-          '• Seated / Lying Leg Curl Machine: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Hip Abduction & Adduction Machine: 2–3 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Seated Calf Raises: 3 set × 15 repetisi (Istirahat: 45–60 detik)'
+          'Goblet Squat: 3 set × 10–12 repetisi (Istirahat: 75–90 detik)',
+          'Hip Thrust Machine: 3 set × 10–15 repetisi (Istirahat: 75–90 detik)',
+          'Seated / Lying Leg Curl Machine: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Hip Abduction & Adduction Machine: 2–3 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Seated Calf Raises: 3 set × 15 repetisi (Istirahat: 45–60 detik)'
         ].join('\n'),
         'Lanjutan': [
-          '• Barbell Back Squat / Front Squat: 4 set × 6–10 repetisi (Istirahat: 2–3 menit)',
-          '• Barbell / Machine Hip Thrust Heavy + Pause: 4 set × 8–12 repetisi (Istirahat: 2 menit)',
-          '• Romanian Deadlift (Barbell / Dumbbell): 3–4 set × 8–10 repetisi (Istirahat: 2 menit)',
-          '• Bulgarian Split Squat: 3 set × 8–10 repetisi per kaki (Istirahat: 90 detik)',
-          '• Lying Leg Curl + Standing Calf Raises: 3–4 set × 10–15 repetisi (Istirahat: 60–75 detik)'
+          'Barbell Back Squat / Front Squat: 4 set × 6–10 repetisi (Istirahat: 2–3 menit)',
+          'Barbell / Machine Hip Thrust Heavy + Pause: 4 set × 8–12 repetisi (Istirahat: 2 menit)',
+          'Romanian Deadlift (Barbell / Dumbbell): 3–4 set × 8–10 repetisi (Istirahat: 2 menit)',
+          'Bulgarian Split Squat: 3 set × 8–10 repetisi per kaki (Istirahat: 90 detik)',
+          'Lying Leg Curl + Standing Calf Raises: 3–4 set × 10–15 repetisi (Istirahat: 60–75 detik)'
         ].join('\n')
       },
       'UPPER BODY': {
         'Pemula': [
-          '• Machine Chest Press: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
-          '• Lat Pulldown: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
-          '• Seated Dumbbell Shoulder Press: 2–3 set × 10–12 repetisi (Istirahat: 75 detik)',
-          '• Seated Cable Row: 3 set × 10–15 repetisi (Istirahat: 60–75 detik)',
-          '• Cable Bicep Curl + Tricep Pushdown: 2–3 set × 12–15 repetisi (Istirahat: 60 detik)'
+          'Machine Chest Press: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
+          'Lat Pulldown: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
+          'Seated Dumbbell Shoulder Press: 2–3 set × 10–12 repetisi (Istirahat: 75 detik)',
+          'Seated Cable Row: 3 set × 10–15 repetisi (Istirahat: 60–75 detik)',
+          'Cable Bicep Curl + Tricep Pushdown: 2–3 set × 12–15 repetisi (Istirahat: 60 detik)'
         ].join('\n'),
         'Lanjutan': [
-          '• Incline Dumbbell Press: 3–4 set × 8–10 repetisi (Istirahat: 90 detik–2 menit)',
-          '• Pull-Up / Weighted Lat Pulldown: 3–4 set × 8–10 repetisi (Istirahat: 90 detik–2 menit)',
-          '• Chest-Supported Row: 3 set × 8–12 repetisi (Istirahat: 90 detik)',
-          '• Dumbbell Lateral Raise: 4 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Superset: Incline Bicep Curl + Overhead Cable Tricep Extension: 3 set × 10–12 repetisi (Istirahat: 60–75 detik)'
+          'Incline Dumbbell Press: 3–4 set × 8–10 repetisi (Istirahat: 90 detik–2 menit)',
+          'Pull-Up / Weighted Lat Pulldown: 3–4 set × 8–10 repetisi (Istirahat: 90 detik–2 menit)',
+          'Chest-Supported Row: 3 set × 8–12 repetisi (Istirahat: 90 detik)',
+          'Dumbbell Lateral Raise: 4 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Superset: Incline Bicep Curl + Overhead Cable Tricep Extension: 3 set × 10–12 repetisi (Istirahat: 60–75 detik)'
         ].join('\n')
       },
       'LOWER BODY': {
         'Pemula': [
-          '• Supported Split Squat / Reverse Lunge: 2–3 set × 8–10 repetisi per kaki (Istirahat: 75 detik)',
-          '• Hip Thrust Machine: 3 set × 12–15 repetisi (Istirahat: 60–75 detik)',
-          '• Leg Extension Machine: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Seated / Lying Leg Curl Machine: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Glute Bridge / Hip Abduction Machine: 2–3 set × 15 repetisi (Istirahat: 60 detik)'
+          'Supported Split Squat / Reverse Lunge: 2–3 set × 8–10 repetisi per kaki (Istirahat: 75 detik)',
+          'Hip Thrust Machine: 3 set × 12–15 repetisi (Istirahat: 60–75 detik)',
+          'Leg Extension Machine: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Seated / Lying Leg Curl Machine: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Glute Bridge / Hip Abduction Machine: 2–3 set × 15 repetisi (Istirahat: 60 detik)'
         ].join('\n'),
         'Lanjutan': [
-          '• Romanian Deadlift (RDL): 3–4 set × 8–10 repetisi (Istirahat: 2 menit)',
-          '• Bulgarian Split Squat / Walking Lunge: 3 set × 8–12 repetisi per kaki (Istirahat: 90 detik)',
-          '• Hip Thrust Machine (Heavy / Drop Set Set Terakhir): 3–4 set × 8–12 repetisi (Istirahat: 90 detik–2 menit)',
-          '• Leg Extension + Seated Leg Curl: 3 set × 12–15 repetisi (Istirahat: 60–75 detik)',
-          '• Cable Glute Kickback / Hip Abduction: 3 set × 15 repetisi (Istirahat: 60 detik)'
+          'Romanian Deadlift (RDL): 3–4 set × 8–10 repetisi (Istirahat: 2 menit)',
+          'Bulgarian Split Squat / Walking Lunge: 3 set × 8–12 repetisi per kaki (Istirahat: 90 detik)',
+          'Hip Thrust Machine (Heavy / Drop Set Set Terakhir): 3–4 set × 8–12 repetisi (Istirahat: 90 detik–2 menit)',
+          'Leg Extension + Seated Leg Curl: 3 set × 12–15 repetisi (Istirahat: 60–75 detik)',
+          'Cable Glute Kickback / Hip Abduction: 3 set × 15 repetisi (Istirahat: 60 detik)'
         ].join('\n')
       },
       'FULL BODY': {
         'Pemula': [
-          '• Goblet Squat: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
-          '• Machine Chest Press: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
-          '• Seated Cable Row: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
-          '• Hip Thrust Machine: 2–3 set × 12 repetisi (Istirahat: 75 detik)',
-          '• Plank / Dead Bug: 3 set × 20–30 detik atau 10 repetisi per sisi (Istirahat: 45–60 detik)'
+          'Goblet Squat: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
+          'Machine Chest Press: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
+          'Seated Cable Row: 3 set × 10–12 repetisi (Istirahat: 75 detik)',
+          'Hip Thrust Machine: 2–3 set × 12 repetisi (Istirahat: 75 detik)',
+          'Plank / Dead Bug: 3 set × 20–30 detik atau 10 repetisi per sisi (Istirahat: 45–60 detik)'
         ].join('\n'),
         'Lanjutan': [
-          '• Barbell Back Squat atau Trap Bar Deadlift: 3–4 set × 6–8 repetisi (Istirahat: 2–3 menit)',
-          '• Incline Dumbbell Press: 3 set × 8–10 repetisi (Istirahat: 90 detik)',
-          '• Chest-Supported Row / Pull-Up: 3 set × 8–10 repetisi (Istirahat: 90 detik)',
-          '• Romanian Deadlift atau Bulgarian Split Squat: 3 set × 8–10 repetisi (Istirahat: 90 detik)',
-          '• Dumbbell Lateral Raise + Hanging Leg Raise / Cable Crunch: 3 set × 12–15 repetisi (Istirahat: 60 detik)'
+          'Barbell Back Squat atau Trap Bar Deadlift: 3–4 set × 6–8 repetisi (Istirahat: 2–3 menit)',
+          'Incline Dumbbell Press: 3 set × 8–10 repetisi (Istirahat: 90 detik)',
+          'Chest-Supported Row / Pull-Up: 3 set × 8–10 repetisi (Istirahat: 90 detik)',
+          'Romanian Deadlift atau Bulgarian Split Squat: 3 set × 8–10 repetisi (Istirahat: 90 detik)',
+          'Dumbbell Lateral Raise + Hanging Leg Raise / Cable Crunch: 3 set × 12–15 repetisi (Istirahat: 60 detik)'
         ].join('\n')
       },
       'ARM SHOULDER ABS/CORE': {
         'Pemula': [
-          '• Seated Dumbbell Shoulder Press: 2–3 set × 10–12 repetisi (Istirahat: 75 detik)',
-          '• Cable Lateral Raise: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Dumbbell Bicep Curl: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Cable Tricep Pushdown (Rope): 3 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Dead Bug + Forearm Plank: 3 set × 10 repetisi / 25–30 detik (Istirahat: 45–60 detik)'
+          'Seated Dumbbell Shoulder Press: 2–3 set × 10–12 repetisi (Istirahat: 75 detik)',
+          'Cable Lateral Raise: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Dumbbell Bicep Curl: 3 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Cable Tricep Pushdown (Rope): 3 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Dead Bug + Forearm Plank: 3 set × 10 repetisi / 25–30 detik (Istirahat: 45–60 detik)'
         ].join('\n'),
         'Lanjutan': [
-          '• Seated / Standing Overhead Press: 3–4 set × 6–10 repetisi (Istirahat: 2 menit)',
-          '• Cable Lateral Raise + Rear Delt Fly: 4 set × 12–15 repetisi (Istirahat: 60 detik)',
-          '• Incline Dumbbell Curl + Hammer Curl: 3–4 set × 8–12 repetisi (Istirahat: 60–75 detik)',
-          '• Overhead Cable Tricep Extension + Skullcrusher / Dip: 3–4 set × 8–12 repetisi (Istirahat: 60–75 detik)',
-          '• Cable Crunch + Hanging Leg Raise / Ab Wheel Rollout: 3–4 set × 10–15 repetisi (Istirahat: 60 detik)'
+          'Seated / Standing Overhead Press: 3–4 set × 6–10 repetisi (Istirahat: 2 menit)',
+          'Cable Lateral Raise + Rear Delt Fly: 4 set × 12–15 repetisi (Istirahat: 60 detik)',
+          'Incline Dumbbell Curl + Hammer Curl: 3–4 set × 8–12 repetisi (Istirahat: 60–75 detik)',
+          'Overhead Cable Tricep Extension + Skullcrusher / Dip: 3–4 set × 8–12 repetisi (Istirahat: 60–75 detik)',
+          'Cable Crunch + Hanging Leg Raise / Ab Wheel Rollout: 3–4 set × 10–15 repetisi (Istirahat: 60 detik)'
         ].join('\n')
       }
     };
 
-    // ---------------------------------------------------------
-    // 2. EXERCISE LIBRARY (FITBOD OFFICIAL URLS)
-    // ---------------------------------------------------------
-    const EXERCISE_LIBRARY = [
-      // 1. PUSH - Pemula
-      { id: 'push-p1', category: 'PUSH', level: 'Pemula', name: 'Machine Chest Press', target: 'Mid Chest • Anterior Deltoid • Tricep', prescription: '3 set × 10–15 repetisi • Istirahat 60–90 detik', fitbodUrl: 'https://fitbod.me/exercises/machine-chest-press', cues: ['Atur tinggi dudukan agar pegangan sejajar garis tengah dada', 'Kunci tulang belikat menempel pada bantalan sandaran', 'Dorong penuh tanpa mengunci siku secara kasar'], avoid: 'Mengangkat bahu ke telinga saat mendorong beban' },
-      { id: 'push-p2', category: 'PUSH', level: 'Pemula', name: 'Incline Dumbbell Press (Sudut 15–30°)', target: 'Upper Chest • Anterior Deltoid', prescription: '2–3 set × 10–12 repetisi • Istirahat 75–90 detik', fitbodUrl: 'https://fitbod.me/exercises/incline-dumbbell-bench-press', cues: ['Atur sudut bangku 15–30 derajat (jangan terlalu tegak)', 'Turunkan dumbbell dengan sudut siku ~45° dari badan', 'Dorong ke atas dengan kontrol penuh'], avoid: 'Membuka siku 90° melebar menekan sendi bahu depan' },
-      { id: 'push-p3', category: 'PUSH', level: 'Pemula', name: 'Seated Dumbbell Shoulder Press', target: 'Anterior & Medial Deltoid • Tricep', prescription: '2–3 set × 10–12 repetisi • Istirahat 75 detik', fitbodUrl: 'https://fitbod.me/exercises/seated-dumbbell-shoulder-press', cues: ['Posisikan siku sedikit di depan garis bahu (scapular plane)', 'Kencangkan perut agar punggung bawah tetap netral di sandaran', 'Dorong beban lurus ke atas tanpa membenturkan dumbbell'], avoid: 'Melengkungkan punggung bawah secara berlebihan' },
-      { id: 'push-p4', category: 'PUSH', level: 'Pemula', name: 'Cable Lateral Raise (Single-Arm)', target: 'Medial Deltoid (Bahu Samping)', prescription: '3 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/cable-lateral-raise', cues: ['Pegang tiang kabel dengan tangan bebas untuk stabilitas', 'Angkat lengan ke samping setinggi bahu dengan siku sedikit menekuk', 'Tahan 1 detik di puncak kontraksi sebelum turun perlahan'], avoid: 'Mengayun pinggang untuk mengangkat beban' },
-      { id: 'push-p5', category: 'PUSH', level: 'Pemula', name: 'Cable Tricep Pushdown (Rope)', target: 'Triceps Brachii', prescription: '3 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/cable-tricep-pushdown', cues: ['Kunci siku rapat di sisi rusuk sepanjang gerakan', 'Buka ujung tali ke samping di bagian bawah kontraksi', 'Kontrol fase naik kembali hingga siku menekuk ~90°'], avoid: 'Menggerakkan siku maju-mundur seperti mendayung' },
-      // 1. PUSH - Lanjutan
-      { id: 'push-l1', category: 'PUSH', level: 'Lanjutan', name: 'Barbell / Incline Barbell Bench Press', target: 'Pectoralis Major • Anterior Deltoid', prescription: '4 set × 6–8 repetisi • Istirahat 2–3 menit', fitbodUrl: 'https://fitbod.me/exercises/barbell-bench-press', cues: ['Tarik tulang belikat ke bawah & belakang (leg-drive stabil)', 'Turunkan bar terkontrol menyentuh dada bagian tengah/atas', 'Dorong eksplosif dengan jalur bar sedikit diagonal ke atas'], avoid: 'Memantulkan bar di tulang dada' },
-      { id: 'push-l2', category: 'PUSH', level: 'Lanjutan', name: 'Flat Dumbbell Press', target: 'Mid Chest • Tricep', prescription: '3 set × 8–10 repetisi • Istirahat 90 detik–2 menit', fitbodUrl: 'https://fitbod.me/exercises/dumbbell-bench-press', cues: ['Manfaatkan rentang gerak penuh untuk regangan dada maksimal', 'Jaga pergelangan tangan lurus sejajar lengan bawah', 'Stabilkan core dan telapak kaki menapak lantai'], avoid: 'Menjatuhkan dumbbell terlalu cepat di titik terbawah' },
-      { id: 'push-l3', category: 'PUSH', level: 'Lanjutan', name: 'Standing Barbell / Dumbbell Overhead Press', target: 'Deltoids • Upper Chest • Core', prescription: '3–4 set × 6–10 repetisi • Istirahat 2 menit', fitbodUrl: 'https://fitbod.me/exercises/barbell-shoulder-press', cues: ['Kencangkan glutes dan otot perut sebelum mendorong', 'Masukkan kepala sedikit ke depan begitu bar melewati dahi', 'Turunkan bar terkontrol hingga sejajar dagu/klavikula'], avoid: 'Menggunakan dorongan lutut (push press) tanpa rencana' },
-      { id: 'push-l4', category: 'PUSH', level: 'Lanjutan', name: 'Cable Lateral Raise + Leaning Cable Lateral Raise', target: 'Medial Deltoid', prescription: '4 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/cable-lateral-raise', cues: ['Condongkan badan sedikit menjauhi mesin kabel untuk tegangan konstan', 'Pimpin gerakan dengan siku, bukan pergelangan tangan', 'Turunkan beban perlahan selama 2–3 detik'], avoid: 'Mengangkat bahu (shrugging) menggunakan otot trapezius atas' },
-      { id: 'push-l5', category: 'PUSH', level: 'Lanjutan', name: 'Overhead Cable Tricep Extension + Dip / Close-Grip Press', target: 'Triceps Long Head & Lateral Head', prescription: '3–4 set × 8–12 repetisi • Istirahat 75–90 detik', fitbodUrl: 'https://fitbod.me/exercises/cable-overhead-tricep-extension', cues: ['Biarkan siku menekuk penuh di belakang kepala untuk stretch maksimal', 'Jaga rusuk tetap terkunci (tidak flare berlebihan)', 'Lanjutkan superset dip/close-grip dengan kontrol penuh'], avoid: 'Melebarkan siku terlalu jauh ke samping saat ekstensi' },
+    const FITBOD_GUIDES = [];
+    Object.entries(WORKOUT_TEMPLATES).forEach(([category, levels]) => {
+      Object.entries(levels).forEach(([level, listText]) => {
+        listText.split('\n').forEach((line, idx) => {
+          const [rawName, rawSpec] = line.split(':');
+          const name = (rawName || line).trim();
+          const spec = (rawSpec || '3 set × 10–12 repetisi').trim();
+          FITBOD_GUIDES.push({
+            id: `${category}-${level}-${idx}`.replace(/[^a-zA-Z0-9-]/g, '_'),
+            category,
+            level,
+            name,
+            spec,
+            cue: 'Jaga tulang belakang netral, kontrol fase eksentrik 2–3 detik, dan kunci stabilitas inti (core brace) di setiap repetisi.',
+            videoUrl: `https://fitbod.me/exercises/?s=${encodeURIComponent(name.split('/')[0].trim())}`
+          });
+        });
+      });
+    });
 
-      // 2. PULL - Pemula
-      { id: 'pull-p1', category: 'PULL', level: 'Pemula', name: 'Lat Pulldown (Wide / Neutral Grip)', target: 'Latissimus Dorsi • Teres Major • Bicep', prescription: '3 set × 10–12 repetisi • Istirahat 75–90 detik', fitbodUrl: 'https://fitbod.me/exercises/lat-pulldown', cues: ['Busungkan dada sedikit ke atas sebelum menarik bar', 'Tarik siku lurus ke bawah menuju tulang rusuk atas', 'Kembalikan lengan lurus penuh ke atas untuk regangan lats'], avoid: 'Menarik bar hingga ke belakang leher atau mengayun badan jauh ke belakang' },
-      { id: 'pull-p2', category: 'PULL', level: 'Pemula', name: 'Chest-Supported Machine Row', target: 'Mid Back • Rhomboids • Lats', prescription: '3 set × 10–15 repetisi • Istirahat 60–90 detik', fitbodUrl: 'https://fitbod.me/exercises/machine-row', cues: ['Tempelkan dada rapat ke bantalan depan sepanjang set', 'Tarik pegangan sambil meremas kedua tulang belikat', 'Tahan 1 detik di belakang sebelum melepas perlahan'], avoid: 'Melepas dada dari bantalan untuk mencuri momentum' },
-      { id: 'pull-p3', category: 'PULL', level: 'Pemula', name: 'Single-Arm Dumbbell Row (Topang Lutut/Bench)', target: 'Latissimus Dorsi • Rear Delt', prescription: '2–3 set × 10–12 repetisi/sisi • Istirahat 60–75 detik', fitbodUrl: 'https://fitbod.me/exercises/dumbbell-row', cues: ['Jaga tulang belakang rata sejajar lantai', 'Tarik dumbbell ke arah pinggul (bukan ke bahu)', 'Biarkan bahu turun sedikit di bawah untuk peregangan lats'], avoid: 'Memutar torso secara berlebihan saat menarik beban' },
-      { id: 'pull-p4', category: 'PULL', level: 'Pemula', name: 'Reverse Pec Deck Fly / Face Pull', target: 'Rear Deltoid • Mid/Lower Trapezius', prescription: '3 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/machine-reverse-fly', cues: ['Atur pegangan sejajar tinggi bahu dengan siku sedikit ditekuk', 'Buka lengan ke belakang menggunakan bahu belakang', 'Jaga leher rileks dan tidak maju ke depan'], avoid: 'Menggunakan beban terlalu berat sehingga punggung melengkung' },
-      { id: 'pull-p5', category: 'PULL', level: 'Pemula', name: 'Incline Dumbbell Bicep Curl', target: 'Biceps Brachii (Long Head)', prescription: '2–3 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/incline-dumbbell-curl', cues: ['Atur sandaran bangku 45–60° dan biarkan lengan menggantung vertikal', 'Kunci posisi siku di samping badan saat menekuk lengan', 'Turunkan dumbbell hingga siku lurus penuh'], avoid: 'Mengayunkan siku maju ke depan untuk mengangkat beban' },
-      // 2. PULL - Lanjutan
-      { id: 'pull-l1', category: 'PULL', level: 'Lanjutan', name: 'Weighted / Strict Pull-Up atau Lat Pulldown Heavy', target: 'Latissimus Dorsi • Upper Back', prescription: '4 set × 6–10 repetisi • Istirahat 2–3 menit', fitbodUrl: 'https://fitbod.me/exercises/pull-up', cues: ['Mulai tarikan dengan menurunkan bahu (scapular depression)', 'Tarik dada mendekati palang dengan kontrol penuh', 'Turun perlahan hingga siku lurus penuh (dead hang terkontrol)'], avoid: 'Menendang-nendang kaki (kipping) untuk naik' },
-      { id: 'pull-l2', category: 'PULL', level: 'Lanjutan', name: 'Barbell Bent-Over Row / Pendlay Row', target: 'Whole Back • Posterior Chain Core', prescription: '3–4 set × 6–10 repetisi • Istirahat 2 menit', fitbodUrl: 'https://fitbod.me/exercises/bent-over-barbell-row', cues: ['Tekuk pinggul (hip hinge) hingga torso ~30–45° dengan punggung rata', 'Tarik bar ke arah perut bawah/pusar', 'Kencangkan perut agar punggung bawah tidak terbebani'], avoid: 'Membulatkan punggung bawah saat beban berat' },
-      { id: 'pull-l3', category: 'PULL', level: 'Lanjutan', name: 'Single-Arm Cable / Dumbbell Row (Stretch Focus)', target: 'Latissimus Dorsi • Teres Major', prescription: '3 set × 10–12 repetisi/sisi • Istirahat 75–90 detik', fitbodUrl: 'https://fitbod.me/exercises/cable-one-arm-seated-row', cues: ['Izinkan bahu sedikit maju di fase eksentrik untuk stretch lats', 'Tarik siku rapat menyusuri sisi pinggang ke belakang', 'Kontrol fase negatif 2–3 detik'], avoid: 'Menarik terlalu tinggi ke arah dada atas' },
-      { id: 'pull-l4', category: 'PULL', level: 'Lanjutan', name: 'Rear Delt Cable Fly + Face Pull', target: 'Rear Deltoid • External Rotators', prescription: '3–4 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/cable-face-pull', cues: ['Tarik tali ke arah dahi/telinga sambil memutar ibu jari ke belakang', 'Jaga siku tetap tinggi sejajar bahu', 'Lakukan transisi mulus tanpa jeda panjang'], avoid: 'Menarik tali ke arah dada bawah' },
-      { id: 'pull-l5', category: 'PULL', level: 'Lanjutan', name: 'EZ-Bar Curl + Hammer Curl', target: 'Biceps Brachii • Brachialis • Forearm', prescription: '3–4 set × 8–12 repetisi • Istirahat 60–75 detik', fitbodUrl: 'https://fitbod.me/exercises/ez-bar-curl', cues: ['Pegang lekukan EZ-Bar yang nyaman bagi pergelangan tangan', 'Jaga tubuh tegak tanpa mengayunkan pinggang', 'Lanjutkan hammer curl dengan grip netral untuk ketebalan lengan'], avoid: 'Memendekkan rentang gerak di bagian bawah' },
+    // =========================================================
+    // 2. APPLICATION STATE & STORAGE ENGINE
+    // =========================================================
+    const STORAGE_KEY = 'biomechanic_pwa_state_v28';
+    const CLOUD_CFG_KEY = 'biomechanic_supabase_cfg_v1';
 
-      // 3. LEG - Pemula
-      { id: 'leg-p1', category: 'LEG', level: 'Pemula', name: 'Goblet Squat', target: 'Quadriceps • Glutes • Core', prescription: '3 set × 10–12 repetisi • Istirahat 75–90 detik', fitbodUrl: 'https://fitbod.me/exercises/goblet-squat', cues: ['Pegang dumbbell/kettlebell rapat di depan dada', 'Dorong pinggul ke belakang & tekuk lutut searah ujung jari kaki', 'Jaga dada tegak dan tumit menapak penuh di lantai'], avoid: 'Lutut menekuk masuk ke dalam (knee valgus)' },
-      { id: 'leg-p2', category: 'LEG', level: 'Pemula', name: 'Hip Thrust Machine', target: 'Gluteus Maximus • Hamstrings', prescription: '3 set × 10–15 repetisi • Istirahat 75–90 detik', fitbodUrl: 'https://fitbod.me/exercises/hip-thrust', cues: ['Sandarkan punggung bawah tulang belikat pada bantalan', 'Dorong pinggul ke atas melalui tumit hingga paha sejajar lantai', 'Tahan puncak kontraksi glutes selama 1–2 detik dengan dagu sedikit menunduk'], avoid: 'Melengkungkan punggung bawah berlebihan di puncak gerakan' },
-      { id: 'leg-p3', category: 'LEG', level: 'Pemula', name: 'Seated / Lying Leg Curl Machine', target: 'Hamstrings (Paha Belakang)', prescription: '3 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/seated-leg-curl', cues: ['Sejajarkan poros lutut dengan titik putar mesin', 'Tarik tumit penuh ke bawah/belakang dengan kontrol', 'Tahan pinggul tetap menempel di dudukan/bantalan'], avoid: 'Mengangkat pinggul saat menekuk lutut' },
-      { id: 'leg-p4', category: 'LEG', level: 'Pemula', name: 'Hip Abduction & Adduction Machine', target: 'Gluteus Medius • Inner Thigh (Adductors)', prescription: '2–3 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/hip-abduction-machine', cues: ['Duduk tegak dan buka/tutup paha secara perlahan & terkontrol', 'Berhenti sejenak di titik kontraksi terjauh', 'Kembalikan beban tanpa membanting tumpukan pelat'], avoid: 'Menggunakan hentakan pinggang untuk membuka kaki' },
-      { id: 'leg-p5', category: 'LEG', level: 'Pemula', name: 'Seated Calf Raises', target: 'Soleus • Gastrocnemius (Betis)', prescription: '3 set × 15 repetisi • Istirahat 45–60 detik', fitbodUrl: 'https://fitbod.me/exercises/seated-calf-raise', cues: ['Turunkan tumit penuh di bawah platform untuk regangan betis', 'Jinjit setinggi mungkin bertumpu pada pangkal jempol kaki', 'Tahan 1 detik di puncak sebelum turun perlahan'], avoid: 'Memantul-mantul cepat tanpa jeda di bawah' },
-      // 3. LEG - Lanjutan
-      { id: 'leg-l1', category: 'LEG', level: 'Lanjutan', name: 'Barbell Back Squat / Front Squat', target: 'Quadriceps • Glutes • Core Stability', prescription: '4 set × 6–10 repetisi • Istirahat 2–3 menit', fitbodUrl: 'https://fitbod.me/exercises/barbell-back-squat', cues: ['Tarik napas dalam ke perut (bracing) sebelum turun', 'Turun hingga paha minimal sejajar lantai dengan punggung netral', 'Dorong lantai secara merata dengan seluruh telapak kaki'], avoid: 'Pinggul naik lebih cepat daripada dada saat bangkit (good-morning squat)' },
-      { id: 'leg-l2', category: 'LEG', level: 'Lanjutan', name: 'Barbell / Machine Hip Thrust Heavy + Pause', target: 'Gluteus Maximus', prescription: '4 set × 8–12 repetisi • Istirahat 2 menit', fitbodUrl: 'https://fitbod.me/exercises/barbell-hip-thrust', cues: ['Atur sudut tulang kering ~90° saat pinggul berada di puncak', 'Lakukan posterior pelvic tilt (kunci glutes) di atas dengan jeda 2 detik', 'Jaga pandangan lurus ke depan'], avoid: 'Menggeser posisi kaki terlalu jauh ke depan atau ke belakang' },
-      { id: 'leg-l3', category: 'LEG', level: 'Lanjutan', name: 'Romanian Deadlift (Barbell / Dumbbell)', target: 'Hamstrings • Glutes • Erector Spinae', prescription: '3–4 set × 8–10 repetisi • Istirahat 2 menit', fitbodUrl: 'https://fitbod.me/exercises/romanian-deadlift', cues: ['Tekuk lutut sedikit (~15°) dan kunci sudut lutut tersebut', 'Dorong pinggul sejauh mungkin ke belakang sambil menjaga beban dekat kaki', 'Berhenti turun saat pinggul mentok (biasanya pertengahan tulang kering)'], avoid: 'Membulatkan punggung bawah demi menurunkan beban lebih rendah' },
-      { id: 'leg-l4', category: 'LEG', level: 'Lanjutan', name: 'Bulgarian Split Squat', target: 'Quadriceps • Glutes • Hip Stabilizers', prescription: '3 set × 8–10 repetisi/kaki • Istirahat 90 detik', fitbodUrl: 'https://fitbod.me/exercises/bulgarian-split-squat', cues: ['Letakkan punggung kaki belakang di bangku yang tidak terlalu tinggi', 'Turunkan pinggul lurus ke bawah dengan lutut depan searah jari kaki', 'Condongkan torso sedikit ke depan untuk aktivasi glutes optimal'], avoid: 'Menumpu terlalu banyak berat badan pada kaki belakang' },
-      { id: 'leg-l5', category: 'LEG', level: 'Lanjutan', name: 'Lying Leg Curl + Standing Calf Raises', target: 'Hamstrings • Gastrocnemius', prescription: '3–4 set × 10–15 repetisi • Istirahat 60–75 detik', fitbodUrl: 'https://fitbod.me/exercises/lying-leg-curl', cues: ['Kencangkan glutes ke bantalan saat menekuk tumit ke arah bokong', 'Lanjutkan standing calf raises dengan lutut lurus penuh untuk melatih gastrocnemius', 'Jeda 1–2 detik di titik regangan terbawah'], avoid: 'Menekuk lutut saat melakukan standing calf raises' },
-
-      // 4. UPPER BODY - Pemula
-      { id: 'ub-p1', category: 'UPPER BODY', level: 'Pemula', name: 'Seated Cable Row', target: 'Mid Back • Lats • Rhomboids', prescription: '3 set × 10–15 repetisi • Istirahat 60–75 detik', fitbodUrl: 'https://fitbod.me/exercises/seated-cable-row', cues: ['Duduk tegak dengan lutut sedikit menekuk dan dada terangkat', 'Tarik handle ke arah perut bawah sambil merapatkan tulang belikat', 'Kembalikan beban perlahan tanpa membungkukkan punggung bawah'], avoid: 'Mengayun tubuh ke depan dan belakang secara berlebihan' },
-      { id: 'ub-p2', category: 'UPPER BODY', level: 'Pemula', name: 'Cable Bicep Curl + Tricep Pushdown', target: 'Biceps & Triceps (Superset)', prescription: '2–3 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/cable-bicep-curl', cues: ['Kunci siku tetap di samping tubuh pada kedua gerakan', 'Gunakan gerakan terkontrol tanpa mengayun bahu', 'Istirahat 60 detik setelah menyelesaikan kedua gerakan'], avoid: 'Memakai beban terlalu berat yang merusak postur siku' },
-      // 4. UPPER BODY - Lanjutan
-      { id: 'ub-l1', category: 'UPPER BODY', level: 'Lanjutan', name: 'Dumbbell Lateral Raise (High Volume)', target: 'Medial Deltoid', prescription: '4 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/dumbbell-lateral-raise', cues: ['Condongkan torso ~10° ke depan dan angkat dumbbell ke samping', 'Hentikan gerakan sejajar tinggi bahu dengan jempol netral', 'Turunkan perlahan selama 2 detik'], avoid: 'Mengayunkan beban dari paha depan' },
-      { id: 'ub-l2', category: 'UPPER BODY', level: 'Lanjutan', name: 'Superset: Incline Bicep Curl + Overhead Cable Tricep Extension', target: 'Biceps & Triceps Long Head', prescription: '3 set × 10–12 repetisi • Istirahat 60–75 detik', fitbodUrl: 'https://fitbod.me/exercises/incline-dumbbell-curl', cues: ['Fokus pada peregangan penuh di posisi bawah untuk kedua otot lengan', 'Jaga siku tetap stabil sepanjang repetisi', 'Kontrol tempo eksentrik'], avoid: 'Istirahat terlalu lama di tengah pergantian superset' },
-
-      // 5. LOWER BODY - Pemula
-      { id: 'lb-p1', category: 'LOWER BODY', level: 'Pemula', name: 'Supported Split Squat / Reverse Lunge', target: 'Quadriceps • Glutes • Balance', prescription: '2–3 set × 8–10 repetisi/kaki • Istirahat 75 detik', fitbodUrl: 'https://fitbod.me/exercises/dumbbell-reverse-lunge', cues: ['Pegang tiang/rak ringan jika diperlukan untuk menjaga keseimbangan', 'Langkahkan kaki ke belakang dan turunkan lutut belakang mendekati lantai', 'Dorong kembali ke atas menggunakan tumit kaki depan'], avoid: 'Lutut depan bergoyang masuk ke dalam' },
-      { id: 'lb-p2', category: 'LOWER BODY', level: 'Pemula', name: 'Leg Extension Machine', target: 'Quadriceps (Paha Depan)', prescription: '3 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/leg-extension', cues: ['Posisikan bantalan rol tepat di atas pergelangan kaki', 'Luruskan lutut penuh dan tahan 1 detik di puncak', 'Turunkan beban perlahan tanpa membanting'], avoid: 'Mengangkat bokong dari dudukan saat mendorong' },
-      // 5. LOWER BODY - Lanjutan
-      { id: 'lb-l1', category: 'LOWER BODY', level: 'Lanjutan', name: 'Cable Glute Kickback / Hip Abduction', target: 'Gluteus Maximus & Medius', prescription: '3 set × 15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/cable-glute-kickback', cues: ['Kencangkan perut agar punggung bawah tidak melengkung saat menendang ke belakang', 'Dorong tumit ke belakang dan sedikit ke luar ~15°', 'Kontrol gerakan kembali ke depan'], avoid: 'Mengayun pinggang atau memutar panggul' },
-
-      // 6. FULL BODY - Pemula & Lanjutan
-      { id: 'fb-p1', category: 'FULL BODY', level: 'Pemula', name: 'Plank / Dead Bug', target: 'Deep Core • Transverse Abdominis', prescription: '3 set × 20–30 detik / 10 rep/sisi • Istirahat 45–60 detik', fitbodUrl: 'https://fitbod.me/exercises/dead-bug', cues: ['Tempelkan punggung bawah rapat ke matras (pada Dead Bug)', 'Tarik pusar ke dalam dan atur napas perlahan', 'Gerakkan tangan dan kaki berlawanan secara perlahan'], avoid: 'Membiarkan punggung bawah melengkung terangkat dari lantai' },
-      { id: 'fb-l1', category: 'FULL BODY', level: 'Lanjutan', name: 'Trap Bar Deadlift / Barbell Squat', target: 'Full Posterior & Anterior Chain', prescription: '3–4 set × 6–8 repetisi • Istirahat 2–3 menit', fitbodUrl: 'https://fitbod.me/exercises/trap-bar-deadlift', cues: ['Posisikan pinggul di antara tinggi lutut dan bahu saat start', 'Kunci punggung rata dan tarik slack beban sebelum mendorong lantai', 'Berdiri tegak penuh tanpa menyentakkan pinggul ke depan'], avoid: 'Menarik beban dengan punggung bulat' },
-
-      // 7. ARM SHOULDER ABS/CORE - Pemula & Lanjutan
-      { id: 'asc-p1', category: 'ARM SHOULDER ABS/CORE', level: 'Pemula', name: 'Dumbbell Bicep Curl', target: 'Biceps Brachii', prescription: '3 set × 12–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/dumbbell-bicep-curl', cues: ['Berdiri tegak dengan siku rapat di sisi tubuh', 'Putar telapak tangan menghadap atas (supinasi) saat mengangkat dumbbell', 'Turunkan penuh hingga siku lurus terkontrol'], avoid: 'Mengayun bahu ke belakang untuk membantu angkatan' },
-      { id: 'asc-l1', category: 'ARM SHOULDER ABS/CORE', level: 'Lanjutan', name: 'Cable Crunch + Hanging Leg Raise / Ab Wheel Rollout', target: 'Rectus Abdominis • Core Anti-Extension', prescription: '3–4 set × 10–15 repetisi • Istirahat 60 detik', fitbodUrl: 'https://fitbod.me/exercises/cable-crunch', cues: ['Gulung tulang rusuk ke arah panggul (spinal flexion), bukan sekadar menundukkan kepala', 'Kunci posisi pinggul tetap diam saat melakukan cable crunch', 'Pada leg raise, angkat panggul sedikit di puncak untuk aktivasi perut bawah'], avoid: 'Menarik kabel menggunakan lengan atau pinggul' }
-    ];
-
-    // ---------------------------------------------------------
-    // 3. STATE MANAGEMENT & PERSISTENCE
-    // ---------------------------------------------------------
     function getDefaultState() {
-      const today = new Date().toISOString().split('T')[0];
       return {
-        theme: 'dark',
+        theme: 'light',
         mode: 'client',
         auth: {
           isLoggedIn: false,
           role: 'coach',
           clientId: null
         },
-        coachAccount: {
+        coach: {
           name: 'Coach Irena',
           email: 'coach@biomechanic.id',
           password: 'coach123',
@@ -1300,23 +1321,12 @@ end $$;</pre>
         },
         personal: {
           heightCm: 172,
-          currentWeight: 68.5,
           startWeight: 68.5,
-          sessions: [
-            {
-              id: 'ps-1',
-              date: today,
-              weight: 68.5,
-              level: 'Pemula',
-              focus: 'PUSH',
-              exercises: WORKOUT_TEMPLATES['PUSH']['Pemula'],
-              notes: 'Baseline sesi pribadi pertama, kontrol tempo sangat baik.'
-            }
-          ],
+          currentWeight: 68.5,
+          sessions: [],
           gallery: []
         },
         activeClientId: 'c-nadia',
-        understoodExercises: [],
         clients: [
           {
             id: 'c-nadia',
@@ -1324,127 +1334,99 @@ end $$;</pre>
             age: 27,
             heightCm: 162,
             startWeight: 54.0,
-            goal: 'Body recomposition, postur punggung tegak & penguatan core',
+            goal: 'Body Recomposition & Koreksi Postur Bahu',
             email: 'nadia@client.id',
             password: 'klien123',
             totalPackageSessions: 10,
-            sessions: [
-              {
-                sessionNumber: 1,
-                date: today,
-                weight: 54.0,
-                waist: 71.0,
-                arm: 26.5,
-                bodyFat: 25.0,
-                level: 'Pemula',
-                focus: 'FULL BODY',
-                exercises: WORKOUT_TEMPLATES['FULL BODY']['Pemula'],
-                notes: 'Sesi evaluasi awal: mobilitas bahu & stabilitas hip hinge baik.'
-              }
-            ],
+            sessions: [],
+            gallery: []
+          },
+          {
+            id: 'c-jason',
+            name: 'Jason Wijaya',
+            age: 25,
+            heightCm: 182,
+            startWeight: 85.0,
+            goal: 'Turun BB 5 kg, perbaiki muscle mass dan postur',
+            email: 'jason@biomechanic.id',
+            password: 'klien123',
+            totalPackageSessions: 10,
+            sessions: [],
             gallery: []
           }
-        ]
+        ],
+        understoodExercises: []
       };
     }
 
-    let state = getDefaultState();
+    let state = loadState();
     let currentPersonalTab = 'log';
     let currentClientTab = 'session';
     let selectedClientSessionView = 1;
     let postureLevelFilter = 'ALL';
     let postureCategoryFilter = 'ALL';
-    let activeGalleryUploadTarget = 'client';
     let compareAngle = 'Front';
-    let workoutBuilderState = {
-      personal: [],
-      client: []
-    };
+    let galleryUploadTarget = 'client';
+    let workoutBuilderState = { personal: [], client: [] };
+    let deferredInstallPrompt = null;
 
-    function sanitizeStateIntegrity() {
-      const def = getDefaultState();
-      if (!state.coachAccount) state.coachAccount = def.coachAccount;
-      if (!state.auth) state.auth = def.auth;
-      if (!state.personal || typeof state.personal !== 'object') {
-        state.personal = def.personal;
-      } else {
-        if (!Array.isArray(state.personal.sessions)) state.personal.sessions = [];
-        if (!Array.isArray(state.personal.gallery)) state.personal.gallery = [];
-        if (!state.personal.heightCm) state.personal.heightCm = 172;
-        if (state.personal.currentWeight === undefined) state.personal.currentWeight = 68.5;
-        if (state.personal.startWeight === undefined) state.personal.startWeight = state.personal.currentWeight;
-      }
-      if (!Array.isArray(state.understoodExercises)) state.understoodExercises = [];
-      if (!Array.isArray(state.clients) || state.clients.length === 0) {
-        state.clients = def.clients;
-      } else {
-        state.clients = state.clients.map(c => ({
-          ...c,
-          sessions: Array.isArray(c.sessions) ? c.sessions : [],
-          gallery: Array.isArray(c.gallery) ? c.gallery : [],
-          totalPackageSessions: c.totalPackageSessions || 10
-        }));
-      }
-      if (state.auth && state.auth.role === 'client' && state.auth.clientId) {
-        state.activeClientId = state.auth.clientId;
-      } else if (!state.activeClientId || !state.clients.some(c => c.id === state.activeClientId)) {
-        state.activeClientId = state.clients[0].id;
-      }
-    }
+    // Supabase Cloud Variables
+    let supabaseClient = null;
+    let supabaseChannel = null;
+    let isPushingToCloud = false;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...getDefaultState(), ...parsed };
-        }
-      } catch (e) {
-        console.warn('Gagal memuat state lokal:', e);
-        state = getDefaultState();
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return sanitizeStateIntegrity(parsed);
+      } catch (err) {
+        console.warn('Fallback ke default state:', err);
+        return getDefaultState();
       }
-      sanitizeStateIntegrity();
     }
 
-    function saveState(skipCloud = false) {
+    function sanitizeStateIntegrity(raw) {
+      const def = getDefaultState();
+      const merged = {
+        ...def,
+        ...(raw || {}),
+        auth: { ...def.auth, ...(raw?.auth || {}) },
+        coach: { ...def.coach, ...(raw?.coach || {}) },
+        personal: {
+          ...def.personal,
+          ...(raw?.personal || {}),
+          sessions: Array.isArray(raw?.personal?.sessions) ? raw.personal.sessions : [],
+          gallery: Array.isArray(raw?.personal?.gallery) ? raw.personal.gallery : []
+        },
+        clients: Array.isArray(raw?.clients) && raw.clients.length > 0
+          ? raw.clients.map(c => ({
+              ...c,
+              totalPackageSessions: Number(c.totalPackageSessions) || 10,
+              sessions: Array.isArray(c.sessions) ? c.sessions : [],
+              gallery: Array.isArray(c.gallery) ? c.gallery : []
+            }))
+          : def.clients,
+        understoodExercises: Array.isArray(raw?.understoodExercises) ? raw.understoodExercises : []
+      };
+      return merged;
+    }
+
+    function saveState(skipCloudPush = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Penyimpanan lokal penuh:', e);
+      } catch (err) {
+        console.error('Gagal menyimpan ke localStorage:', err);
       }
-      if (!skipCloud && !isPushingToCloud) {
-        clearTimeout(cloudPushTimer);
-        cloudPushTimer = setTimeout(() => {
-          pushStateToCloud();
-        }, 500);
+      if (!skipCloudPush) {
+        pushStateToCloud();
       }
     }
 
-    function applyRemotePayload(remotePayload) {
-      if (!remotePayload || typeof remotePayload !== 'object') return;
-      const currentAuth = state.auth;
-      const currentTheme = state.theme;
-      state = {
-        ...state,
-        ...remotePayload,
-        auth: currentAuth,
-        theme: currentTheme
-      };
-      sanitizeStateIntegrity();
-      saveState(true);
-      renderAll();
-    }
-
-    // ---------------------------------------------------------
-    // 4. SUPABASE CLOUD SYNC & MAGIC LINK ENGINE
-    // ---------------------------------------------------------
-    function sanitizeSupabaseUrl(rawUrl) {
-      return String(rawUrl || '')
-        .trim()
-        .replace(/\/rest\/v1\/?$/i, '')
-        .replace(/\/+$/, '');
-    }
-
+    // =========================================================
+    // 3. SUPABASE CLOUD SYNC ENGINE (REST & REAL-TIME)
+    // =========================================================
     function getCloudConfig() {
       try {
         const raw = localStorage.getItem(CLOUD_CFG_KEY);
@@ -1454,74 +1436,80 @@ end $$;</pre>
       }
     }
 
+    function normalizeSupabaseUrl(url) {
+      return String(url || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    }
+
+    function buildSupabaseHeaders(apiKey) {
+      const cleanKey = String(apiKey || '').trim();
+      const headers = {
+        'apikey': cleanKey,
+        'Content-Type': 'application/json'
+      };
+      if (cleanKey.startsWith('eyJ')) {
+        headers['Authorization'] = `Bearer ${cleanKey}`;
+      }
+      return headers;
+    }
+
     function checkMagicUrlParams() {
       try {
         const params = new URLSearchParams(window.location.search);
         const sbUrl = params.get('sb_url');
         const sbKey = params.get('sb_key');
-        const sbWs = params.get('sb_ws') || 'biomechanic-main';
+        const wsId = params.get('ws') || 'biomechanic-main';
         if (sbUrl && sbKey) {
+          const cleanUrl = normalizeSupabaseUrl(sbUrl);
           localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({
-            url: sanitizeSupabaseUrl(sbUrl),
+            url: cleanUrl,
             key: sbKey.trim(),
-            workspaceId: sbWs.trim()
+            workspaceId: wsId.trim()
           }));
           window.history.replaceState({}, document.title, window.location.pathname);
+          showToast('Tersambung otomatis ke Cloud Workspace!', 'info');
         }
-      } catch (_) {}
+      } catch (err) {
+        console.warn('Gagal memproses magic link:', err);
+      }
     }
 
-    function updateCloudSyncBadge(status, labelText, detailMessage = '') {
+    function updateCloudSyncBadge(status, label, detailMsg = '') {
       const dot = document.getElementById('cloud-status-dot');
-      const label = document.getElementById('cloud-status-label');
+      const lbl = document.getElementById('cloud-status-label');
       const authPill = document.getElementById('auth-cloud-pill');
       const banner = document.getElementById('cloud-modal-status-banner');
       const bannerText = document.getElementById('cloud-modal-status-text');
-      const syncNowBtn = document.getElementById('btn-force-sync-now');
+      const syncBtn = document.getElementById('btn-force-sync-now');
       const shareBox = document.getElementById('cloud-share-link-box');
 
-      if (label) label.textContent = labelText;
+      const colors = {
+        offline: 'bg-slate-400',
+        syncing: 'bg-amber-400 animate-pulse',
+        connected: 'bg-emerald-500',
+        error: 'bg-rose-500'
+      };
 
+      if (dot) dot.className = `w-2 h-2 rounded-full ${colors[status] || colors.offline}`;
+      if (lbl) lbl.textContent = label || 'Lokal';
+      if (authPill) {
+        authPill.innerHTML = `<span class="w-2 h-2 rounded-full ${colors[status] || colors.offline}"></span><span>${escapeHtml(label || 'Cloud')}</span>`;
+      }
+
+      if (!banner || !bannerText) return;
       if (status === 'connected') {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        if (authPill) {
-          authPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Cloud Aktif</span>';
-        }
-        if (banner) {
-          banner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2';
-        }
-        if (bannerText) {
-          bannerText.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i><strong>Terhubung Real-Time ke Supabase Cloud.</strong> Semua perubahan otomatis tersinkron.';
-        }
-        if (syncNowBtn) syncNowBtn.classList.remove('hidden');
+        banner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2';
+        bannerText.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i><strong>Terhubung Real-Time</strong> ke Supabase Cloud.`;
+        if (syncBtn) syncBtn.classList.remove('hidden');
         if (shareBox) shareBox.classList.remove('hidden');
-      } else if (status === 'syncing') {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-ping';
-        if (bannerText) {
-          bannerText.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Menyinkronkan dengan Supabase...';
-        }
       } else if (status === 'error') {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-        if (banner) {
-          banner.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2';
-        }
-        if (bannerText) {
-          bannerText.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i>${escapeHtml(detailMessage || 'Gagal terhubung ke Supabase.')}`;
-        }
-        if (syncNowBtn) syncNowBtn.classList.add('hidden');
+        banner.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2';
+        bannerText.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i>${escapeHtml(detailMsg || 'Gagal terhubung ke Supabase.')}`;
+        if (syncBtn) syncBtn.classList.add('hidden');
         if (shareBox) shareBox.classList.add('hidden');
       } else {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-        if (authPill) {
-          authPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Cloud</span>';
-        }
-        if (banner) {
-          banner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2';
-        }
-        if (bannerText) {
-          bannerText.innerHTML = '<i class="fa-solid fa-circle-info mr-1.5"></i>Belum terhubung ke Supabase (Mode Penyimpanan Lokal).';
-        }
-        if (syncNowBtn) syncNowBtn.classList.add('hidden');
+        banner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2';
+        bannerText.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i>Belum terhubung ke Supabase (Mode Penyimpanan Lokal).`;
+        if (syncBtn) syncBtn.classList.add('hidden');
         if (shareBox) shareBox.classList.add('hidden');
       }
     }
@@ -1536,19 +1524,18 @@ end $$;</pre>
       document.getElementById('modal-cloud-sync').classList.remove('hidden');
     }
 
-    function saveAndConnectCloud() {
-      const url = sanitizeSupabaseUrl(document.getElementById('sb-input-url').value);
+    async function saveAndConnectCloud() {
+      const url = normalizeSupabaseUrl(document.getElementById('sb-input-url').value);
       const key = document.getElementById('sb-input-key').value.trim();
-      const workspaceId = (document.getElementById('sb-input-workspace').value.trim() || 'biomechanic-main');
+      const workspaceId = document.getElementById('sb-input-workspace').value.trim() || 'biomechanic-main';
 
       if (!url || !key) {
-        showToast('Masukkan Project URL dan Publishable/Anon Key terlebih dahulu.', 'error');
+        showToast('Isi Project URL dan Publishable/Anon Key terlebih dahulu.', 'error');
         return;
       }
 
-      document.getElementById('sb-input-url').value = url;
       localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key, workspaceId }));
-      initSupabaseSync(true);
+      await initSupabaseSync(true);
     }
 
     function disconnectCloudSync() {
@@ -1559,22 +1546,29 @@ end $$;</pre>
       supabaseChannel = null;
       supabaseClient = null;
       updateCloudSyncBadge('offline', 'Lokal');
-      showToast('Koneksi Cloud Sync diputuskan.', 'info');
+      showToast('Koneksi Supabase Cloud diputuskan.', 'info');
     }
 
-    function buildSupabaseHeaders(apiKey) {
-      const headers = {
-        'apikey': apiKey,
-        'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates,return=representation'
-      };
-      if (!apiKey.startsWith('sb_publishable_')) {
-        headers['Authorization'] = `Bearer ${apiKey}`;
-      }
-      return headers;
+    function copySupabaseSql() {
+      const sql = document.getElementById('supabase-sql-snippet').textContent;
+      copyTextFallback(sql, 'Kode SQL Supabase berhasil disalin!');
     }
 
-    async function pullStateFromCloud(pushIfMissing = false) {
+    function copyClientMagicLink() {
+      const cfg = getCloudConfig();
+      if (!cfg || !cfg.url || !cfg.key) return;
+      const base = window.location.origin + window.location.pathname;
+      const magicUrl = `${base}?sb_url=${encodeURIComponent(cfg.url)}&sb_key=${encodeURIComponent(cfg.key)}&ws=${encodeURIComponent(cfg.workspaceId || 'biomechanic-main')}`;
+      copyTextFallback(magicUrl, 'Link Klien otomatis berhasil disalin!');
+    }
+
+    async function syncNowWithCloud() {
+      await pullStateFromCloud(true);
+      await pushStateToCloud();
+      showToast('Data berhasil disinkronkan dengan Supabase!');
+    }
+
+    async function pullStateFromCloud(pushIfEmpty = false) {
       const cfg = getCloudConfig();
       if (!cfg || !cfg.url || !cfg.key) return;
       const wsId = cfg.workspaceId || 'biomechanic-main';
@@ -1587,13 +1581,13 @@ end $$;</pre>
 
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(`${res.status} ${errText}`);
+        throw new Error(`HTTP ${res.status}: ${errText}`);
       }
 
       const rows = await res.json();
       if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
         applyRemotePayload(rows[0].payload);
-      } else if (pushIfMissing) {
+      } else if (pushIfEmpty) {
         await pushStateToCloud();
       }
       updateCloudSyncBadge('connected', 'Cloud Sync');
@@ -1601,45 +1595,46 @@ end $$;</pre>
 
     async function pushStateToCloud() {
       const cfg = getCloudConfig();
-      if (!cfg || !cfg.url || !cfg.key) return;
-      const wsId = cfg.workspaceId || 'biomechanic-main';
+      if (!cfg || !cfg.url || !cfg.key || isPushingToCloud) return;
       isPushingToCloud = true;
-
       try {
-        const { auth, theme, ...syncablePayload } = state;
-        const endpoint = `${cfg.url}/rest/v1/biomechanic_workspace`;
+        const wsId = cfg.workspaceId || 'biomechanic-main';
+        const endpoint = `${cfg.url}/rest/v1/biomechanic_workspace?on_conflict=id`;
+        const { auth, ...shareablePayload } = state;
+
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: buildSupabaseHeaders(cfg.key),
-          body: JSON.stringify({
+          headers: {
+            ...buildSupabaseHeaders(cfg.key),
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify([{
             id: wsId,
-            payload: syncablePayload,
+            payload: shareablePayload,
             updated_at: new Date().toISOString()
-          })
+          }])
         });
-
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`${res.status} ${errText}`);
+        if (res.ok) {
+          updateCloudSyncBadge('connected', 'Cloud Sync');
         }
-        updateCloudSyncBadge('connected', 'Cloud Sync');
       } catch (err) {
-        console.warn('Cloud push error:', err);
-        updateCloudSyncBadge('error', 'Sync Error', 'Gagal mengirim data ke Supabase.');
+        console.warn('Gagal mengirim data ke Supabase:', err);
       } finally {
         setTimeout(() => { isPushingToCloud = false; }, 600);
       }
     }
 
-    async function syncNowWithCloud() {
-      updateCloudSyncBadge('syncing', 'Syncing...');
-      try {
-        await pullStateFromCloud(true);
-        showToast('Data berhasil disinkronkan dengan Cloud!');
-      } catch (err) {
-        updateCloudSyncBadge('error', 'Sync Error', err.message);
-        showToast('Gagal sinkronisasi: ' + err.message, 'error');
-      }
+    function applyRemotePayload(remotePayload) {
+      if (!remotePayload || typeof remotePayload !== 'object') return;
+      const currentAuth = { ...state.auth };
+      const currentTheme = state.theme;
+      state = sanitizeStateIntegrity({
+        ...remotePayload,
+        auth: currentAuth,
+        theme: currentTheme
+      });
+      saveState(true);
+      renderAll();
     }
 
     async function initSupabaseSync(isManualConnect = false) {
@@ -1651,7 +1646,7 @@ end $$;</pre>
 
       try {
         if (supabaseChannel && supabaseClient) {
-          await supabaseClient.removeChannel(supabaseChannel);
+          try { await supabaseClient.removeChannel(supabaseChannel); } catch (_) {}
           supabaseChannel = null;
         }
         updateCloudSyncBadge('syncing', 'Menghubungkan...');
@@ -1667,7 +1662,7 @@ end $$;</pre>
                 'postgres_changes',
                 { event: '*', schema: 'public', table: 'biomechanic_workspace', filter: `id=eq.${wsId}` },
                 (payload) => {
-                  if (payload.new && payload.new.payload && !isPushingToCloud) {
+                  if (payload.new && payload.new.payload) {
                     applyRemotePayload(payload.new.payload);
                     updateCloudSyncBadge('connected', 'Cloud Sync');
                     showToast('Data diperbarui secara real-time dari perangkat lain!', 'info');
@@ -1701,54 +1696,9 @@ end $$;</pre>
       }
     }
 
-    function copyClientMagicLink() {
-      const cfg = getCloudConfig();
-      if (!cfg || !cfg.url || !cfg.key) {
-        showToast('Hubungkan ke Supabase terlebih dahulu.', 'error');
-        return;
-      }
-      const baseUrl = window.location.origin + window.location.pathname;
-      const magicUrl = `${baseUrl}?sb_url=${encodeURIComponent(cfg.url)}&sb_key=${encodeURIComponent(cfg.key)}&sb_ws=${encodeURIComponent(cfg.workspaceId || 'biomechanic-main')}`;
-      copyTextFallback(magicUrl, 'Link otomatis untuk HP Klien berhasil disalin!');
-    }
-
-    function copySupabaseSql() {
-      const sqlEl = document.getElementById('supabase-sql-snippet');
-      if (sqlEl) {
-        copyTextFallback(sqlEl.textContent, 'Kode SQL Supabase berhasil disalin!');
-      }
-    }
-
-    // ---------------------------------------------------------
-    // 5. AUTHENTICATION, ACCOUNT SETTINGS & THEME
-    // ---------------------------------------------------------
-    function setTheme(themeName) {
-      state.theme = themeName === 'light' ? 'light' : 'dark';
-      document.body.classList.toggle('theme-dark', state.theme === 'dark');
-
-      const btnLight = document.getElementById('btn-theme-light');
-      const btnDark = document.getElementById('btn-theme-dark');
-      const authIcon = document.getElementById('auth-theme-icon');
-
-      if (btnLight && btnDark) {
-        if (state.theme === 'light') {
-          btnLight.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 bg-white text-amber-500 shadow-sm';
-          btnDark.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 text-slate-600';
-        } else {
-          btnLight.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 text-slate-400';
-          btnDark.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 bg-slate-800 text-sky-400 shadow-sm';
-        }
-      }
-      if (authIcon) {
-        authIcon.className = state.theme === 'dark' ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
-      }
-    }
-
-    function toggleTheme() {
-      setTheme(state.theme === 'dark' ? 'light' : 'dark');
-      saveState(true);
-    }
-
+    // =========================================================
+    // 4. AUTHENTICATION, ACCOUNT RECOVERY & THEME CONTROLS
+    // =========================================================
     function setLoginRole(role) {
       const btnCoach = document.getElementById('login-role-coach');
       const btnClient = document.getElementById('login-role-client');
@@ -1769,28 +1719,26 @@ end $$;</pre>
     }
 
     function fillDemoCoach() {
-      document.getElementById('coach-login-email').value = state.coachAccount.email;
-      document.getElementById('coach-login-pass').value = state.coachAccount.password;
+      document.getElementById('coach-login-email').value = state.coach.email;
+      document.getElementById('coach-login-pass').value = state.coach.password;
     }
 
     function fillDemoClient() {
-      const firstClient = state.clients[0];
-      if (firstClient) {
-        document.getElementById('client-login-email').value = firstClient.email;
-        document.getElementById('client-login-pass').value = firstClient.password;
-      }
+      const sample = state.clients[0];
+      if (!sample) return;
+      document.getElementById('client-login-email').value = sample.email;
+      document.getElementById('client-login-pass').value = sample.password;
     }
 
     function handleCoachLogin(e) {
       e.preventDefault();
       const email = document.getElementById('coach-login-email').value.trim().toLowerCase();
-      const pass = document.getElementById('coach-login-pass').value.trim();
-
-      if (email === state.coachAccount.email.toLowerCase() && pass === state.coachAccount.password) {
+      const pass = document.getElementById('coach-login-pass').value;
+      if (email === state.coach.email.toLowerCase() && pass === state.coach.password) {
         state.auth = { isLoggedIn: true, role: 'coach', clientId: null };
         saveState(true);
-        renderAll();
-        showToast(`Selamat datang kembali, ${state.coachAccount.name}!`);
+        enterApplication();
+        showToast(`Selamat datang kembali, ${state.coach.name}!`);
       } else {
         showToast('Email atau password Coach tidak sesuai.', 'error');
       }
@@ -1799,18 +1747,14 @@ end $$;</pre>
     function handleClientLogin(e) {
       e.preventDefault();
       const email = document.getElementById('client-login-email').value.trim().toLowerCase();
-      const pass = document.getElementById('client-login-pass').value.trim();
-
-      const matched = state.clients.find(
-        c => c.email.toLowerCase() === email && c.password === pass
-      );
-      if (matched) {
-        state.auth = { isLoggedIn: true, role: 'client', clientId: matched.id };
-        state.activeClientId = matched.id;
-        state.mode = 'client';
+      const pass = document.getElementById('client-login-pass').value;
+      const found = state.clients.find(c => c.email.toLowerCase() === email && c.password === pass);
+      if (found) {
+        state.auth = { isLoggedIn: true, role: 'client', clientId: found.id };
+        state.activeClientId = found.id;
         saveState(true);
-        renderAll();
-        showToast(`Halo ${matched.name}! Selamat memantau progres latihanmu.`);
+        enterApplication();
+        showToast(`Halo ${found.name}, selamat berlatih!`);
       } else {
         showToast('Email atau password Klien tidak ditemukan.', 'error');
       }
@@ -1819,33 +1763,34 @@ end $$;</pre>
     function logoutUser() {
       state.auth = { isLoggedIn: false, role: 'coach', clientId: null };
       saveState(true);
-      renderAll();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
       showToast('Anda telah keluar dari sesi.', 'info');
     }
 
     function openCoachProfileModal() {
-      document.getElementById('coach-prof-name').value = state.coachAccount.name;
-      document.getElementById('coach-prof-email').value = state.coachAccount.email;
-      document.getElementById('coach-prof-pass').value = state.coachAccount.password;
-      document.getElementById('coach-prof-pin').value = state.coachAccount.recoveryPin;
+      document.getElementById('coach-prof-name').value = state.coach.name;
+      document.getElementById('coach-prof-email').value = state.coach.email;
+      document.getElementById('coach-prof-pass').value = state.coach.password;
+      document.getElementById('coach-prof-pin').value = state.coach.recoveryPin || '2026';
       document.getElementById('modal-coach-profile').classList.remove('hidden');
     }
 
     function saveCoachProfile(e) {
       e.preventDefault();
-      state.coachAccount.name = document.getElementById('coach-prof-name').value.trim();
-      state.coachAccount.email = document.getElementById('coach-prof-email').value.trim().toLowerCase();
-      state.coachAccount.password = document.getElementById('coach-prof-pass').value.trim();
-      state.coachAccount.recoveryPin = document.getElementById('coach-prof-pin').value.trim();
+      state.coach.name = document.getElementById('coach-prof-name').value.trim();
+      state.coach.email = document.getElementById('coach-prof-email').value.trim().toLowerCase();
+      state.coach.password = document.getElementById('coach-prof-pass').value;
+      state.coach.recoveryPin = document.getElementById('coach-prof-pin').value.trim();
       saveState();
       closeModal('modal-coach-profile');
-      renderAll();
+      renderHeaderChrome();
       showToast('Profil & kredensial Coach diperbarui!');
     }
 
     function openCoachResetModal() {
       document.getElementById('reset-coach-pin').value = '';
-      document.getElementById('reset-coach-email').value = state.coachAccount.email;
+      document.getElementById('reset-coach-email').value = state.coach.email;
       document.getElementById('reset-coach-pass').value = '';
       document.getElementById('modal-coach-reset').classList.remove('hidden');
     }
@@ -1853,37 +1798,128 @@ end $$;</pre>
     function handleCoachAccountRecovery(e) {
       e.preventDefault();
       const pin = document.getElementById('reset-coach-pin').value.trim();
-      if (pin !== state.coachAccount.recoveryPin) {
+      const newEmail = document.getElementById('reset-coach-email').value.trim().toLowerCase();
+      const newPass = document.getElementById('reset-coach-pass').value;
+      if (pin !== (state.coach.recoveryPin || '2026')) {
         showToast('PIN Pemulihan salah!', 'error');
         return;
       }
-      state.coachAccount.email = document.getElementById('reset-coach-email').value.trim().toLowerCase();
-      state.coachAccount.password = document.getElementById('reset-coach-pass').value.trim();
+      state.coach.email = newEmail;
+      state.coach.password = newPass;
       saveState();
       closeModal('modal-coach-reset');
-      renderAll();
-      showToast('Akun Coach berhasil diatur ulang! Silakan login.');
+      document.getElementById('hint-coach-email').textContent = newEmail;
+      showToast('Akun Coach berhasil dipulihkan!');
     }
 
-    // ---------------------------------------------------------
-    // 6. NAVIGATION & SUB-TABS SWITCHING
-    // ---------------------------------------------------------
-    function switchMode(newMode) {
-      if (state.auth.role === 'client') return;
-      state.mode = newMode;
+    function copyClientLoginInfo() {
+      const client = getActiveClient();
+      if (!client) return;
+      const text = `Portal Bio-Mechanic (${client.name})\nEmail: ${client.email}\nPassword: ${client.password}`;
+      copyTextFallback(text, `Akun login ${client.name} disalin ke clipboard!`);
+    }
+
+    function toggleTheme() {
+      setTheme(state.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    function setTheme(theme) {
+      state.theme = theme === 'dark' ? 'dark' : 'light';
+      document.body.classList.toggle('theme-dark', state.theme === 'dark');
+
+      const btnLight = document.getElementById('btn-theme-light');
+      const btnDark = document.getElementById('btn-theme-dark');
+      const authIcon = document.getElementById('auth-theme-icon');
+
+      if (btnLight && btnDark) {
+        if (state.theme === 'dark') {
+          btnDark.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 bg-slate-800 text-sky-400 shadow-sm';
+          btnLight.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 text-slate-400';
+        } else {
+          btnLight.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 bg-white text-amber-500 shadow-sm';
+          btnDark.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 text-slate-600';
+        }
+      }
+      if (authIcon) {
+        authIcon.className = state.theme === 'dark' ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+      }
       saveState(true);
-      renderAll();
+    }
+
+    // =========================================================
+    // 5. NAVIGATION & WORKOUT BUILDER HELPERS
+    // =========================================================
+    function enterApplication() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const today = new Date().toISOString().split('T')[0];
+      const pDate = document.getElementById('personal-date');
+      const cDate = document.getElementById('client-sess-date');
+      if (pDate && !pDate.value) pDate.value = today;
+      if (cDate && !cDate.value) cDate.value = today;
+
+      if (workoutBuilderState.personal.length === 0) autoFillPersonalWorkout();
+      if (workoutBuilderState.client.length === 0) autoFillClientWorkout();
+
+      renderHeaderChrome();
+      if (state.auth.role === 'client') {
+        switchMode('client', true);
+      } else {
+        switchMode(state.mode || 'client', true);
+      }
+    }
+
+    function renderHeaderChrome() {
+      const isCoach = state.auth.role === 'coach';
+      document.getElementById('coach-mode-switcher').classList.toggle('hidden', !isCoach);
+      document.getElementById('btn-coach-settings').classList.toggle('hidden', !isCoach);
+      document.getElementById('header-coach-name').textContent = state.coach.name;
+
+      const clientBadge = document.getElementById('client-portal-badge');
+      if (!isCoach) {
+        const c = getActiveClient();
+        clientBadge.classList.remove('hidden');
+        clientBadge.classList.add('flex');
+        document.getElementById('client-portal-name-label').textContent = c ? `Portal: ${c.name}` : 'Portal Klien';
+      } else {
+        clientBadge.classList.add('hidden');
+        clientBadge.classList.remove('flex');
+      }
+    }
+
+    function switchMode(mode, skipSave = false) {
+      if (state.auth.role === 'client') mode = 'client';
+      state.mode = mode;
+
+      const viewPersonal = document.getElementById('view-personal');
+      const viewClient = document.getElementById('view-client');
+      const btnP = document.getElementById('btn-mode-personal');
+      const btnC = document.getElementById('btn-mode-client');
+
+      if (mode === 'personal') {
+        viewPersonal.classList.remove('hidden');
+        viewClient.classList.add('hidden');
+        btnP.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-sm';
+        btnC.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600';
+        renderPersonalDashboard();
+      } else {
+        viewClient.classList.remove('hidden');
+        viewPersonal.classList.add('hidden');
+        btnC.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-sm';
+        btnP.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600';
+        renderClientDashboard();
+      }
+      if (!skipSave) saveState(true);
     }
 
     function setPersonalSubTab(tab) {
       currentPersonalTab = tab;
       ['log', 'gallery', 'history'].forEach(t => {
-        const btn = document.getElementById(`ptab-${t}`);
-        const panel = document.getElementById(`personal-sub-${t}`);
-        if (btn) btn.className = t === tab
+        document.getElementById(`personal-sub-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`ptab-${t}`).className = t === tab
           ? 'tab-active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2'
           : 'tab-inactive px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2';
-        if (panel) panel.classList.toggle('hidden', t !== tab);
       });
       if (tab === 'gallery') renderPersonalGallery();
       if (tab === 'history') renderPersonalHistory();
@@ -1892,12 +1928,10 @@ end $$;</pre>
     function setClientSubTab(tab) {
       currentClientTab = tab;
       ['session', 'posture', 'gallery', 'compare', 'history'].forEach(t => {
-        const btn = document.getElementById(`ctab-${t}`);
-        const panel = document.getElementById(`client-sub-${t}`);
-        if (btn) btn.className = t === tab
+        document.getElementById(`client-sub-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`ctab-${t}`).className = t === tab
           ? 'tab-active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2'
           : 'tab-inactive px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2';
-        if (panel) panel.classList.toggle('hidden', t !== tab);
       });
       if (tab === 'posture') renderPostureGuides();
       if (tab === 'gallery') renderClientGallery();
@@ -1905,61 +1939,35 @@ end $$;</pre>
       if (tab === 'history') renderClientHistory();
     }
 
-    // ---------------------------------------------------------
-    // 7. STRUCTURED EXERCISE & SET BUILDER + PERSONAL MODE
-    // ---------------------------------------------------------
-    function parseTemplateToStructuredExercises(templateText) {
-      if (!templateText) return [];
-      return templateText
-        .split('\n')
-        .map(line => line.replace(/^[•\-\*]\s*/, '').trim())
-        .filter(Boolean)
-        .map(line => {
-          const colonIdx = line.indexOf(':');
-          const name = colonIdx !== -1 ? line.slice(0, colonIdx).trim() : line;
-          const guide = colonIdx !== -1 ? line.slice(colonIdx + 1).trim() : '';
-
-          // Deteksi jumlah set awal dari teks panduan (mis. "3 set" atau "2–3 set" -> ambil angka awal)
-          let setCount = 3;
-          const setMatch = guide.match(/(\d+)\s*(?:–\s*\d+\s*)?set/i);
-          if (setMatch) {
-            setCount = Math.max(1, Math.min(8, parseInt(setMatch[1], 10) || 3));
-          }
-
-          // Deteksi target reps awal (mis. "10–15 repetisi" -> "10")
-          let defaultReps = '';
-          const repMatch = guide.match(/×\s*(\d+)/i);
-          if (repMatch) {
-            defaultReps = repMatch[1];
-          }
-
-          const sets = Array.from({ length: setCount }, () => ({
-            weight: '',
-            reps: defaultReps
-          }));
-
-          return { name, guide, sets };
-        });
+    function parseTemplateToStructuredExercises(tplText) {
+      if (!tplText) return [];
+      return tplText.split('\n').filter(Boolean).map(line => {
+        const [rawName, rawSpec] = line.split(':');
+        const name = (rawName || line).trim();
+        const guide = (rawSpec || '').trim();
+        const setMatch = guide.match(/(\d+)\s*set/i);
+        const repMatch = guide.match(/(\d+(?:[–-]\d+)?)\s*(?:repetisi|detik)/i);
+        const numSets = setMatch ? Math.min(Math.max(parseInt(setMatch[1], 10), 1), 6) : 3;
+        const defaultReps = repMatch ? repMatch[1] : '12';
+        return {
+          name,
+          guide,
+          sets: Array.from({ length: numSets }, () => ({ weight: '', reps: defaultReps }))
+        };
+      });
     }
 
     function renderExerciseBuilder(target) {
-      const containerId = target === 'client' ? 'client-exercise-builder' : 'personal-exercise-builder';
-      const container = document.getElementById(containerId);
+      const container = document.getElementById(`${target}-exercise-builder`);
       if (!container) return;
-
       const list = workoutBuilderState[target] || [];
       if (list.length === 0) {
-        container.innerHTML = `
-          <div class="p-4 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-400">
-            Belum ada gerakan. Klik <strong>Isi Template Otomatis</strong> atau <strong>+ Tambah Gerakan Latihan</strong>.
-          </div>
-        `;
+        container.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">Belum ada gerakan. Klik <strong>+ Tambah Gerakan Latihan</strong> atau <strong>Isi Template Otomatis</strong>.</div>`;
         return;
       }
 
       container.innerHTML = list.map((ex, exIdx) => `
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <!-- Baris Nama Gerakan -->
           <div class="flex items-start gap-2">
             <span class="mt-2 px-2 py-0.5 rounded-lg bg-rose-500 text-white text-[10px] font-mono-num font-bold shrink-0">#${exIdx + 1}</span>
             <div class="flex-1 space-y-1">
@@ -1978,7 +1986,6 @@ end $$;</pre>
             </button>
           </div>
 
-          <!-- Header Kolom Set / Beban / Reps -->
           <div class="grid grid-cols-12 gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
             <div class="col-span-3">Set</div>
             <div class="col-span-4">Beban (kg)</div>
@@ -1986,7 +1993,6 @@ end $$;</pre>
             <div class="col-span-1"></div>
           </div>
 
-          <!-- Daftar Baris Set -->
           <div class="space-y-1.5">
             ${ex.sets.map((s, setIdx) => `
               <div class="grid grid-cols-12 gap-1.5 items-center">
@@ -2024,7 +2030,6 @@ end $$;</pre>
             `).join('')}
           </div>
 
-          <!-- Tombol Tambah Set -->
           <div class="pt-1">
             <button type="button" onclick="addSetToExercise('${target}', ${exIdx})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold transition inline-flex items-center gap-1">
               <i class="fa-solid fa-plus text-[10px]"></i> Tambah Set
@@ -2111,6 +2116,9 @@ end $$;</pre>
       return `<pre class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed bg-white p-3.5 rounded-2xl border border-slate-200">${escapeHtml(sessionObj.exercises || '')}</pre>`;
     }
 
+    // =========================================================
+    // 6. MODE PRIBADI LOGIC & RENDERERS
+    // =========================================================
     function autoFillPersonalWorkout() {
       const lvl = document.getElementById('personal-level').value;
       const focus = document.getElementById('personal-focus').value;
@@ -2342,187 +2350,9 @@ end $$;</pre>
       }).join('');
     }
 
-    // ---------------------------------------------------------
-    // 12. BEFORE VS AFTER COMPARISON & HISTORY
-    // ---------------------------------------------------------
-    function setCompareAngle(angle) {
-      compareAngle = angle;
-      ['Front', 'Side', 'Back'].forEach(a => {
-        const btn = document.getElementById(`cmp-angle-${a}`);
-        if (btn) {
-          btn.className = a === angle
-            ? 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm'
-            : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600';
-        }
-      });
-      renderClientCompare();
-    }
-
-    function renderClientCompare() {
-      const client = getActiveClient();
-      if (!client) return;
-
-      const first = client.sessions[0] || {
-        sessionNumber: 1,
-        weight: client.startWeight
-      };
-      const last = client.sessions[client.sessions.length - 1] || first;
-
-      document.getElementById('compare-session-range').textContent =
-        `Sesi #${first.sessionNumber} vs Sesi #${last.sessionNumber}`;
-
-      const w1 = Number(first.weight ?? client.startWeight);
-      const w2 = Number(last.weight ?? w1);
-      const diffWeight = (w2 - w1).toFixed(1);
-      const hMeter = (client.heightCm || 160) / 100;
-      const bmi1 = (w1 / (hMeter * hMeter)).toFixed(1);
-      const bmi2 = (w2 / (hMeter * hMeter)).toFixed(1);
-      const bmiDiff = (Number(bmi2) - Number(bmi1)).toFixed(1);
-
-      const metrics = [
-        {
-          label: 'BERAT BADAN TERKINI',
-          unit: 'kg',
-          val: w2.toFixed(1),
-          sub: `Awal: ${w1.toFixed(1)} kg`,
-          highlight: false
-        },
-        {
-          label: 'PERUBAHAN BERAT',
-          unit: 'kg',
-          val: `${parseFloat(diffWeight) > 0 ? '+' : ''}${diffWeight}`,
-          sub: `Dari Sesi #${first.sessionNumber} ke #${last.sessionNumber}`,
-          highlight: parseFloat(diffWeight) <= 0
-        },
-        {
-          label: 'ESTIMASI BMI',
-          unit: 'kg/m²',
-          val: bmi2,
-          sub: `Awal: ${bmi1} (${parseFloat(bmiDiff) > 0 ? '+' : ''}${bmiDiff})`,
-          highlight: parseFloat(bmiDiff) <= 0
-        },
-        {
-          label: 'PROGRES PERTEMUAN',
-          unit: 'sesi',
-          val: `${client.sessions.length} / ${client.totalPackageSessions || 10}`,
-          sub: `Sisa ${Math.max(0, (client.totalPackageSessions || 10) - client.sessions.length)}x pertemuan`,
-          highlight: true
-        }
-      ];
-
-      document.getElementById('compare-metrics-grid').innerHTML = metrics.map(m => `
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-          <p class="text-[10px] font-extrabold text-slate-500 tracking-wider">${m.label}</p>
-          <div class="flex items-baseline gap-2">
-            <span class="text-lg font-extrabold font-mono-num text-slate-900">${m.val}</span>
-            <span class="text-xs text-slate-500">${m.unit}</span>
-          </div>
-          <p class="text-[11px] font-mono-num ${m.highlight ? 'text-emerald-600 font-bold' : 'text-slate-500'}">
-            ${m.sub}
-          </p>
-        </div>
-      `).join('');
-
-      const beforePhoto = client.gallery.find(g => g.sessionNumber === first.sessionNumber && g.angle === compareAngle);
-      const afterPhoto = client.gallery.find(g => g.sessionNumber === last.sessionNumber && g.angle === compareAngle);
-
-      const renderSlot = (title, photo, sessNum) => {
-        if (photo) {
-          return `
-            <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden">
-              <div class="aspect-[3/4] max-h-96 mx-auto bg-slate-900">
-                <img src="${photo.dataUrl}" alt="${title}" class="w-full h-full object-cover" />
-              </div>
-              <div class="p-3 text-xs font-bold text-slate-800 border-t border-slate-100">${title} • ${compareAngle}</div>
-            </div>
-          `;
-        }
-        return `
-          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-200 p-6 flex flex-col items-center justify-center text-center aspect-[3/4] max-h-96">
-            ${getAnatomicalSilhouetteSvg(compareAngle)}
-            <p class="text-xs font-bold text-slate-600 mt-2">${title} (Sesi #${sessNum})</p>
-            <p class="text-[11px] text-slate-400">Belum ada foto sisi ${compareAngle}</p>
-          </div>
-        `;
-      };
-
-      document.getElementById('compare-photos-grid').innerHTML =
-        renderSlot('BEFORE (Baseline)', beforePhoto, first.sessionNumber) +
-        renderSlot('AFTER (Terkini)', afterPhoto, last.sessionNumber);
-    }
-
-    function renderClientHistory() {
-      const client = getActiveClient();
-      const container = document.getElementById('client-history-list');
-      const countBadge = document.getElementById('client-history-folder-count');
-      if (!client) return;
-      const canEdit = state.auth.role === 'coach';
-      const sessions = [...client.sessions].reverse();
-      if (countBadge) countBadge.textContent = `${sessions.length} Folder`;
-
-      if (sessions.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Belum ada folder riwayat sesi pertemuan PT.</p>';
-        return;
-      }
-
-      container.innerHTML = sessions.map(s => {
-        const exCount = Array.isArray(s.exerciseLogs) ? s.exerciseLogs.length : (s.exercises ? s.exercises.split('\n').filter(Boolean).length : 0);
-        const totalSets = Array.isArray(s.exerciseLogs)
-          ? s.exerciseLogs.reduce((acc, ex) => acc + (Array.isArray(ex.sets) ? ex.sets.length : 0), 0)
-          : 0;
-        return `
-          <details id="client-history-folder-${s.sessionNumber}" class="group rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden transition-all open:border-rose-300 open:shadow-sm">
-            <summary class="list-none cursor-pointer p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 select-none hover:bg-slate-100/70 transition">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-400/30 flex items-center justify-center shrink-0">
-                  <i class="fa-solid fa-folder text-base group-open:hidden"></i>
-                  <i class="fa-solid fa-folder-open text-base hidden group-open:inline"></i>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[11px] font-mono-num font-bold">Folder Sesi #${s.sessionNumber}</span>
-                    <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(s.focus)}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-600 border border-sky-200 text-[10px] font-bold">${escapeHtml(s.level || 'Pemula')}</span>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-500 font-mono-num mt-1">
-                    <span><i class="fa-regular fa-calendar mr-1"></i>${s.date}</span>
-                    <span>•</span>
-                    <span><strong>${Number(s.weight).toFixed(1)}</strong> kg</span>
-                    ${exCount > 0 ? `<span>• ${exCount} Gerakan${totalSets > 0 ? ` (${totalSets} Set)` : ''}</span>` : ''}
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                ${canEdit ? `
-                  <button type="button" onclick="event.preventDefault(); event.stopPropagation(); deleteClientSession(${s.sessionNumber})" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 transition" title="Hapus Folder Sesi">
-                    <i class="fa-solid fa-trash-can text-xs"></i>
-                  </button>
-                ` : ''}
-                <span class="w-7 h-7 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 text-xs">
-                  <i class="fa-solid fa-chevron-down transition-transform duration-200 group-open:rotate-180"></i>
-                </span>
-              </div>
-            </summary>
-            <div class="p-4 pt-3 border-t border-slate-200 space-y-3 bg-slate-50/50">
-              ${renderSessionExercisesDisplay(s)}
-              ${s.notes ? `<p class="text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-200"><i class="fa-solid fa-stethoscope text-rose-500 mr-1.5"></i><strong>Evaluasi Coach:</strong> ${escapeHtml(s.notes)}</p>` : ''}
-            </div>
-          </details>
-        `;
-      }).join('');
-    }
-
-    function toggleAllHistoryFolders(containerId, shouldOpen) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-      container.querySelectorAll('details').forEach(el => {
-        el.open = shouldOpen;
-      });
-    }
-
-    // ---------------------------------------------------------
-    // 8. CLIENT PT MANAGEMENT & 10-SESSION MATRIX
-    // ---------------------------------------------------------
+    // =========================================================
+    // 7. CLIENT PT MANAGEMENT, QUOTA & SESSIONS
+    // =========================================================
     function getActiveClient() {
       if (!state.clients || state.clients.length === 0) return null;
       return state.clients.find(c => c.id === state.activeClientId) || state.clients[0];
@@ -2632,20 +2462,60 @@ end $$;</pre>
       showToast(`Data klien ${client.name} telah dihapus.`, 'info');
     }
 
-    function renewClientPackage() {
+    function openManageQuotaModal() {
       const client = getActiveClient();
       if (!client) return;
-      client.totalPackageSessions = (client.totalPackageSessions || 10) + 10;
-      saveState();
-      renderClientDashboard();
-      showToast(`Paket PT ${client.name} diperpanjang +10 sesi!`);
+      const totalQuota = client.totalPackageSessions || 10;
+      const usedCount = client.sessions.length;
+      const remaining = Math.max(0, totalQuota - usedCount);
+
+      document.getElementById('quota-modal-client-name').textContent = `Klien: ${client.name}`;
+      document.getElementById('quota-modal-current-total').textContent = `${totalQuota} Sesi`;
+      document.getElementById('quota-modal-used').textContent = `${usedCount} Sesi`;
+      document.getElementById('quota-modal-remaining').textContent = `${remaining} Sesi`;
+      document.getElementById('manual-add-sessions-input').value = 1;
+      document.getElementById('manual-direct-total-input').value = totalQuota;
+      document.getElementById('manual-direct-total-input').min = Math.max(1, usedCount);
+
+      document.getElementById('modal-manage-quota').classList.remove('hidden');
     }
 
-    function copyClientLoginInfo() {
+    function setQuickAddSessions(val) {
+      const input = document.getElementById('manual-add-sessions-input');
+      if (input) input.value = val;
+    }
+
+    function applyManualSessionAddition(e) {
+      e.preventDefault();
       const client = getActiveClient();
       if (!client) return;
-      const msg = `Halo ${client.name}, berikut akses Portal Progres Bio-Mechanic kamu:\nEmail: ${client.email}\nPassword: ${client.password}`;
-      copyTextFallback(msg, `Akun login ${client.name} berhasil disalin!`);
+      const addCount = parseInt(document.getElementById('manual-add-sessions-input').value, 10);
+      if (isNaN(addCount) || addCount < 1) {
+        showToast('Masukkan jumlah tambahan sesi minimal 1.', 'error');
+        return;
+      }
+      client.totalPackageSessions = (client.totalPackageSessions || 10) + addCount;
+      saveState();
+      closeModal('modal-manage-quota');
+      renderClientDashboard();
+      showToast(`Berhasil menambahkan +${addCount} sesi untuk ${client.name}!`);
+    }
+
+    function applyDirectTotalQuota(e) {
+      e.preventDefault();
+      const client = getActiveClient();
+      if (!client) return;
+      const newTotal = parseInt(document.getElementById('manual-direct-total-input').value, 10);
+      const minAllowed = Math.max(1, client.sessions.length);
+      if (isNaN(newTotal) || newTotal < minAllowed) {
+        showToast(`Total kuota minimal ${minAllowed} sesi (sesuai sesi terpakai).`, 'error');
+        return;
+      }
+      client.totalPackageSessions = newTotal;
+      saveState();
+      closeModal('modal-manage-quota');
+      renderClientDashboard();
+      showToast(`Total kuota ${client.name} diatur menjadi ${newTotal} sesi.`);
     }
 
     function autoFillClientWorkout() {
@@ -2661,7 +2531,12 @@ end $$;</pre>
       const client = getActiveClient();
       if (!client) return;
 
-      const nextNum = client.sessions.length + 1;
+      const totalQuota = client.totalPackageSessions || 10;
+      if (client.sessions.length >= totalQuota) {
+        showToast(`Kuota ${totalQuota} sesi sudah penuh. Tambahkan sesi terlebih dahulu.`, 'error');
+        return;
+      }
+
       const date = document.getElementById('client-sess-date').value;
       const weight = parseFloat(document.getElementById('client-sess-weight').value);
       const level = document.getElementById('client-sess-level').value;
@@ -2681,12 +2556,7 @@ end $$;</pre>
         return;
       }
 
-      const exercises = serializeExerciseLogsToSummary(validLogs);
-
-      if (client.sessions.length === 0) {
-        client.startWeight = weight;
-      }
-
+      const nextNum = client.sessions.length + 1;
       client.sessions.push({
         sessionNumber: nextNum,
         date,
@@ -2694,14 +2564,14 @@ end $$;</pre>
         level,
         focus,
         exerciseLogs: validLogs,
-        exercises,
+        exercises: serializeExerciseLogsToSummary(validLogs),
         notes
       });
 
       selectedClientSessionView = nextNum;
       saveState();
       renderClientDashboard();
-      showToast(`Sesi #${nextNum} untuk ${client.name} berhasil disimpan!`);
+      showToast(`Sesi #${nextNum} untuk ${client.name} berhasil dicatat!`);
     }
 
     function deleteClientSession(sessionNumber) {
@@ -2710,37 +2580,23 @@ end $$;</pre>
       client.sessions = client.sessions
         .filter(s => s.sessionNumber !== sessionNumber)
         .map((s, idx) => ({ ...s, sessionNumber: idx + 1 }));
-      selectedClientSessionView = client.sessions.length > 0 ? client.sessions.length : 1;
       saveState();
       renderClientDashboard();
-      renderClientHistory();
-      showToast('Folder sesi pertemuan dihapus.', 'info');
+      showToast(`Sesi #${sessionNumber} dihapus.`, 'info');
     }
 
-    function selectClientSessionSlot(num) {
-      selectedClientSessionView = num;
-      const client = getActiveClient();
-      const hasSession = client && client.sessions.some(s => s.sessionNumber === num);
-      if (hasSession) {
-        setClientSubTab('history');
-        const targetFolder = document.getElementById(`client-history-folder-${num}`);
-        if (targetFolder) {
-          targetFolder.open = true;
-          targetFolder.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    function openSessionInHistoryFolder(sessionNumber) {
+      setClientSubTab('history');
+      setTimeout(() => {
+        const folder = document.getElementById(`client-history-folder-${sessionNumber}`);
+        if (folder) {
+          folder.open = true;
+          folder.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-        return;
-      }
-      renderClientDashboard();
+      }, 60);
     }
 
     function renderClientDashboard() {
-      const selector = document.getElementById('client-selector');
-      if (selector) {
-        selector.innerHTML = state.clients
-          .map(c => `<option value="${c.id}" ${c.id === state.activeClientId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
-          .join('');
-      }
-
       const client = getActiveClient();
       if (!client) return;
 
@@ -2748,15 +2604,24 @@ end $$;</pre>
       document.getElementById('coach-client-picker-wrapper').classList.toggle('hidden', !isCoach);
       document.getElementById('coach-client-action-buttons').classList.toggle('hidden', !isCoach);
       document.getElementById('coach-session-form-card').classList.toggle('hidden', !isCoach);
+      const manageQuotaBtn = document.getElementById('btn-manage-quota');
+      if (manageQuotaBtn) manageQuotaBtn.classList.toggle('hidden', !isCoach);
       const addPhotoBtn = document.getElementById('btn-add-client-photo');
       if (addPhotoBtn) addPhotoBtn.classList.toggle('hidden', !isCoach);
 
-      const totalQuota = client.totalPackageSessions || 10;
-      const doneCount = client.sessions.length;
-      const remaining = Math.max(0, totalQuota - doneCount);
-      const pct = Math.min(100, Math.round((doneCount / totalQuota) * 100));
+      const selector = document.getElementById('client-selector');
+      if (selector) {
+        selector.innerHTML = state.clients.map(c =>
+          `<option value="${c.id}" ${c.id === client.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+        ).join('');
+      }
 
-      document.getElementById('client-session-counter').textContent = `${doneCount} / ${totalQuota} Sesi`;
+      const totalQuota = client.totalPackageSessions || 10;
+      const used = client.sessions.length;
+      const remaining = Math.max(0, totalQuota - used);
+      const pct = Math.min(100, Math.round((used / totalQuota) * 100));
+
+      document.getElementById('client-session-counter').textContent = `${used} / ${totalQuota} Sesi`;
       document.getElementById('client-session-progress-bar').style.width = `${pct}%`;
       document.getElementById('client-package-badge').textContent = `Sisa ${remaining}x`;
 
@@ -2764,38 +2629,36 @@ end $$;</pre>
       document.getElementById('client-meta-height').textContent = `${client.heightCm} cm`;
       document.getElementById('client-meta-start-weight').textContent = `${Number(client.startWeight).toFixed(1)} kg`;
       document.getElementById('client-meta-goal').textContent = client.goal || '-';
-      document.getElementById('client-meta-email').textContent = client.email;
+      document.getElementById('client-meta-email').textContent = client.email || '-';
 
-      const nextSessNum = doneCount + 1;
-      document.getElementById('next-session-badge').textContent = `Sesi #${nextSessNum}`;
-      const lastWeight = doneCount > 0 ? client.sessions[doneCount - 1].weight : client.startWeight;
+      const lastW = used > 0 ? client.sessions[used - 1].weight : client.startWeight;
       const weightInput = document.getElementById('client-sess-weight');
-      if (weightInput && !weightInput.dataset.userEdited) {
-        weightInput.value = Number(lastWeight).toFixed(1);
-      }
+      if (weightInput) weightInput.value = Number(lastW).toFixed(1);
+      const nextBadge = document.getElementById('next-session-badge');
+      if (nextBadge) nextBadge.textContent = `Sesi #${used + 1}`;
 
-      // Render 10-Session Blueprint Grid
-      const slotsCount = Math.max(10, totalQuota);
-      const slotGrid = document.getElementById('client-10-slot-grid');
-      slotGrid.innerHTML = Array.from({ length: slotsCount }, (_, i) => {
-        const num = i + 1;
-        const sess = client.sessions.find(s => s.sessionNumber === num);
-        const isSelected = selectedClientSessionView === num;
-        if (sess) {
+      // Render 10-Session (or totalQuota) Slot Grid
+      const grid = document.getElementById('client-10-slot-grid');
+      if (grid) {
+        grid.innerHTML = Array.from({ length: totalQuota }, (_, idx) => {
+          const num = idx + 1;
+          const sess = client.sessions.find(s => s.sessionNumber === num);
+          if (sess) {
+            return `
+              <button type="button" onclick="openSessionInHistoryFolder(${num})" class="p-2.5 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 text-white text-center shadow-sm hover:scale-[1.03] transition">
+                <span class="block text-xs font-mono-num font-extrabold">#${num}</span>
+                <span class="block text-[10px] font-semibold truncate opacity-90">${escapeHtml(sess.focus.split(' ')[0])}</span>
+              </button>
+            `;
+          }
           return `
-            <button type="button" onclick="selectClientSessionSlot(${num})" class="p-2 rounded-2xl border text-center transition ${isSelected ? 'bg-rose-500 text-white border-rose-500 shadow-md' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">
-              <span class="block text-xs font-mono-num font-extrabold">#${num}</span>
-              <span class="block text-[10px] font-bold truncate">${sess.weight}kg</span>
-            </button>
+            <div class="p-2.5 rounded-2xl bg-slate-100 border border-dashed border-slate-300 text-slate-400 text-center">
+              <span class="block text-xs font-mono-num font-bold">#${num}</span>
+              <span class="block text-[10px]">Kosong</span>
+            </div>
           `;
-        }
-        return `
-          <button type="button" onclick="selectClientSessionSlot(${num})" class="p-2 rounded-2xl border border-dashed text-center transition ${isSelected ? 'bg-slate-200 text-slate-900 border-slate-400' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100'}">
-            <span class="block text-xs font-mono-num font-bold">#${num}</span>
-            <span class="block text-[10px]">Kosong</span>
-          </button>
-        `;
-      }).join('');
+        }).join('');
+      }
 
       if (currentClientTab === 'posture') renderPostureGuides();
       if (currentClientTab === 'gallery') renderClientGallery();
@@ -2803,15 +2666,15 @@ end $$;</pre>
       if (currentClientTab === 'history') renderClientHistory();
     }
 
-    // ---------------------------------------------------------
-    // 9. PANDUAN GERAKAN (FITBOD EXERCISE LIBRARY)
-    // ---------------------------------------------------------
-    function setPostureLevelFilter(lvl) {
-      postureLevelFilter = lvl;
-      ['ALL', 'Pemula', 'Lanjutan'].forEach(key => {
-        const btn = document.getElementById(`plevel-${key}`);
+    // =========================================================
+    // 8. PANDUAN GERAKAN FITBOD
+    // =========================================================
+    function setPostureLevelFilter(level) {
+      postureLevelFilter = level;
+      ['ALL', 'Pemula', 'Lanjutan'].forEach(lvl => {
+        const btn = document.getElementById(`plevel-${lvl}`);
         if (btn) {
-          btn.className = key === lvl
+          btn.className = lvl === level
             ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm'
             : 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600';
         }
@@ -2824,235 +2687,190 @@ end $$;</pre>
       renderPostureGuides();
     }
 
-    function toggleUnderstoodExercise(exId) {
-      if (!Array.isArray(state.understoodExercises)) state.understoodExercises = [];
-      if (state.understoodExercises.includes(exId)) {
-        state.understoodExercises = state.understoodExercises.filter(id => id !== exId);
+    function toggleUnderstoodExercise(id) {
+      const idx = state.understoodExercises.indexOf(id);
+      if (idx >= 0) {
+        state.understoodExercises.splice(idx, 1);
       } else {
-        state.understoodExercises.push(exId);
+        state.understoodExercises.push(id);
       }
       saveState();
       renderPostureGuides();
     }
 
     function renderPostureGuides() {
-      const categories = ['ALL', 'PUSH', 'PULL', 'LEG', 'UPPER BODY', 'LOWER BODY', 'FULL BODY', 'ARM SHOULDER ABS/CORE'];
       const pillsEl = document.getElementById('posture-category-pills');
-      if (pillsEl) {
-        pillsEl.innerHTML = categories.map(cat => `
-          <button type="button" onclick="setPostureCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${postureCategoryFilter === cat ? 'bg-rose-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-            ${cat === 'ALL' ? 'Semua Kategori' : cat}
-          </button>
-        `).join('');
-      }
+      const container = document.getElementById('posture-guides-container');
+      const counter = document.getElementById('posture-understood-counter');
+      if (!pillsEl || !container) return;
 
-      const filtered = EXERCISE_LIBRARY.filter(ex => {
-        const matchLevel = postureLevelFilter === 'ALL' || ex.level === postureLevelFilter;
-        const matchCat = postureCategoryFilter === 'ALL' || ex.category === postureCategoryFilter;
+      const cats = ['ALL', ...Object.keys(WORKOUT_TEMPLATES)];
+      pillsEl.innerHTML = cats.map(c => `
+        <button type="button" onclick="setPostureCategoryFilter('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${postureCategoryFilter === c ? 'bg-rose-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          ${c === 'ALL' ? 'Semua Fokus' : c}
+        </button>
+      `).join('');
+
+      const filtered = FITBOD_GUIDES.filter(item => {
+        const matchLevel = postureLevelFilter === 'ALL' || item.level === postureLevelFilter;
+        const matchCat = postureCategoryFilter === 'ALL' || item.category === postureCategoryFilter;
         return matchLevel && matchCat;
       });
 
-      const counterEl = document.getElementById('posture-understood-counter');
-      if (counterEl) {
-        counterEl.textContent = `${state.understoodExercises.length}/${EXERCISE_LIBRARY.length} Dipahami`;
+      if (counter) {
+        counter.textContent = `${state.understoodExercises.length}/${FITBOD_GUIDES.length} Dipahami`;
       }
 
-      const container = document.getElementById('posture-guides-container');
-      if (!container) return;
-
-      container.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${filtered.map(ex => {
-            const isDone = state.understoodExercises.includes(ex.id);
-            return `
-              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
-                <div class="space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5">
-                      <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-extrabold">${ex.category}</span>
-                      <span class="px-2 py-0.5 rounded-lg ${ex.level === 'Pemula' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-sky-50 text-sky-600 border-sky-200'} border text-[10px] font-extrabold">${ex.level}</span>
-                    </div>
-                    <button type="button" onclick="toggleUnderstoodExercise('${ex.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${isDone ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                      <i class="fa-solid ${isDone ? 'fa-circle-check' : 'fa-check'} mr-1"></i>${isDone ? 'Dipahami' : 'Tandai Paham'}
-                    </button>
-                  </div>
-                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(ex.name)}</h3>
-                  <p class="text-[11px] font-semibold text-sky-600">${escapeHtml(ex.target)}</p>
-                  <p class="text-xs font-mono-num font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200">${escapeHtml(ex.prescription)}</p>
-                  <ul class="space-y-1 text-xs text-slate-600 pt-1">
-                    ${ex.cues.map(c => `<li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-500 mt-1 text-[10px]"></i><span>${escapeHtml(c)}</span></li>`).join('')}
-                  </ul>
-                  <p class="text-[11px] text-rose-600 bg-rose-50/70 px-2.5 py-1.5 rounded-xl border border-rose-100">
-                    <i class="fa-solid fa-triangle-exclamation mr-1"></i><strong>Hindari:</strong> ${escapeHtml(ex.avoid)}
-                  </p>
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">` + filtered.map(ex => {
+        const done = state.understoodExercises.includes(ex.id);
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border ${done ? 'border-emerald-300' : 'border-slate-200'} flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold">${escapeHtml(ex.category)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-600 border border-sky-200 text-[10px] font-bold">${escapeHtml(ex.level)}</span>
                 </div>
-                <a href="${ex.fitbodUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-                  <i class="fa-solid fa-circle-play text-rose-400"></i> Tonton Video Gerakan di Fitbod
-                </a>
+                <button type="button" onclick="toggleUnderstoodExercise('${ex.id}')" class="text-xs font-bold ${done ? 'text-emerald-600' : 'text-slate-400 hover:text-slate-600'}">
+                  <i class="fa-solid ${done ? 'fa-circle-check' : 'fa-regular fa-circle'} mr-1"></i>${done ? 'Dipahami' : 'Tandai Paham'}
+                </button>
               </div>
-            `;
-          }).join('')}
-        </div>
-      `;
+              <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(ex.name)}</h3>
+              <p class="text-xs font-mono-num font-semibold text-sky-700">${escapeHtml(ex.spec)}</p>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(ex.cue)}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+              <a href="${ex.videoUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:underline">
+                <i class="fa-solid fa-play-circle"></i> Lihat Video Gerakan Fitbod
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
     }
 
-    // ---------------------------------------------------------
-    // 10. 3-SIDE PORTRAIT GALLERY & UPLOAD MODAL
-    // ---------------------------------------------------------
+    // =========================================================
+    // 9. GALLERY 3 SISI POTRET (FRONT / SIDE / BACK)
+    // =========================================================
     function getAnatomicalSilhouetteSvg(angle) {
-      if (angle === 'Front') {
-        return `
-          <svg viewBox="0 0 120 220" class="w-24 h-40 text-rose-400/50" fill="none" stroke="currentColor" stroke-width="1.6">
-            <circle cx="60" cy="24" r="13" />
-            <path d="M40 52 C40 44, 80 44, 80 52 L88 108 L80 110 L75 68 L73 118 L77 195 L66 195 L60 132 L54 195 L43 195 L47 118 L45 68 L40 110 L32 108 Z" />
-            <line x1="22" y1="54" x2="98" y2="54" stroke-dasharray="3 3" stroke-opacity="0.6" />
-            <line x1="28" y1="116" x2="92" y2="116" stroke-dasharray="3 3" stroke-opacity="0.6" />
-          </svg>
-        `;
-      }
       if (angle === 'Side') {
-        return `
-          <svg viewBox="0 0 120 220" class="w-24 h-40 text-sky-400/50" fill="none" stroke="currentColor" stroke-width="1.6">
-            <circle cx="60" cy="24" r="13" />
-            <path d="M52 44 C66 44, 72 56, 68 82 C66 96, 70 110, 68 124 L66 195 L53 195 L52 122 C48 104, 48 64, 52 44 Z" />
-            <line x1="60" y1="8" x2="60" y2="206" stroke-dasharray="3 3" stroke-opacity="0.6" />
-            <line x1="32" y1="116" x2="88" y2="116" stroke-dasharray="3 3" stroke-opacity="0.6" />
-          </svg>
-        `;
+        return `<svg viewBox="0 0 80 140" class="w-14 h-24 text-slate-300" fill="currentColor"><circle cx="42" cy="20" r="11"/><path d="M36 34c8 0 14 7 14 16v30l4 44h-10l-4-38-4 38H27l5-44V50c0-9 2-16 4-16z"/></svg>`;
       }
-      return `
-        <svg viewBox="0 0 120 220" class="w-24 h-40 text-emerald-400/50" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle cx="60" cy="24" r="13" />
-          <path d="M40 52 C40 44, 80 44, 80 52 L88 108 L80 110 L75 68 L73 118 L77 195 L66 195 L60 132 L54 195 L43 195 L47 118 L45 68 L40 110 L32 108 Z" />
-          <line x1="60" y1="44" x2="60" y2="122" stroke-dasharray="2 2" stroke-opacity="0.6" />
-          <line x1="22" y1="54" x2="98" y2="54" stroke-dasharray="3 3" stroke-opacity="0.6" />
-        </svg>
-      `;
+      if (angle === 'Back') {
+        return `<svg viewBox="0 0 80 140" class="w-14 h-24 text-slate-300" fill="currentColor"><circle cx="40" cy="20" r="11"/><path d="M22 38c0-4 6-6 18-6s18 2 18 6l4 34h-8l-3-24v32l5 44h-10l-6-38-6 38H24l5-44V48l-3 24h-8l4-34z"/></svg>`;
+      }
+      return `<svg viewBox="0 0 80 140" class="w-14 h-24 text-slate-300" fill="currentColor"><circle cx="40" cy="20" r="11"/><path d="M22 38c0-4 6-6 18-6s18 2 18 6l4 34h-8l-3-24v32l5 44h-10l-6-38-6 38H24l5-44V48l-3 24h-8l4-34z"/></svg>`;
     }
 
-    function buildThreeSidePortraitRow(target, sessionNumber, sessionTitle, weightLabel, photosForSession, canEdit) {
+    function buildThreeSidePortraitRow(target, sessionNum, title, weightLabel, photos, canEdit) {
       const angles = [
-        { key: 'Front', label: 'Sisi Depan', badgeClass: 'bg-rose-500/15 text-rose-500 border-rose-300/40' },
-        { key: 'Side', label: 'Sisi Samping', badgeClass: 'bg-sky-500/15 text-sky-500 border-sky-300/40' },
-        { key: 'Back', label: 'Sisi Belakang', badgeClass: 'bg-emerald-500/15 text-emerald-500 border-emerald-300/40' }
+        { key: 'Front', label: '1. Sisi Depan (Front)', badge: 'text-rose-600 bg-rose-50 border-rose-200' },
+        { key: 'Side', label: '2. Sisi Samping (Side)', badge: 'text-sky-600 bg-sky-50 border-sky-200' },
+        { key: 'Back', label: '3. Sisi Belakang (Back)', badge: 'text-emerald-600 bg-emerald-50 border-emerald-200' }
       ];
-      const uploadedCount = angles.filter(a => photosForSession.some(p => p.angle === a.key)).length;
 
-      const cardsHtml = angles.map(ang => {
-        const photo = photosForSession.find(p => p.angle === ang.key);
-        if (photo) {
-          return `
-            <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm">
-              <div class="relative aspect-[3/4] bg-slate-900 overflow-hidden">
-                <img src="${photo.dataUrl}" alt="${ang.label}" class="w-full h-full object-cover" />
-                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold backdrop-blur-md bg-slate-900/75 text-white border border-white/15">
-                  ${ang.label}
-                </span>
-                ${canEdit ? `
-                  <button type="button" onclick="confirmDeleteGalleryPhoto('${target}', '${photo.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white text-xs flex items-center justify-center shadow-md transition" title="Hapus Foto">
-                    <i class="fa-solid fa-trash-can"></i>
-                  </button>
-                ` : ''}
-              </div>
-              <div class="p-3 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-600">
-                <p class="font-bold text-slate-800 truncate">Sesi #${sessionNumber} • ${ang.label}</p>
-                ${photo.caption ? `<p class="text-slate-500 truncate mt-0.5">${escapeHtml(photo.caption)}</p>` : ''}
-              </div>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 overflow-hidden flex flex-col justify-between aspect-[3/4] p-4 text-center">
-            <div class="flex justify-center pt-1">
-              <span class="px-3 py-1 rounded-full text-[11px] font-extrabold border ${ang.badgeClass}">${ang.label}</span>
-            </div>
-            <div class="flex flex-col items-center justify-center my-auto">
-              ${getAnatomicalSilhouetteSvg(ang.key)}
-              <p class="text-xs font-bold text-slate-600 mt-1">${escapeHtml(sessionTitle)} (${weightLabel})</p>
-              <p class="text-[11px] text-slate-400">Belum ada foto ${ang.label.toLowerCase()}</p>
+      return `
+        <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-xl bg-rose-500 text-white text-xs font-mono-num font-bold">Sesi #${sessionNum}</span>
+              <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(title)}</h3>
+              <span class="text-xs font-mono-num text-slate-500">• ${escapeHtml(weightLabel)}</span>
             </div>
             ${canEdit ? `
-              <button type="button" onclick="openGalleryModal('${target}', ${sessionNumber}, '${ang.key}')" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-camera"></i> Unggah ${ang.label}
+              <button type="button" onclick="openGalleryModal('${target}', ${sessionNum})" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-camera"></i> Unggah / Perbarui Foto Sesi #${sessionNum}
               </button>
-            ` : `<div class="text-[11px] text-slate-400">Sesi #${sessionNumber} • ${ang.label}</div>`}
+            ` : ''}
           </div>
-        `;
-      }).join('');
 
-      return `
-        <div class="p-4 sm:p-5 rounded-3xl bg-slate-50/70 border border-slate-200 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-full bg-rose-500 text-white text-xs font-mono-num font-bold">Sesi #${sessionNumber}</span>
-              <span class="text-sm font-extrabold text-slate-900">${escapeHtml(sessionTitle)}</span>
-              <span class="text-xs font-mono-num text-slate-500">(${weightLabel})</span>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-mono-num font-bold text-slate-700">${uploadedCount}/3 Sisi Terisi</span>
-          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            ${cardsHtml}
+            ${angles.map(a => {
+              const p = photos.find(item => item.angle === a.key);
+              if (p) {
+                return `
+                  <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-3 py-2 border-b border-slate-100 flex items-center justify-between">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border ${a.badge}">${a.label}</span>
+                      ${canEdit ? `
+                        <button type="button" onclick="deleteGalleryPhoto('${target}', '${p.id}')" class="text-slate-400 hover:text-rose-500 p-1" title="Hapus Foto">
+                          <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                      ` : ''}
+                    </div>
+                    <div onclick="openPhotoLightbox('${p.dataUrl}', 'Sesi #${sessionNum} • ${a.label}', '${escapeHtml(p.caption || '')}')" class="aspect-[3/4] bg-slate-900 cursor-zoom-in overflow-hidden">
+                      <img src="${p.dataUrl}" alt="${a.label}" class="w-full h-full object-cover hover:scale-105 transition duration-300" />
+                    </div>
+                    ${p.caption ? `<p class="p-2.5 text-[11px] text-slate-600 border-t border-slate-100 truncate">${escapeHtml(p.caption)}</p>` : ''}
+                  </div>
+                `;
+              }
+              return `
+                <div class="rounded-2xl bg-white border border-dashed border-slate-300 p-4 flex flex-col items-center justify-center text-center aspect-[3/4]">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border mb-3 ${a.badge}">${a.label}</span>
+                  ${getAnatomicalSilhouetteSvg(a.key)}
+                  <p class="text-xs font-semibold text-slate-500 mt-2">Belum ada foto</p>
+                  ${canEdit ? `
+                    <button type="button" onclick="openGalleryModal('${target}', ${sessionNum})" class="mt-3 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-[11px] font-bold transition">
+                      + Unggah ${a.key}
+                    </button>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
     }
 
     function renderClientGallery() {
-      const client = getActiveClient();
       const container = document.getElementById('client-gallery-container');
-      if (!client || !container) return;
+      const client = getActiveClient();
+      if (!container || !client) return;
 
       const canEdit = state.auth.role === 'coach';
+      const totalQuota = client.totalPackageSessions || 10;
       const sessionNumbersSet = new Set([1]);
-      client.sessions.forEach(s => sessionNumbersSet.add(s.sessionNumber));
+      for (let i = 1; i <= Math.max(totalQuota, client.sessions.length); i++) {
+        sessionNumbersSet.add(i);
+      }
       client.gallery.forEach(g => sessionNumbersSet.add(g.sessionNumber));
 
       const sortedSessions = Array.from(sessionNumbersSet).sort((a, b) => a - b);
       container.innerHTML = sortedSessions.map(num => {
         const sess = client.sessions.find(s => s.sessionNumber === num);
         const wLabel = sess ? `${Number(sess.weight).toFixed(1)} kg` : `${Number(client.startWeight).toFixed(1)} kg`;
-        const title = num === 1 ? `${client.name} Sesi 1 (Baseline)` : `${client.name} Sesi #${num}`;
+        const title = num === 1 ? 'Baseline Awal' : (sess ? sess.focus : `Jadwal Sesi #${num}`);
         const photos = client.gallery.filter(g => g.sessionNumber === num);
         return buildThreeSidePortraitRow('client', num, title, wLabel, photos, canEdit);
       }).join('');
     }
 
-    function openGalleryModal(target, preselectSession = null, highlightAngle = null) {
-      activeGalleryUploadTarget = target;
-      const selectEl = document.getElementById('gallery-upload-session');
-
-      let maxSess = 10;
-      let defaultSess = 1;
-      if (target === 'client') {
-        const client = getActiveClient();
-        maxSess = Math.max(10, (client && client.totalPackageSessions) || 10, (client && client.sessions.length) || 1);
-        defaultSess = preselectSession || (client && client.sessions.length > 0 ? client.sessions.length : 1);
+    function openGalleryModal(target, preselectSession = null) {
+      galleryUploadTarget = target;
+      const sel = document.getElementById('gallery-upload-session');
+      let maxSessions = 10;
+      if (target === 'personal') {
+        maxSessions = Math.max(10, (state.personal.sessions || []).length + 2);
       } else {
-        maxSess = Math.max(12, (state.personal.sessions || []).length + 1);
-        defaultSess = preselectSession || ((state.personal.sessions || []).length > 0 ? state.personal.sessions.length : 1);
+        const c = getActiveClient();
+        maxSessions = c ? Math.max(c.totalPackageSessions || 10, c.sessions.length + 1) : 10;
       }
 
-      selectEl.innerHTML = Array.from({ length: maxSess }, (_, i) => {
-        const num = i + 1;
-        return `<option value="${num}" ${num === defaultSess ? 'selected' : ''}>Sesi #${num}</option>`;
+      sel.innerHTML = Array.from({ length: maxSessions }, (_, idx) => {
+        const num = idx + 1;
+        return `<option value="${num}" ${preselectSession === num ? 'selected' : ''}>Sesi #${num}</option>`;
       }).join('');
 
       document.getElementById('gallery-upload-caption').value = '';
-      ['Front', 'Side', 'Back'].forEach(ang => {
-        const input = document.getElementById(`gallery-upload-file-${ang}`);
-        const box = document.getElementById(`box-upload-${ang}`);
-        if (input) input.value = '';
-        if (box) {
-          box.classList.toggle('ring-2', highlightAngle === ang);
-          box.classList.toggle('ring-rose-500', highlightAngle === ang);
-        }
+      ['Front', 'Side', 'Back'].forEach(angle => {
+        const inp = document.getElementById(`gallery-upload-file-${angle}`);
+        if (inp) inp.value = '';
       });
-
       document.getElementById('modal-gallery-upload').classList.remove('hidden');
     }
 
-    function compressImageFile(file, maxWidth = 720, quality = 0.78) {
+    function compressImageToDataUrl(file, maxWidth = 720, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -3079,130 +2897,262 @@ end $$;</pre>
       const sessionNumber = parseInt(document.getElementById('gallery-upload-session').value, 10) || 1;
       const caption = document.getElementById('gallery-upload-caption').value.trim();
       const angles = ['Front', 'Side', 'Back'];
+      let uploadedCount = 0;
 
-      const filesToProcess = angles
-        .map(ang => ({ angle: ang, file: document.getElementById(`gallery-upload-file-${ang}`).files[0] }))
-        .filter(item => !!item.file);
+      const targetList = galleryUploadTarget === 'personal'
+        ? state.personal.gallery
+        : (getActiveClient()?.gallery || []);
 
-      if (filesToProcess.length === 0) {
-        showToast('Pilih minimal 1 foto (Sisi Depan, Samping, atau Belakang).', 'error');
-        return;
-      }
-
-      try {
-        const targetList = activeGalleryUploadTarget === 'client'
-          ? getActiveClient().gallery
-          : state.personal.gallery;
-
-        for (const item of filesToProcess) {
-          const dataUrl = await compressImageFile(item.file);
-          const existingIdx = targetList.findIndex(
-            g => g.sessionNumber === sessionNumber && g.angle === item.angle
-          );
-          const photoRecord = {
-            id: 'img-' + Date.now() + '-' + item.angle,
+      for (const angle of angles) {
+        const fileInput = document.getElementById(`gallery-upload-file-${angle}`);
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          const dataUrl = await compressImageToDataUrl(fileInput.files[0]);
+          const existingIdx = targetList.findIndex(g => g.sessionNumber === sessionNumber && g.angle === angle);
+          const photoObj = {
+            id: `ph-${Date.now()}-${angle}`,
             sessionNumber,
-            angle: item.angle,
+            angle,
             caption,
             dataUrl,
             uploadedAt: new Date().toISOString()
           };
-          if (existingIdx !== -1) {
-            targetList[existingIdx] = photoRecord;
+          if (existingIdx >= 0) {
+            targetList[existingIdx] = photoObj;
           } else {
-            targetList.push(photoRecord);
+            targetList.push(photoObj);
           }
+          uploadedCount++;
         }
-
-        saveState();
-        closeModal('modal-gallery-upload');
-        if (activeGalleryUploadTarget === 'client') {
-          renderClientGallery();
-        } else {
-          renderPersonalGallery();
-        }
-        showToast(`${filesToProcess.length} foto progres Sesi #${sessionNumber} berhasil disimpan!`);
-      } catch (err) {
-        console.error(err);
-        showToast('Gagal memproses gambar. Coba file foto lain.', 'error');
       }
+
+      if (uploadedCount === 0) {
+        showToast('Pilih minimal 1 foto (Depan, Samping, atau Belakang).', 'error');
+        return;
+      }
+
+      saveState();
+      closeModal('modal-gallery-upload');
+      if (galleryUploadTarget === 'personal') {
+        renderPersonalGallery();
+      } else {
+        renderClientGallery();
+      }
+      showToast(`${uploadedCount} foto progres Sesi #${sessionNumber} berhasil disimpan!`);
     }
 
-    function confirmDeleteGalleryPhoto(target, photoId) {
-      if (target === 'client') {
+    function deleteGalleryPhoto(target, photoId) {
+      if (target === 'personal') {
+        state.personal.gallery = state.personal.gallery.filter(g => g.id !== photoId);
+        saveState();
+        renderPersonalGallery();
+      } else {
         const client = getActiveClient();
         if (!client) return;
         client.gallery = client.gallery.filter(g => g.id !== photoId);
         saveState();
         renderClientGallery();
-      } else {
-        state.personal.gallery = state.personal.gallery.filter(g => g.id !== photoId);
-        saveState();
-        renderPersonalGallery();
       }
       showToast('Foto progres dihapus.', 'info');
     }
 
-    // ---------------------------------------------------------
-    // 11. MASTER RENDERER, UTILITIES & PWA INITIALIZATION
-    // ---------------------------------------------------------
-    function renderAll() {
-      sanitizeStateIntegrity();
-      setTheme(state.theme || 'dark');
+    function openPhotoLightbox(src, title, caption) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-title').textContent = title;
+      document.getElementById('lightbox-caption').textContent = caption || 'Dokumentasi 3 Sisi Postur Bio-Mechanic';
+      document.getElementById('modal-photo-lightbox').classList.remove('hidden');
+    }
 
-      const authScreen = document.getElementById('auth-screen');
-      const appShell = document.getElementById('app-shell');
-      const hintEmail = document.getElementById('hint-coach-email');
-      if (hintEmail) hintEmail.textContent = state.coachAccount.email;
+    // =========================================================
+    // 9B. BEFORE VS AFTER COMPARISON & CLIENT HISTORY FOLDERS
+    // =========================================================
+    function setCompareAngle(angle) {
+      compareAngle = angle;
+      ['Front', 'Side', 'Back'].forEach(a => {
+        const btn = document.getElementById(`cmp-angle-${a}`);
+        if (btn) {
+          btn.className = a === angle
+            ? 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-rose-600 shadow-sm'
+            : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600';
+        }
+      });
+      renderClientCompare();
+    }
 
-      if (!state.auth || !state.auth.isLoggedIn) {
-        authScreen.classList.remove('hidden');
-        appShell.classList.add('hidden');
+    function renderClientCompare() {
+      const client = getActiveClient();
+      const metricsGrid = document.getElementById('compare-metrics-grid');
+      const photosGrid = document.getElementById('compare-photos-grid');
+      const rangeBadge = document.getElementById('compare-session-range');
+      if (!client || !metricsGrid || !photosGrid) return;
+
+      const sessions = client.sessions || [];
+      const firstSess = sessions[0] || null;
+      const lastSess = sessions.length > 0 ? sessions[sessions.length - 1] : null;
+
+      const startW = firstSess ? Number(firstSess.weight) : Number(client.startWeight || 0);
+      const endW = lastSess ? Number(lastSess.weight) : startW;
+      const deltaW = (endW - startW).toFixed(1);
+
+      const hMeter = (Number(client.heightCm) || 165) / 100;
+      const startBmi = (startW / (hMeter * hMeter)).toFixed(1);
+      const endBmi = (endW / (hMeter * hMeter)).toFixed(1);
+
+      const totalQuota = client.totalPackageSessions || 10;
+      const lastSessNum = lastSess ? lastSess.sessionNumber : 1;
+
+      if (rangeBadge) {
+        rangeBadge.textContent = lastSess
+          ? `Baseline vs Sesi #${lastSess.sessionNumber}`
+          : 'Baseline Awal vs Sesi #1';
+      }
+
+      metricsGrid.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="block text-[11px] text-slate-500">Berat Badan Awal</span>
+          <span class="text-xl font-extrabold font-mono-num text-slate-900">${startW.toFixed(1)} kg</span>
+          <span class="block text-[11px] text-slate-400 mt-0.5">Baseline Sesi #1</span>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="block text-[11px] text-slate-500">Berat Badan Terkini</span>
+          <span class="text-xl font-extrabold font-mono-num text-slate-900">${endW.toFixed(1)} kg</span>
+          <span class="block text-[11px] text-slate-400 mt-0.5">${lastSess ? `Sesi #${lastSess.sessionNumber}` : 'Belum ada sesi'}</span>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="block text-[11px] text-slate-500">Perubahan Berat</span>
+          <span class="text-xl font-extrabold font-mono-num ${parseFloat(deltaW) <= 0 ? 'text-emerald-600' : 'text-amber-600'}">${parseFloat(deltaW) > 0 ? '+' : ''}${deltaW} kg</span>
+          <span class="block text-[11px] text-slate-400 mt-0.5">Selisih kumulatif</span>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="block text-[11px] text-slate-500">Estimasi BMI & Progres</span>
+          <span class="text-xl font-extrabold font-mono-num text-sky-600">${startBmi} → ${endBmi}</span>
+          <span class="block text-[11px] text-slate-400 mt-0.5">${sessions.length} / ${totalQuota} Sesi Selesai</span>
+        </div>
+      `;
+
+      const gallery = client.gallery || [];
+      const beforePhoto = gallery.find(g => g.sessionNumber === 1 && g.angle === compareAngle);
+      const afterTargetNum = lastSessNum > 1 ? lastSessNum : (gallery.filter(g => g.angle === compareAngle).map(g => g.sessionNumber).sort((a, b) => b - a)[0] || 1);
+      const afterPhoto = afterTargetNum > 1
+        ? gallery.find(g => g.sessionNumber === afterTargetNum && g.angle === compareAngle)
+        : null;
+
+      const renderCompareCard = (label, badgeClass, photoObj, fallbackSub) => {
+        if (photoObj) {
+          return `
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden">
+              <div class="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg border ${badgeClass}">${label}</span>
+                <span class="text-[11px] font-mono-num text-slate-500">Sesi #${photoObj.sessionNumber} • ${compareAngle}</span>
+              </div>
+              <div onclick="openPhotoLightbox('${photoObj.dataUrl}', '${label} (Sesi #${photoObj.sessionNumber})', '${escapeHtml(photoObj.caption || '')}')" class="aspect-[3/4] max-h-96 mx-auto bg-slate-900 cursor-zoom-in">
+                <img src="${photoObj.dataUrl}" alt="${label}" class="w-full h-full object-cover" />
+              </div>
+              ${photoObj.caption ? `<p class="p-3 text-xs text-slate-600 border-t border-slate-200">${escapeHtml(photoObj.caption)}</p>` : ''}
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-6 flex flex-col items-center justify-center text-center aspect-[3/4] max-h-96">
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg border mb-3 ${badgeClass}">${label}</span>
+            ${getAnatomicalSilhouetteSvg(compareAngle)}
+            <p class="text-xs font-semibold text-slate-500 mt-3">Foto ${compareAngle} belum tersedia</p>
+            <p class="text-[11px] text-slate-400 mt-1">${fallbackSub}</p>
+          </div>
+        `;
+      };
+
+      photosGrid.innerHTML =
+        renderCompareCard('BEFORE (Baseline)', 'bg-rose-50 text-rose-600 border-rose-200', beforePhoto, 'Unggah foto Sesi #1 di tab Folder Gallery') +
+        renderCompareCard('AFTER (Terkini)', 'bg-emerald-50 text-emerald-600 border-emerald-200', afterPhoto, 'Unggah foto sesi lanjutan di tab Folder Gallery');
+    }
+
+    function toggleAllHistoryFolders(containerId, openState) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.querySelectorAll('details').forEach(d => {
+        d.open = Boolean(openState);
+      });
+    }
+
+    function renderClientHistory() {
+      const client = getActiveClient();
+      const container = document.getElementById('client-history-list');
+      const countBadge = document.getElementById('client-history-folder-count');
+      if (!client || !container) return;
+
+      const isCoach = state.auth.role === 'coach';
+      const sessions = [...(client.sessions || [])].reverse();
+      if (countBadge) countBadge.textContent = `${sessions.length} Folder`;
+
+      if (sessions.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Belum ada folder riwayat sesi pertemuan PT untuk klien ini.</p>';
         return;
       }
 
-      authScreen.classList.add('hidden');
-      appShell.classList.remove('hidden');
-
-      const isCoach = state.auth.role === 'coach';
-      document.getElementById('coach-mode-switcher').classList.toggle('hidden', !isCoach);
-      document.getElementById('btn-coach-settings').classList.toggle('hidden', !isCoach);
-      document.getElementById('header-coach-name').textContent = state.coachAccount.name;
-
-      const clientBadge = document.getElementById('client-portal-badge');
-      if (!isCoach) {
-        const client = getActiveClient();
-        clientBadge.classList.remove('hidden');
-        clientBadge.classList.add('flex');
-        document.getElementById('client-portal-name-label').textContent = client ? `Portal: ${client.name}` : 'Portal Klien';
-        state.mode = 'client';
-      } else {
-        clientBadge.classList.add('hidden');
-        clientBadge.classList.remove('flex');
-      }
-
-      const btnPersonal = document.getElementById('btn-mode-personal');
-      const btnClient = document.getElementById('btn-mode-client');
-      const viewPersonal = document.getElementById('view-personal');
-      const viewClient = document.getElementById('view-client');
-
-      if (state.mode === 'personal' && isCoach) {
-        btnPersonal.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-sm';
-        btnClient.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600';
-        viewPersonal.classList.remove('hidden');
-        viewClient.classList.add('hidden');
-        renderPersonalDashboard();
-      } else {
-        btnClient.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-sm';
-        btnPersonal.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600';
-        viewClient.classList.remove('hidden');
-        viewPersonal.classList.add('hidden');
-        renderClientDashboard();
-      }
+      container.innerHTML = sessions.map(s => {
+        const exCount = Array.isArray(s.exerciseLogs) ? s.exerciseLogs.length : (s.exercises ? s.exercises.split('\n').filter(Boolean).length : 0);
+        const totalSets = Array.isArray(s.exerciseLogs)
+          ? s.exerciseLogs.reduce((acc, ex) => acc + (Array.isArray(ex.sets) ? ex.sets.length : 0), 0)
+          : 0;
+        return `
+          <details id="client-history-folder-${s.sessionNumber}" class="group rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden transition-all open:border-rose-300 open:shadow-sm">
+            <summary class="list-none cursor-pointer p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 select-none hover:bg-slate-100/70 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-400/30 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-folder text-base group-open:hidden"></i>
+                  <i class="fa-solid fa-folder-open text-base hidden group-open:inline"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[11px] font-mono-num font-bold">Folder Sesi #${s.sessionNumber}</span>
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(s.focus)}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-600 border border-sky-200 text-[10px] font-bold">${escapeHtml(s.level || 'Pemula')}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-500 font-mono-num mt-1">
+                    <span><i class="fa-regular fa-calendar mr-1"></i>${s.date}</span>
+                    <span>•</span>
+                    <span><strong>${Number(s.weight).toFixed(1)}</strong> kg</span>
+                    ${exCount > 0 ? `<span>• ${exCount} Gerakan${totalSets > 0 ? ` (${totalSets} Set)` : ''}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${isCoach ? `
+                  <button type="button" onclick="event.preventDefault(); event.stopPropagation(); deleteClientSession(${s.sessionNumber})" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 transition" title="Hapus Folder Sesi">
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                  </button>
+                ` : ''}
+                <span class="w-7 h-7 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 text-xs">
+                  <i class="fa-solid fa-chevron-down transition-transform duration-200 group-open:rotate-180"></i>
+                </span>
+              </div>
+            </summary>
+            <div class="p-4 pt-3 border-t border-slate-200 space-y-3 bg-slate-50/50">
+              ${renderSessionExercisesDisplay(s)}
+              ${s.notes ? `<p class="text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-200"><i class="fa-solid fa-stethoscope text-rose-500 mr-1.5"></i><strong>Evaluasi Coach:</strong> ${escapeHtml(s.notes)}</p>` : ''}
+            </div>
+          </details>
+        `;
+      }).join('');
     }
 
-    function closeModal(modalId) {
-      const el = document.getElementById(modalId);
+    // =========================================================
+    // 10. UI UTILITIES, PWA & INITIALIZATION
+    // =========================================================
+    function renderAll() {
+      setTheme(state.theme || 'light');
+      if (!state.auth || !state.auth.isLoggedIn) {
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+        const hintEl = document.getElementById('hint-coach-email');
+        if (hintEl) hintEl.textContent = state.coach.email;
+        return;
+      }
+      enterApplication();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
     }
 
@@ -3215,80 +3165,66 @@ end $$;</pre>
         .replace(/'/g, '&#39;');
     }
 
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const toast = document.createElement('div');
-      const colors = type === 'error'
-        ? 'bg-rose-600 text-white border-rose-500'
-        : type === 'info'
-          ? 'bg-slate-800 text-white border-slate-700'
-          : 'bg-emerald-600 text-white border-emerald-500';
-      const icon = type === 'error'
-        ? 'fa-circle-exclamation'
-        : type === 'info'
-          ? 'fa-circle-info'
-          : 'fa-circle-check';
-
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2.5 transition-all duration-300 ${colors}`;
-      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
     function copyTextFallback(text, successMsg) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
       try {
         document.execCommand('copy');
         showToast(successMsg || 'Teks berhasil disalin!');
       } catch (_) {
         showToast('Gagal menyalin otomatis. Silakan salin manual.', 'error');
       }
-      document.body.removeChild(textarea);
+      document.body.removeChild(ta);
     }
 
-    function setupPwaManifest() {
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bgMap = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 transition-all ${bgMap[type] || bgMap.success}`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function setupDynamicPwaManifest() {
       try {
         const manifest = {
-          name: 'Bio-Mechanic • Precision Fitness & 10-Session PT',
+          name: 'Bio-Mechanic Fitness & PT System',
           short_name: 'Bio-Mechanic',
           start_url: '.',
           display: 'standalone',
-          background_color: '#090d16',
+          background_color: '#0f172a',
           theme_color: '#f43f5e',
-          icons: [
-            {
-              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23f43f5e'/%3E%3Ctext x='96' y='122' font-size='96' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EBM%3C/text%3E%3C/svg%3E",
-              sizes: '192x192',
-              type: 'image/svg+xml'
-            }
-          ]
+          icons: []
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
         const link = document.getElementById('pwa-manifest-link');
         if (link) link.href = URL.createObjectURL(blob);
       } catch (_) {}
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        const btn = document.getElementById('btn-install-pwa');
-        if (btn) {
-          btn.classList.remove('hidden');
-          btn.classList.add('flex');
-        }
-      });
     }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      }
+    });
 
     async function triggerInstallPwa() {
       if (!deferredInstallPrompt) return;
@@ -3299,21 +3235,11 @@ end $$;</pre>
       if (btn) btn.classList.add('hidden');
     }
 
-    window.onload = function () {
+    window.onload = async function () {
+      setupDynamicPwaManifest();
       checkMagicUrlParams();
-      loadState();
-      setupPwaManifest();
-
-      const today = new Date().toISOString().split('T')[0];
-      const pDate = document.getElementById('personal-date');
-      const cDate = document.getElementById('client-sess-date');
-      if (pDate && !pDate.value) pDate.value = today;
-      if (cDate && !cDate.value) cDate.value = today;
-
-      autoFillPersonalWorkout();
-      autoFillClientWorkout();
       renderAll();
-      initSupabaseSync(false);
+      await initSupabaseSync(false);
     };
   </script>
 </body>
