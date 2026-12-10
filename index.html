@@ -357,14 +357,12 @@
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-slate-900">Catat Sesi Latihan Pribadi</h2>
-                <p class="text-xs text-slate-500">Pilih level & fokus gerakan sesuai panduan Fitbod.</p>
+                <p class="text-xs text-slate-500">Isi berat badan & detail set/beban/reps latihan hari ini.</p>
               </div>
-              <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">
-                <i class="fa-solid fa-pen-to-square text-sm"></i>
-              </span>
+              <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[11px] font-bold border border-rose-200">Jurnal Aktif</span>
             </div>
 
-            <form id="personal-log-form" onsubmit="savePersonalSession(event)" class="space-y-3.5">
+            <form onsubmit="savePersonalSession(event)" class="space-y-3.5">
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
@@ -372,20 +370,20 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Berat Badan (kg)</label>
-                  <input type="number" step="0.1" id="personal-weight" placeholder="68.5" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
+                  <input type="number" step="0.1" id="personal-weight" value="68.5" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Level Latihan</label>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Level Kelas</label>
                   <select id="personal-level" onchange="autoFillPersonalWorkout()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
                     <option value="Pemula">Pemula</option>
-                    <option value="Lanjutan">Lanjutan (Intermediate)</option>
+                    <option value="Lanjutan">Lanjutan</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori / Fokus</label>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Fokus Latihan</label>
                   <select id="personal-focus" onchange="autoFillPersonalWorkout()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
                     <option value="PUSH">1. PUSH</option>
                     <option value="PULL">2. PULL</option>
@@ -399,48 +397,49 @@
               </div>
 
               <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="block text-xs font-semibold text-slate-700">Rincian Latihan (Set × Repetisi & Istirahat)</label>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-semibold text-slate-700">Daftar Gerakan, Set, Beban (kg) & Reps</label>
                   <button type="button" onclick="autoFillPersonalWorkout()" class="text-[11px] font-bold text-rose-500 hover:underline">Isi Template Fitbod</button>
                 </div>
-                <textarea id="personal-exercises" rows="6" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs leading-relaxed"></textarea>
+                <div id="personal-exercise-builder" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+                <button type="button" onclick="addExerciseRow('personal')" class="mt-2.5 w-full py-2 px-3 rounded-xl border border-dashed border-sky-300 bg-sky-50/70 hover:bg-sky-100 text-sky-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-plus"></i> Tambah Gerakan Latihan
+                </button>
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Performa / RPE</label>
-                <input type="text" id="personal-notes" placeholder="Contoh: Beban naik 2.5 kg, postur bahu stabil" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Teknik & Perasaan Otot</label>
+                <input type="text" id="personal-notes" placeholder="Contoh: Bahu terasa stabil, tempo turun 3 detik" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
               </div>
 
               <button type="submit" class="btn-primary w-full py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2">
-                <i class="fa-solid fa-check-circle"></i> Simpan Sesi Pribadi
+                <i class="fa-solid fa-floppy-disk"></i> Simpan Sesi Pribadi
               </button>
             </form>
           </div>
 
           <!-- Weight Trend Chart -->
           <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center justify-between">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">Grafik Progres Berat Badan (12 Sesi Terakhir)</h2>
-                <p class="text-xs text-slate-500">Visualisasi tren perubahan berat badan secara real-time.</p>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Grafik Dinamika Berat Badan Pribadi</h2>
+                <p class="text-xs text-slate-500">Pemantauan tren berat badan di setiap sesi latihan (12 sesi terakhir).</p>
               </div>
-              <span class="text-xs font-mono-num font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200">Trend Tracker</span>
+              <span class="text-xs font-mono-num font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200">Weight Tracker</span>
             </div>
-
-            <div id="personal-weight-chart" class="w-full h-64 rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-center"></div>
-
+            <div id="personal-weight-chart" class="w-full h-56 flex items-center justify-center bg-slate-50/70 rounded-2xl border border-slate-100 p-4"></div>
             <div class="grid grid-cols-3 gap-3 text-center">
               <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <p class="text-[10px] font-bold text-slate-500 uppercase">BB Awal</p>
-                <p id="personal-stat-start" class="text-sm font-extrabold font-mono-num text-slate-900 mt-0.5">-</p>
+                <p class="text-[11px] text-slate-500">Berat Awal</p>
+                <p id="personal-stat-start" class="text-sm font-extrabold font-mono-num text-slate-800">68.5 kg</p>
               </div>
               <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <p class="text-[10px] font-bold text-slate-500 uppercase">BB Terkini</p>
-                <p id="personal-stat-now" class="text-sm font-extrabold font-mono-num text-slate-900 mt-0.5">-</p>
+                <p class="text-[11px] text-slate-500">Berat Terkini</p>
+                <p id="personal-stat-now" class="text-sm font-extrabold font-mono-num text-slate-800">68.5 kg</p>
               </div>
               <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <p class="text-[10px] font-bold text-slate-500 uppercase">Perubahan</p>
-                <p id="personal-stat-diff" class="text-sm font-extrabold font-mono-num text-emerald-600 mt-0.5">0.0 kg</p>
+                <p class="text-[11px] text-slate-500">Selisih Total</p>
+                <p id="personal-stat-diff" class="text-sm font-extrabold font-mono-num text-emerald-600">0.0 kg</p>
               </div>
             </div>
           </div>
@@ -464,8 +463,8 @@
         <div id="personal-sub-history" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Riwayat Latihan Pribadi</h2>
-              <p class="text-xs text-slate-500">Catatan lengkap seluruh sesi latihan mandiri.</p>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Riwayat Sesi Latihan Pribadi</h2>
+              <p class="text-xs text-slate-500">Seluruh catatan sesi pribadi yang pernah disimpan.</p>
             </div>
           </div>
           <div id="personal-history-list" class="space-y-3"></div>
@@ -473,61 +472,67 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- SECTION 2: MODE KLIEN PT (10 SESI)                        -->
+      <!-- SECTION 2: MODE KLIEN PT (PAKET 10X PERTEMUAN)            -->
       <!-- ========================================================= -->
       <section id="view-client" class="space-y-6">
-
-        <!-- Top Client Selector & Profile Card -->
-        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <!-- Client Selector & Package Status Bar -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <!-- Client Selector & Actions -->
-            <div class="flex flex-wrap items-center gap-2.5">
-              <div id="coach-client-picker-wrapper" class="flex items-center gap-2">
-                <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Klien Aktif:</label>
-                <select id="client-selector" onchange="selectClient(this.value)" class="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+            <div class="flex flex-wrap items-center gap-3">
+              <div id="coach-client-picker-wrapper">
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Pilih Klien PT</label>
+                <select id="client-selector" onchange="selectClient(this.value)" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 min-w-[200px]"></select>
               </div>
 
-              <div id="coach-client-action-buttons" class="flex flex-wrap items-center gap-2">
-                <button onclick="openNewClientModal()" class="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-user-plus"></i> + Klien Baru
+              <div id="coach-client-action-buttons" class="flex flex-wrap items-center gap-2 self-end">
+                <button onclick="openNewClientModal()" class="btn-primary px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                  <i class="fa-solid fa-user-plus"></i> Klien Baru (10x)
                 </button>
-                <button onclick="openEditClientModal()" class="px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5" title="Edit Profil & Akun Klien">
-                  <i class="fa-solid fa-user-pen"></i> Edit
+                <button onclick="openEditClientModal()" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 border border-slate-200">
+                  <i class="fa-solid fa-pen-to-square"></i> Edit Klien
                 </button>
-                <button onclick="renewClientPackage()" id="btn-renew-package" class="px-3 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5" title="Perpanjang Paket +10 Sesi">
-                  <i class="fa-solid fa-rotate-right"></i> Perpanjang +10 Sesi
+                <button onclick="copyClientLoginInfo()" class="px-3.5 py-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition flex items-center gap-1.5 border border-sky-200" title="Salin Email & Password Klien">
+                  <i class="fa-solid fa-key"></i> Salin Akun Klien
                 </button>
               </div>
             </div>
 
-            <!-- 10-Session Progress Bar -->
-            <div class="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200">
-              <div>
-                <div class="flex items-center justify-between gap-4 text-xs mb-1">
-                  <span class="font-bold text-slate-700">Progres Paket PT</span>
-                  <span id="client-session-counter" class="font-mono-num font-extrabold text-rose-600">0 / 10 Sesi</span>
-                </div>
-                <div class="w-44 sm:w-56 h-2 rounded-full bg-slate-200 overflow-hidden">
-                  <div id="client-session-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-sky-500 transition-all duration-300" style="width: 0%"></div>
+            <!-- Package 10-Session Progress Meter -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:px-5 flex-1 max-w-md">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-slate-700">Kuota Paket PT (10x Pertemuan)</span>
+                <span id="client-session-counter" class="font-mono-num font-extrabold text-rose-600">0 / 10 Sesi</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="client-session-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-sky-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1.5">
+                <span class="text-[11px] text-slate-500">Paket awal: <strong>10x pertemuan</strong></span>
+                <div class="flex items-center gap-2">
+                  <span id="client-package-badge" class="text-[11px] font-bold text-emerald-600">Sisa 10x</span>
+                  <button onclick="renewClientPackage()" class="text-[11px] font-bold text-sky-600 hover:underline">+ Perpanjang 10x</button>
                 </div>
               </div>
-              <span id="client-package-badge" class="text-[11px] font-mono-num font-bold px-2.5 py-1 rounded-xl bg-rose-50 text-rose-600 border border-rose-200">Sisa 10x</span>
             </div>
           </div>
 
           <!-- Client Metadata Strip (Tanpa Target Protein) -->
-          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-              <span><i class="fa-solid fa-cake-candles text-slate-400 mr-1"></i> Usia: <strong id="client-meta-age" class="text-slate-900 font-mono-num">-</strong></span>
-              <span><i class="fa-solid fa-ruler-vertical text-slate-400 mr-1"></i> Tinggi: <strong id="client-meta-height" class="text-slate-900 font-mono-num">-</strong></span>
-              <span><i class="fa-solid fa-weight-scale text-slate-400 mr-1"></i> BB Awal: <strong id="client-meta-start-weight" class="text-slate-900 font-mono-num">-</strong></span>
-              <span><i class="fa-solid fa-bullseye text-rose-500 mr-1"></i> Target: <strong id="client-meta-goal" class="text-slate-900">-</strong></span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50/80">
+              <span class="text-slate-500 block text-[11px]">Usia & Tinggi</span>
+              <span class="font-bold font-mono-num text-slate-800"><span id="client-meta-age">27 thn</span> • <span id="client-meta-height">162 cm</span></span>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] text-slate-500">Login Klien: <strong id="client-meta-email" class="font-mono-num text-sky-600">-</strong></span>
-              <button type="button" onclick="copyClientLoginInfo()" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 text-[11px] font-bold">
-                <i class="fa-regular fa-copy"></i> Salin Akun
-              </button>
+            <div class="p-2.5 rounded-xl bg-slate-50/80">
+              <span class="text-slate-500 block text-[11px]">Berat Badan Awal</span>
+              <span id="client-meta-start-weight" class="font-bold font-mono-num text-slate-800">54.0 kg</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50/80">
+              <span class="text-slate-500 block text-[11px]">Target Latihan</span>
+              <span id="client-meta-goal" class="font-bold text-slate-800 truncate block">Body Recomposition</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50/80">
+              <span class="text-slate-500 block text-[11px]">Email Akun Klien</span>
+              <span id="client-meta-email" class="font-bold font-mono-num text-sky-600 truncate block">nadia@client.id</span>
             </div>
           </div>
         </div>
@@ -538,10 +543,10 @@
             <i class="fa-solid fa-clipboard-check"></i> Log Sesi Latihan
           </button>
           <button onclick="setClientSubTab('posture')" id="ctab-posture" class="tab-inactive px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
-            <i class="fa-solid fa-person-running"></i> Panduan Gerakan (Fitbod)
+            <i class="fa-solid fa-circle-play text-rose-500"></i> Panduan Gerakan (Fitbod)
           </button>
           <button onclick="setClientSubTab('gallery')" id="ctab-gallery" class="tab-inactive px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
-            <i class="fa-solid fa-images"></i> Folder Gallery (3 Sisi)
+            <i class="fa-solid fa-images"></i> Folder Gallery (Sesi 1–10)
           </button>
           <button onclick="setClientSubTab('compare')" id="ctab-compare" class="tab-inactive px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
             <i class="fa-solid fa-chart-column"></i> Before vs After
@@ -553,17 +558,17 @@
 
         <!-- CLIENT SUB-TAB 1: LOG SESI LATIHAN -->
         <div id="client-sub-session" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Session Form (Coach Only) -->
+          <!-- Input Session Form (Coach Only) -->
           <div id="coach-session-form-card" class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-slate-900">Input Sesi Pertemuan PT</h2>
-                <p class="text-xs text-slate-500">Catat evaluasi pertemuan & program gerakan Fitbod.</p>
+                <p class="text-xs text-slate-500">Catat evaluasi pertemuan, beban (kg) & reps per gerakan.</p>
               </div>
-              <span id="next-session-badge" class="px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-mono-num font-extrabold">Sesi #1</span>
+              <span id="next-session-badge" class="px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-mono-num font-bold">Sesi #1</span>
             </div>
 
-            <form id="client-session-form" onsubmit="saveClientSession(event)" class="space-y-3.5">
+            <form onsubmit="saveClientSession(event)" class="space-y-3.5">
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Sesi</label>
@@ -571,31 +576,31 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Berat Badan (kg)</label>
-                  <input type="number" step="0.1" id="client-sess-weight" required placeholder="55.0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
+                  <input type="number" step="0.1" id="client-sess-weight" value="54.0" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
                 </div>
               </div>
 
               <div class="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Pinggang (cm)</label>
-                  <input type="number" step="0.1" id="client-sess-waist" placeholder="72" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Pinggang (cm)</label>
+                  <input type="number" step="0.5" id="client-sess-waist" placeholder="72" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Lingkar Lengan (cm)</label>
-                  <input type="number" step="0.1" id="client-sess-arm" placeholder="28" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Lingkar Lengan (cm)</label>
+                  <input type="number" step="0.5" id="client-sess-arm" placeholder="28" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Body Fat (%)</label>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Body Fat (%)</label>
                   <input type="number" step="0.1" id="client-sess-fat" placeholder="24.5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Level Latihan</label>
                   <select id="client-sess-level" onchange="autoFillClientWorkout()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
                     <option value="Pemula">Pemula</option>
-                    <option value="Lanjutan">Lanjutan (Intermediate)</option>
+                    <option value="Lanjutan">Lanjutan</option>
                   </select>
                 </div>
                 <div>
@@ -613,11 +618,14 @@
               </div>
 
               <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="block text-xs font-semibold text-slate-700">Program & Set Latihan (Fitbod)</label>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-semibold text-slate-700">Daftar Gerakan, Set, Beban (kg) & Reps</label>
                   <button type="button" onclick="autoFillClientWorkout()" class="text-[11px] font-bold text-rose-500 hover:underline">Isi Template Otomatis</button>
                 </div>
-                <textarea id="client-sess-exercises" rows="6" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs leading-relaxed"></textarea>
+                <div id="client-exercise-builder" class="space-y-3 max-h-[440px] overflow-y-auto pr-1"></div>
+                <button type="button" onclick="addExerciseRow('client')" class="mt-2.5 w-full py-2 px-3 rounded-xl border border-dashed border-sky-300 bg-sky-50/70 hover:bg-sky-100 text-sky-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-plus"></i> Tambah Gerakan Latihan
+                </button>
               </div>
 
               <div>
@@ -1355,6 +1363,10 @@ end $$;</pre>
     let postureCategoryFilter = 'ALL';
     let activeGalleryUploadTarget = 'client';
     let compareAngle = 'Front';
+    let workoutBuilderState = {
+      personal: [],
+      client: []
+    };
 
     function sanitizeStateIntegrity() {
       const def = getDefaultState();
@@ -1431,34 +1443,22 @@ end $$;</pre>
     }
 
     // ---------------------------------------------------------
-    // 4. SUPABASE CLOUD SYNC (MENDUKUNG sb_publishable_ & eyJ)
+    // 4. SUPABASE CLOUD SYNC & MAGIC LINK ENGINE
     // ---------------------------------------------------------
-    function normalizeSupabaseUrl(rawUrl) {
-      let url = (rawUrl || '').trim();
-      url = url.replace(/\/rest\/v1\/?$/i, '');
-      url = url.replace(/\/+$/, '');
-      return url;
+    function sanitizeSupabaseUrl(rawUrl) {
+      return String(rawUrl || '')
+        .trim()
+        .replace(/\/rest\/v1\/?$/i, '')
+        .replace(/\/+$/, '');
     }
 
     function getCloudConfig() {
       try {
         const raw = localStorage.getItem(CLOUD_CFG_KEY);
-        if (!raw) return null;
-        const cfg = JSON.parse(raw);
-        if (cfg && cfg.url) cfg.url = normalizeSupabaseUrl(cfg.url);
-        return cfg;
-      } catch (e) {
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
         return null;
       }
-    }
-
-    function saveCloudConfig(cfg) {
-      const cleanCfg = {
-        url: normalizeSupabaseUrl(cfg.url),
-        key: (cfg.key || '').trim(),
-        workspaceId: (cfg.workspaceId || 'biomechanic-main').trim() || 'biomechanic-main'
-      };
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cleanCfg));
     }
 
     function checkMagicUrlParams() {
@@ -1468,80 +1468,124 @@ end $$;</pre>
         const sbKey = params.get('sb_key');
         const sbWs = params.get('sb_ws') || 'biomechanic-main';
         if (sbUrl && sbKey) {
-          saveCloudConfig({ url: sbUrl, key: sbKey, workspaceId: sbWs });
-          const cleanUrl = window.location.origin + window.location.pathname;
-          window.history.replaceState({}, document.title, cleanUrl);
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({
+            url: sanitizeSupabaseUrl(sbUrl),
+            key: sbKey.trim(),
+            workspaceId: sbWs.trim()
+          }));
+          window.history.replaceState({}, document.title, window.location.pathname);
         }
-      } catch (e) {
-        console.warn('Magic link parse error:', e);
+      } catch (_) {}
+    }
+
+    function updateCloudSyncBadge(status, labelText, detailMessage = '') {
+      const dot = document.getElementById('cloud-status-dot');
+      const label = document.getElementById('cloud-status-label');
+      const authPill = document.getElementById('auth-cloud-pill');
+      const banner = document.getElementById('cloud-modal-status-banner');
+      const bannerText = document.getElementById('cloud-modal-status-text');
+      const syncNowBtn = document.getElementById('btn-force-sync-now');
+      const shareBox = document.getElementById('cloud-share-link-box');
+
+      if (label) label.textContent = labelText;
+
+      if (status === 'connected') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        if (authPill) {
+          authPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Cloud Aktif</span>';
+        }
+        if (banner) {
+          banner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2';
+        }
+        if (bannerText) {
+          bannerText.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i><strong>Terhubung Real-Time ke Supabase Cloud.</strong> Semua perubahan otomatis tersinkron.';
+        }
+        if (syncNowBtn) syncNowBtn.classList.remove('hidden');
+        if (shareBox) shareBox.classList.remove('hidden');
+      } else if (status === 'syncing') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-ping';
+        if (bannerText) {
+          bannerText.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Menyinkronkan dengan Supabase...';
+        }
+      } else if (status === 'error') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        if (banner) {
+          banner.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2';
+        }
+        if (bannerText) {
+          bannerText.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i>${escapeHtml(detailMessage || 'Gagal terhubung ke Supabase.')}`;
+        }
+        if (syncNowBtn) syncNowBtn.classList.add('hidden');
+        if (shareBox) shareBox.classList.add('hidden');
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        if (authPill) {
+          authPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Cloud</span>';
+        }
+        if (banner) {
+          banner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2';
+        }
+        if (bannerText) {
+          bannerText.innerHTML = '<i class="fa-solid fa-circle-info mr-1.5"></i>Belum terhubung ke Supabase (Mode Penyimpanan Lokal).';
+        }
+        if (syncNowBtn) syncNowBtn.classList.add('hidden');
+        if (shareBox) shareBox.classList.add('hidden');
       }
     }
 
-    function buildSupabaseHeaders(key, extraHeaders = {}) {
-      const cleanKey = (key || '').trim();
+    function openCloudModal() {
+      const cfg = getCloudConfig();
+      if (cfg) {
+        document.getElementById('sb-input-url').value = cfg.url || '';
+        document.getElementById('sb-input-key').value = cfg.key || '';
+        document.getElementById('sb-input-workspace').value = cfg.workspaceId || 'biomechanic-main';
+      }
+      document.getElementById('modal-cloud-sync').classList.remove('hidden');
+    }
+
+    function saveAndConnectCloud() {
+      const url = sanitizeSupabaseUrl(document.getElementById('sb-input-url').value);
+      const key = document.getElementById('sb-input-key').value.trim();
+      const workspaceId = (document.getElementById('sb-input-workspace').value.trim() || 'biomechanic-main');
+
+      if (!url || !key) {
+        showToast('Masukkan Project URL dan Publishable/Anon Key terlebih dahulu.', 'error');
+        return;
+      }
+
+      document.getElementById('sb-input-url').value = url;
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key, workspaceId }));
+      initSupabaseSync(true);
+    }
+
+    function disconnectCloudSync() {
+      localStorage.removeItem(CLOUD_CFG_KEY);
+      if (supabaseChannel && supabaseClient) {
+        try { supabaseClient.removeChannel(supabaseChannel); } catch (_) {}
+      }
+      supabaseChannel = null;
+      supabaseClient = null;
+      updateCloudSyncBadge('offline', 'Lokal');
+      showToast('Koneksi Cloud Sync diputuskan.', 'info');
+    }
+
+    function buildSupabaseHeaders(apiKey) {
       const headers = {
-        'apikey': cleanKey,
+        'apikey': apiKey,
         'Content-Type': 'application/json',
-        ...extraHeaders
+        'Prefer': 'resolution=merge-duplicates,return=representation'
       };
-      // Supabase publishable key (sb_publishable_...) tidak boleh dikirim sebagai Bearer JWT
-      if (cleanKey.startsWith('eyJ')) {
-        headers['Authorization'] = `Bearer ${cleanKey}`;
+      if (!apiKey.startsWith('sb_publishable_')) {
+        headers['Authorization'] = `Bearer ${apiKey}`;
       }
       return headers;
     }
 
-    function updateCloudSyncBadge(status, labelText, detailMsg = '') {
-      const dot = document.getElementById('cloud-status-dot');
-      const label = document.getElementById('cloud-status-label');
-      const authPill = document.getElementById('auth-cloud-pill');
-      const modalBanner = document.getElementById('cloud-modal-status-banner');
-      const modalText = document.getElementById('cloud-modal-status-text');
-      const shareBox = document.getElementById('cloud-share-link-box');
-      const forceBtn = document.getElementById('btn-force-sync-now');
-
-      if (dot && label) {
-        dot.className = 'w-2 h-2 rounded-full ' + (
-          status === 'connected' ? 'bg-emerald-500 animate-pulse' :
-          status === 'syncing' ? 'bg-sky-500 animate-ping' :
-          status === 'error' ? 'bg-rose-500' : 'bg-slate-400'
-        );
-        label.textContent = labelText;
-      }
-      if (authPill) {
-        const authDot = authPill.querySelector('span');
-        if (authDot) {
-          authDot.className = 'w-2 h-2 rounded-full ' + (
-            status === 'connected' ? 'bg-emerald-500' :
-            status === 'error' ? 'bg-rose-500' : 'bg-slate-400'
-          );
-        }
-      }
-      if (modalBanner && modalText) {
-        if (status === 'connected') {
-          modalBanner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2';
-          modalText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i><strong>Terhubung Real-Time ke Supabase Cloud!</strong> Semua data otomatis tersinkronisasi.`;
-          if (shareBox) shareBox.classList.remove('hidden');
-          if (forceBtn) forceBtn.classList.remove('hidden');
-        } else if (status === 'error') {
-          modalBanner.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2';
-          modalText.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i><strong>Gagal terhubung:</strong> ${escapeHtml(detailMsg || 'Periksa URL, Key, dan SQL tabel Supabase.')}`;
-          if (shareBox) shareBox.classList.add('hidden');
-          if (forceBtn) forceBtn.classList.add('hidden');
-        } else {
-          modalBanner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2';
-          modalText.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i>Belum terhubung ke Supabase (Mode Penyimpanan Lokal).`;
-          if (shareBox) shareBox.classList.add('hidden');
-          if (forceBtn) forceBtn.classList.add('hidden');
-        }
-      }
-    }
-
-    async function pullStateFromCloud(isInitialConnect = false) {
+    async function pullStateFromCloud(pushIfMissing = false) {
       const cfg = getCloudConfig();
       if (!cfg || !cfg.url || !cfg.key) return;
-      const wsId = encodeURIComponent(cfg.workspaceId || 'biomechanic-main');
-      const endpoint = `${cfg.url}/rest/v1/biomechanic_workspace?id=eq.${wsId}&select=payload,updated_at`;
+      const wsId = cfg.workspaceId || 'biomechanic-main';
+      const endpoint = `${cfg.url}/rest/v1/biomechanic_workspace?id=eq.${encodeURIComponent(wsId)}&select=payload,updated_at`;
 
       const res = await fetch(endpoint, {
         method: 'GET',
@@ -1549,57 +1593,59 @@ end $$;</pre>
       });
 
       if (!res.ok) {
-        let errDetail = `HTTP ${res.status}`;
-        try {
-          const errJson = await res.json();
-          errDetail = errJson.message || errJson.hint || errJson.error || errDetail;
-        } catch (_) {}
-        throw new Error(errDetail);
+        const errText = await res.text();
+        throw new Error(`${res.status} ${errText}`);
       }
 
       const rows = await res.json();
-      const row = Array.isArray(rows) ? rows[0] : null;
-      if (row && row.payload) {
-        applyRemotePayload(row.payload);
-        updateCloudSyncBadge('connected', 'Cloud Sync');
-      } else if (isInitialConnect) {
+      if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+        applyRemotePayload(rows[0].payload);
+      } else if (pushIfMissing) {
         await pushStateToCloud();
       }
+      updateCloudSyncBadge('connected', 'Cloud Sync');
     }
 
     async function pushStateToCloud() {
       const cfg = getCloudConfig();
       if (!cfg || !cfg.url || !cfg.key) return;
       const wsId = cfg.workspaceId || 'biomechanic-main';
-      updateCloudSyncBadge('syncing', 'Menyimpan...');
       isPushingToCloud = true;
+
       try {
-        const endpoint = `${cfg.url}/rest/v1/biomechanic_workspace?on_conflict=id`;
+        const { auth, theme, ...syncablePayload } = state;
+        const endpoint = `${cfg.url}/rest/v1/biomechanic_workspace`;
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: buildSupabaseHeaders(cfg.key, {
-            'Prefer': 'resolution=merge-duplicates,return=minimal'
-          }),
-          body: JSON.stringify([{
+          headers: buildSupabaseHeaders(cfg.key),
+          body: JSON.stringify({
             id: wsId,
-            payload: state,
+            payload: syncablePayload,
             updated_at: new Date().toISOString()
-          }])
+          })
         });
+
         if (!res.ok) {
-          let errDetail = `HTTP ${res.status}`;
-          try {
-            const errJson = await res.json();
-            errDetail = errJson.message || errJson.hint || errJson.error || errDetail;
-          } catch (_) {}
-          throw new Error(errDetail);
+          const errText = await res.text();
+          throw new Error(`${res.status} ${errText}`);
         }
         updateCloudSyncBadge('connected', 'Cloud Sync');
       } catch (err) {
         console.warn('Cloud push error:', err);
-        updateCloudSyncBadge('error', 'Gagal Sync', err.message || 'Gagal mengirim data ke Supabase.');
+        updateCloudSyncBadge('error', 'Sync Error', 'Gagal mengirim data ke Supabase.');
       } finally {
         setTimeout(() => { isPushingToCloud = false; }, 600);
+      }
+    }
+
+    async function syncNowWithCloud() {
+      updateCloudSyncBadge('syncing', 'Syncing...');
+      try {
+        await pullStateFromCloud(true);
+        showToast('Data berhasil disinkronkan dengan Cloud!');
+      } catch (err) {
+        updateCloudSyncBadge('error', 'Sync Error', err.message);
+        showToast('Gagal sinkronisasi: ' + err.message, 'error');
       }
     }
 
@@ -1609,6 +1655,7 @@ end $$;</pre>
         updateCloudSyncBadge('offline', 'Lokal');
         return;
       }
+
       try {
         if (supabaseChannel && supabaseClient) {
           await supabaseClient.removeChannel(supabaseChannel);
@@ -1627,7 +1674,7 @@ end $$;</pre>
                 'postgres_changes',
                 { event: '*', schema: 'public', table: 'biomechanic_workspace', filter: `id=eq.${wsId}` },
                 (payload) => {
-                  if (payload.new && payload.new.payload) {
+                  if (payload.new && payload.new.payload && !isPushingToCloud) {
                     applyRemotePayload(payload.new.payload);
                     updateCloudSyncBadge('connected', 'Cloud Sync');
                     showToast('Data diperbarui secara real-time dari perangkat lain!', 'info');
@@ -1661,78 +1708,70 @@ end $$;</pre>
       }
     }
 
-    function openCloudModal() {
+    function copyClientMagicLink() {
       const cfg = getCloudConfig();
-      document.getElementById('sb-input-url').value = cfg ? cfg.url : '';
-      document.getElementById('sb-input-key').value = cfg ? cfg.key : '';
-      document.getElementById('sb-input-workspace').value = cfg ? cfg.workspaceId : 'biomechanic-main';
-      document.getElementById('modal-cloud-sync').classList.remove('hidden');
-    }
-
-    async function saveAndConnectCloud() {
-      const rawUrl = document.getElementById('sb-input-url').value;
-      const cleanUrl = normalizeSupabaseUrl(rawUrl);
-      const key = document.getElementById('sb-input-key').value.trim();
-      const workspaceId = document.getElementById('sb-input-workspace').value.trim() || 'biomechanic-main';
-
-      document.getElementById('sb-input-url').value = cleanUrl;
-
-      if (!cleanUrl || !key) {
-        showToast('Mohon isi Supabase Project URL dan Publishable/Anon Key.', 'error');
+      if (!cfg || !cfg.url || !cfg.key) {
+        showToast('Hubungkan ke Supabase terlebih dahulu.', 'error');
         return;
       }
-      saveCloudConfig({ url: cleanUrl, key, workspaceId });
-      await initSupabaseSync(true);
-    }
-
-    async function syncNowWithCloud() {
-      await pushStateToCloud();
-      await pullStateFromCloud(false);
-      showToast('Sinkronisasi manual selesai!');
-    }
-
-    function disconnectCloudSync() {
-      localStorage.removeItem(CLOUD_CFG_KEY);
-      if (supabaseChannel && supabaseClient) {
-        supabaseClient.removeChannel(supabaseChannel);
-      }
-      supabaseChannel = null;
-      supabaseClient = null;
-      updateCloudSyncBadge('offline', 'Lokal');
-      showToast('Koneksi Supabase diputuskan (Kembali ke mode lokal).', 'info');
+      const baseUrl = window.location.origin + window.location.pathname;
+      const magicUrl = `${baseUrl}?sb_url=${encodeURIComponent(cfg.url)}&sb_key=${encodeURIComponent(cfg.key)}&sb_ws=${encodeURIComponent(cfg.workspaceId || 'biomechanic-main')}`;
+      copyTextFallback(magicUrl, 'Link otomatis untuk HP Klien berhasil disalin!');
     }
 
     function copySupabaseSql() {
-      const sqlText = document.getElementById('supabase-sql-snippet').textContent;
-      copyTextFallback(sqlText, 'Kode SQL berhasil disalin! Tempel & Run di SQL Editor Supabase.');
-    }
-
-    function copyClientMagicLink() {
-      const cfg = getCloudConfig();
-      if (!cfg) return;
-      const base = window.location.origin + window.location.pathname;
-      const magicUrl = `${base}?sb_url=${encodeURIComponent(cfg.url)}&sb_key=${encodeURIComponent(cfg.key)}&sb_ws=${encodeURIComponent(cfg.workspaceId)}`;
-      copyTextFallback(magicUrl, 'Link Klien Otomatis disalin! Bagikan ke HP Klien.');
+      const sqlEl = document.getElementById('supabase-sql-snippet');
+      if (sqlEl) {
+        copyTextFallback(sqlEl.textContent, 'Kode SQL Supabase berhasil disalin!');
+      }
     }
 
     // ---------------------------------------------------------
-    // 5. AUTHENTICATION & THEME
+    // 5. AUTHENTICATION, ACCOUNT SETTINGS & THEME
     // ---------------------------------------------------------
+    function setTheme(themeName) {
+      state.theme = themeName === 'light' ? 'light' : 'dark';
+      document.body.classList.toggle('theme-dark', state.theme === 'dark');
+
+      const btnLight = document.getElementById('btn-theme-light');
+      const btnDark = document.getElementById('btn-theme-dark');
+      const authIcon = document.getElementById('auth-theme-icon');
+
+      if (btnLight && btnDark) {
+        if (state.theme === 'light') {
+          btnLight.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 bg-white text-amber-500 shadow-sm';
+          btnDark.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 text-slate-600';
+        } else {
+          btnLight.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 text-slate-400';
+          btnDark.className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 bg-slate-800 text-sky-400 shadow-sm';
+        }
+      }
+      if (authIcon) {
+        authIcon.className = state.theme === 'dark' ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+      }
+    }
+
+    function toggleTheme() {
+      setTheme(state.theme === 'dark' ? 'light' : 'dark');
+      saveState(true);
+    }
+
     function setLoginRole(role) {
-      const coachBtn = document.getElementById('login-role-coach');
-      const clientBtn = document.getElementById('login-role-client');
-      const coachForm = document.getElementById('form-login-coach');
-      const clientForm = document.getElementById('form-login-client');
+      const btnCoach = document.getElementById('login-role-coach');
+      const btnClient = document.getElementById('login-role-client');
+      const formCoach = document.getElementById('form-login-coach');
+      const formClient = document.getElementById('form-login-client');
+
       if (role === 'coach') {
-        coachBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-rose-600 shadow-sm transition flex items-center justify-center gap-1.5';
-        clientBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
-        coachForm.classList.remove('hidden');
-        clientForm.classList.add('hidden');
+        btnCoach.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-rose-600 shadow-sm transition flex items-center justify-center gap-1.5';
+        btnClient.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+        formCoach.classList.remove('hidden');
+        formClient.classList.add('hidden');
       } else {
-        clientBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sky-600 shadow-sm transition flex items-center justify-center gap-1.5';
-        coachBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
-        clientForm.classList.remove('hidden');
-        coachForm.classList.add('hidden');
+        btnClient.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-sky-600 shadow-sm transition flex items-center justify-center gap-1.5';
+        btnCoach.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+        formClient.classList.remove('hidden');
+        formCoach.classList.add('hidden');
       }
     }
 
@@ -1742,10 +1781,10 @@ end $$;</pre>
     }
 
     function fillDemoClient() {
-      const sample = state.clients[0];
-      if (sample) {
-        document.getElementById('client-login-email').value = sample.email;
-        document.getElementById('client-login-pass').value = sample.password;
+      const firstClient = state.clients[0];
+      if (firstClient) {
+        document.getElementById('client-login-email').value = firstClient.email;
+        document.getElementById('client-login-pass').value = firstClient.password;
       }
     }
 
@@ -1753,6 +1792,7 @@ end $$;</pre>
       e.preventDefault();
       const email = document.getElementById('coach-login-email').value.trim().toLowerCase();
       const pass = document.getElementById('coach-login-pass').value.trim();
+
       if (email === state.coachAccount.email.toLowerCase() && pass === state.coachAccount.password) {
         state.auth = { isLoggedIn: true, role: 'coach', clientId: null };
         saveState(true);
@@ -1767,16 +1807,19 @@ end $$;</pre>
       e.preventDefault();
       const email = document.getElementById('client-login-email').value.trim().toLowerCase();
       const pass = document.getElementById('client-login-pass').value.trim();
-      const matched = state.clients.find(c => (c.email || '').toLowerCase() === email && c.password === pass);
+
+      const matched = state.clients.find(
+        c => c.email.toLowerCase() === email && c.password === pass
+      );
       if (matched) {
         state.auth = { isLoggedIn: true, role: 'client', clientId: matched.id };
         state.activeClientId = matched.id;
         state.mode = 'client';
         saveState(true);
         renderAll();
-        showToast(`Selamat datang, ${matched.name}!`);
+        showToast(`Halo ${matched.name}! Selamat memantau progres latihanmu.`);
       } else {
-        showToast('Akun klien tidak ditemukan atau password salah.', 'error');
+        showToast('Email atau password Klien tidak ditemukan.', 'error');
       }
     }
 
@@ -1784,6 +1827,7 @@ end $$;</pre>
       state.auth = { isLoggedIn: false, role: 'coach', clientId: null };
       saveState(true);
       renderAll();
+      showToast('Anda telah keluar dari sesi.', 'info');
     }
 
     function openCoachProfileModal() {
@@ -1797,7 +1841,7 @@ end $$;</pre>
     function saveCoachProfile(e) {
       e.preventDefault();
       state.coachAccount.name = document.getElementById('coach-prof-name').value.trim();
-      state.coachAccount.email = document.getElementById('coach-prof-email').value.trim();
+      state.coachAccount.email = document.getElementById('coach-prof-email').value.trim().toLowerCase();
       state.coachAccount.password = document.getElementById('coach-prof-pass').value.trim();
       state.coachAccount.recoveryPin = document.getElementById('coach-prof-pin').value.trim();
       saveState();
@@ -1807,6 +1851,9 @@ end $$;</pre>
     }
 
     function openCoachResetModal() {
+      document.getElementById('reset-coach-pin').value = '';
+      document.getElementById('reset-coach-email').value = state.coachAccount.email;
+      document.getElementById('reset-coach-pass').value = '';
       document.getElementById('modal-coach-reset').classList.remove('hidden');
     }
 
@@ -1814,45 +1861,23 @@ end $$;</pre>
       e.preventDefault();
       const pin = document.getElementById('reset-coach-pin').value.trim();
       if (pin !== state.coachAccount.recoveryPin) {
-        showToast('PIN Pemulihan tidak cocok.', 'error');
+        showToast('PIN Pemulihan salah!', 'error');
         return;
       }
-      state.coachAccount.email = document.getElementById('reset-coach-email').value.trim();
+      state.coachAccount.email = document.getElementById('reset-coach-email').value.trim().toLowerCase();
       state.coachAccount.password = document.getElementById('reset-coach-pass').value.trim();
       saveState();
       closeModal('modal-coach-reset');
-      document.getElementById('hint-coach-email').textContent = state.coachAccount.email;
-      showToast('Email & Password Coach berhasil diatur ulang!');
-    }
-
-    function setTheme(theme) {
-      state.theme = theme;
-      if (theme === 'dark') {
-        document.body.classList.add('theme-dark');
-        document.getElementById('btn-theme-dark').className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 bg-slate-800 text-sky-400 shadow-sm';
-        document.getElementById('btn-theme-light').className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 text-slate-400';
-        const authIcon = document.getElementById('auth-theme-icon');
-        if (authIcon) authIcon.className = 'fa-solid fa-sun text-amber-400';
-      } else {
-        document.body.classList.remove('theme-dark');
-        document.getElementById('btn-theme-light').className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 bg-white text-amber-500 shadow-sm';
-        document.getElementById('btn-theme-dark').className = 'px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 text-slate-600';
-        const authIcon = document.getElementById('auth-theme-icon');
-        if (authIcon) authIcon.className = 'fa-solid fa-moon';
-      }
-      saveState(true);
-    }
-
-    function toggleTheme() {
-      setTheme(state.theme === 'dark' ? 'light' : 'dark');
+      renderAll();
+      showToast('Akun Coach berhasil diatur ulang! Silakan login.');
     }
 
     // ---------------------------------------------------------
-    // 6. MODE & NAVIGATION
+    // 6. NAVIGATION & SUB-TABS SWITCHING
     // ---------------------------------------------------------
-    function switchMode(mode) {
+    function switchMode(newMode) {
       if (state.auth.role === 'client') return;
-      state.mode = mode;
+      state.mode = newMode;
       saveState(true);
       renderAll();
     }
@@ -1861,14 +1886,11 @@ end $$;</pre>
       currentPersonalTab = tab;
       ['log', 'gallery', 'history'].forEach(t => {
         const btn = document.getElementById(`ptab-${t}`);
-        const view = document.getElementById(`personal-sub-${t}`);
-        if (t === tab) {
-          btn.className = 'tab-active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2';
-          view.classList.remove('hidden');
-        } else {
-          btn.className = 'tab-inactive px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2';
-          view.classList.add('hidden');
-        }
+        const panel = document.getElementById(`personal-sub-${t}`);
+        if (btn) btn.className = t === tab
+          ? 'tab-active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2'
+          : 'tab-inactive px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2';
+        if (panel) panel.classList.toggle('hidden', t !== tab);
       });
       if (tab === 'gallery') renderPersonalGallery();
       if (tab === 'history') renderPersonalHistory();
@@ -1878,14 +1900,11 @@ end $$;</pre>
       currentClientTab = tab;
       ['session', 'posture', 'gallery', 'compare', 'history'].forEach(t => {
         const btn = document.getElementById(`ctab-${t}`);
-        const view = document.getElementById(`client-sub-${t}`);
-        if (t === tab) {
-          btn.className = 'tab-active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2';
-          view.classList.remove('hidden');
-        } else {
-          btn.className = 'tab-inactive px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2';
-          view.classList.add('hidden');
-        }
+        const panel = document.getElementById(`client-sub-${t}`);
+        if (btn) btn.className = t === tab
+          ? 'tab-active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2'
+          : 'tab-inactive px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2';
+        if (panel) panel.classList.toggle('hidden', t !== tab);
       });
       if (tab === 'posture') renderPostureGuides();
       if (tab === 'gallery') renderClientGallery();
@@ -1894,13 +1913,217 @@ end $$;</pre>
     }
 
     // ---------------------------------------------------------
-    // 7. PERSONAL MODE LOGIC
+    // 7. STRUCTURED EXERCISE & SET BUILDER + PERSONAL MODE
     // ---------------------------------------------------------
+    function parseTemplateToStructuredExercises(templateText) {
+      if (!templateText) return [];
+      return templateText
+        .split('\n')
+        .map(line => line.replace(/^[•\-\*]\s*/, '').trim())
+        .filter(Boolean)
+        .map(line => {
+          const colonIdx = line.indexOf(':');
+          const name = colonIdx !== -1 ? line.slice(0, colonIdx).trim() : line;
+          const guide = colonIdx !== -1 ? line.slice(colonIdx + 1).trim() : '';
+
+          // Deteksi jumlah set awal dari teks panduan (mis. "3 set" atau "2–3 set" -> ambil angka awal)
+          let setCount = 3;
+          const setMatch = guide.match(/(\d+)\s*(?:–\s*\d+\s*)?set/i);
+          if (setMatch) {
+            setCount = Math.max(1, Math.min(8, parseInt(setMatch[1], 10) || 3));
+          }
+
+          // Deteksi target reps awal (mis. "10–15 repetisi" -> "10")
+          let defaultReps = '';
+          const repMatch = guide.match(/×\s*(\d+)/i);
+          if (repMatch) {
+            defaultReps = repMatch[1];
+          }
+
+          const sets = Array.from({ length: setCount }, () => ({
+            weight: '',
+            reps: defaultReps
+          }));
+
+          return { name, guide, sets };
+        });
+    }
+
+    function renderExerciseBuilder(target) {
+      const containerId = target === 'client' ? 'client-exercise-builder' : 'personal-exercise-builder';
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const list = workoutBuilderState[target] || [];
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-400">
+            Belum ada gerakan. Klik <strong>Isi Template Otomatis</strong> atau <strong>+ Tambah Gerakan Latihan</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((ex, exIdx) => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <!-- Baris Nama Gerakan -->
+          <div class="flex items-start gap-2">
+            <span class="mt-2 px-2 py-0.5 rounded-lg bg-rose-500 text-white text-[10px] font-mono-num font-bold shrink-0">#${exIdx + 1}</span>
+            <div class="flex-1 space-y-1">
+              <input
+                type="text"
+                value="${escapeHtml(ex.name)}"
+                oninput="updateExerciseName('${target}', ${exIdx}, this.value)"
+                placeholder="Nama gerakan latihan..."
+                required
+                class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900"
+              />
+              ${ex.guide ? `<p class="text-[10px] text-sky-600 font-medium px-1"><i class="fa-solid fa-circle-info mr-1"></i>Target Fitbod: ${escapeHtml(ex.guide)}</p>` : ''}
+            </div>
+            <button type="button" onclick="removeExerciseRow('${target}', ${exIdx})" class="mt-1.5 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus Gerakan">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+
+          <!-- Header Kolom Set / Beban / Reps -->
+          <div class="grid grid-cols-12 gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <div class="col-span-3">Set</div>
+            <div class="col-span-4">Beban (kg)</div>
+            <div class="col-span-4">Reps</div>
+            <div class="col-span-1"></div>
+          </div>
+
+          <!-- Daftar Baris Set -->
+          <div class="space-y-1.5">
+            ${ex.sets.map((s, setIdx) => `
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <div class="col-span-3">
+                  <span class="block w-full py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-mono-num font-bold text-slate-700 text-center">Set ${setIdx + 1}</span>
+                </div>
+                <div class="col-span-4">
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    value="${escapeHtml(s.weight)}"
+                    oninput="updateExerciseSetField('${target}', ${exIdx}, ${setIdx}, 'weight', this.value)"
+                    placeholder="0 kg"
+                    class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-mono-num text-center"
+                  />
+                </div>
+                <div class="col-span-4">
+                  <input
+                    type="text"
+                    value="${escapeHtml(s.reps)}"
+                    oninput="updateExerciseSetField('${target}', ${exIdx}, ${setIdx}, 'reps', this.value)"
+                    placeholder="12"
+                    class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-mono-num text-center"
+                  />
+                </div>
+                <div class="col-span-1 flex justify-center">
+                  ${ex.sets.length > 1 ? `
+                    <button type="button" onclick="removeSetFromExercise('${target}', ${exIdx}, ${setIdx})" class="text-slate-400 hover:text-rose-500 p-1" title="Hapus Set">
+                      <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Tombol Tambah Set -->
+          <div class="pt-1">
+            <button type="button" onclick="addSetToExercise('${target}', ${exIdx})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold transition inline-flex items-center gap-1">
+              <i class="fa-solid fa-plus text-[10px]"></i> Tambah Set
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addExerciseRow(target) {
+      if (!Array.isArray(workoutBuilderState[target])) workoutBuilderState[target] = [];
+      workoutBuilderState[target].push({
+        name: '',
+        guide: '',
+        sets: [{ weight: '', reps: '12' }]
+      });
+      renderExerciseBuilder(target);
+    }
+
+    function removeExerciseRow(target, exIdx) {
+      workoutBuilderState[target].splice(exIdx, 1);
+      renderExerciseBuilder(target);
+    }
+
+    function updateExerciseName(target, exIdx, val) {
+      if (workoutBuilderState[target][exIdx]) {
+        workoutBuilderState[target][exIdx].name = val;
+      }
+    }
+
+    function addSetToExercise(target, exIdx) {
+      const ex = workoutBuilderState[target][exIdx];
+      if (!ex) return;
+      const lastSet = ex.sets[ex.sets.length - 1] || { weight: '', reps: '12' };
+      ex.sets.push({ weight: lastSet.weight, reps: lastSet.reps });
+      renderExerciseBuilder(target);
+    }
+
+    function removeSetFromExercise(target, exIdx, setIdx) {
+      const ex = workoutBuilderState[target][exIdx];
+      if (!ex || ex.sets.length <= 1) return;
+      ex.sets.splice(setIdx, 1);
+      renderExerciseBuilder(target);
+    }
+
+    function updateExerciseSetField(target, exIdx, setIdx, field, val) {
+      const ex = workoutBuilderState[target][exIdx];
+      if (ex && ex.sets[setIdx]) {
+        ex.sets[setIdx][field] = val;
+      }
+    }
+
+    function serializeExerciseLogsToSummary(exerciseLogs) {
+      return exerciseLogs.map(ex => {
+        const setsStr = ex.sets
+          .map((s, i) => `Set ${i + 1}: ${s.weight !== '' ? s.weight + ' kg' : '- kg'} × ${s.reps || '-'} reps`)
+          .join(' | ');
+        return `• ${ex.name}\n  ${setsStr}`;
+      }).join('\n');
+    }
+
+    function renderSessionExercisesDisplay(sessionObj) {
+      if (Array.isArray(sessionObj.exerciseLogs) && sessionObj.exerciseLogs.length > 0) {
+        return `
+          <div class="space-y-2">
+            ${sessionObj.exerciseLogs.map((ex, idx) => `
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">${idx + 1}. ${escapeHtml(ex.name)}</span>
+                  <span class="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${ex.sets.length} Set</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${ex.sets.map((s, sIdx) => `
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono-num text-slate-700">
+                      <strong class="text-rose-600">S${sIdx + 1}:</strong> ${s.weight !== '' && s.weight !== null ? escapeHtml(s.weight) + ' kg' : '- kg'} × ${escapeHtml(s.reps || '-')} reps
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      return `<pre class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed bg-white p-3.5 rounded-2xl border border-slate-200">${escapeHtml(sessionObj.exercises || '')}</pre>`;
+    }
+
     function autoFillPersonalWorkout() {
       const lvl = document.getElementById('personal-level').value;
       const focus = document.getElementById('personal-focus').value;
       const tpl = (WORKOUT_TEMPLATES[focus] && WORKOUT_TEMPLATES[focus][lvl]) || '';
-      document.getElementById('personal-exercises').value = tpl;
+      workoutBuilderState.personal = parseTemplateToStructuredExercises(tpl);
+      renderExerciseBuilder('personal');
     }
 
     function updatePersonalHeight(val) {
@@ -1918,8 +2141,22 @@ end $$;</pre>
       const weight = parseFloat(document.getElementById('personal-weight').value);
       const level = document.getElementById('personal-level').value;
       const focus = document.getElementById('personal-focus').value;
-      const exercises = document.getElementById('personal-exercises').value.trim();
       const notes = document.getElementById('personal-notes').value.trim();
+
+      const validLogs = (workoutBuilderState.personal || [])
+        .filter(ex => ex.name && ex.name.trim() !== '')
+        .map(ex => ({
+          name: ex.name.trim(),
+          guide: ex.guide || '',
+          sets: ex.sets.map(s => ({ weight: String(s.weight ?? '').trim(), reps: String(s.reps ?? '').trim() }))
+        }));
+
+      if (validLogs.length === 0) {
+        showToast('Tambahkan minimal 1 gerakan latihan sebelum menyimpan.', 'error');
+        return;
+      }
+
+      const exercises = serializeExerciseLogsToSummary(validLogs);
 
       if (state.personal.sessions.length === 0) {
         state.personal.startWeight = weight;
@@ -1931,6 +2168,7 @@ end $$;</pre>
         weight,
         level,
         focus,
+        exerciseLogs: validLogs,
         exercises,
         notes
       });
@@ -2057,7 +2295,7 @@ end $$;</pre>
               <button onclick="deletePersonalSession('${s.id}')" class="text-rose-500 hover:text-rose-700" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>
             </div>
           </div>
-          <pre class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed bg-white p-3 rounded-xl border border-slate-200">${escapeHtml(s.exercises)}</pre>
+          ${renderSessionExercisesDisplay(s)}
           ${s.notes ? `<p class="text-[11px] text-slate-500 italic"><i class="fa-regular fa-comment-dots mr-1"></i>${escapeHtml(s.notes)}</p>` : ''}
         </div>
       `).join('');
@@ -2081,7 +2319,8 @@ end $$;</pre>
       const lvl = document.getElementById('client-sess-level').value;
       const focus = document.getElementById('client-sess-focus').value;
       const tpl = (WORKOUT_TEMPLATES[focus] && WORKOUT_TEMPLATES[focus][lvl]) || '';
-      document.getElementById('client-sess-exercises').value = tpl;
+      workoutBuilderState.client = parseTemplateToStructuredExercises(tpl);
+      renderExerciseBuilder('client');
     }
 
     function saveClientSession(e) {
@@ -2097,8 +2336,22 @@ end $$;</pre>
       const bodyFat = parseFloat(document.getElementById('client-sess-fat').value) || null;
       const level = document.getElementById('client-sess-level').value;
       const focus = document.getElementById('client-sess-focus').value;
-      const exercises = document.getElementById('client-sess-exercises').value.trim();
       const notes = document.getElementById('client-sess-notes').value.trim();
+
+      const validLogs = (workoutBuilderState.client || [])
+        .filter(ex => ex.name && ex.name.trim() !== '')
+        .map(ex => ({
+          name: ex.name.trim(),
+          guide: ex.guide || '',
+          sets: ex.sets.map(s => ({ weight: String(s.weight ?? '').trim(), reps: String(s.reps ?? '').trim() }))
+        }));
+
+      if (validLogs.length === 0) {
+        showToast('Tambahkan minimal 1 gerakan latihan sebelum menyimpan.', 'error');
+        return;
+      }
+
+      const exercises = serializeExerciseLogsToSummary(validLogs);
 
       client.sessions.push({
         sessionNumber: nextNum,
@@ -2109,6 +2362,7 @@ end $$;</pre>
         bodyFat,
         level,
         focus,
+        exerciseLogs: validLogs,
         exercises,
         notes
       });
@@ -2214,7 +2468,7 @@ end $$;</pre>
               <span>${viewedSess.date}</span>
             </div>
           </div>
-          <pre class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed bg-white p-3.5 rounded-2xl border border-slate-200">${escapeHtml(viewedSess.exercises)}</pre>
+          ${renderSessionExercisesDisplay(viewedSess)}
           ${viewedSess.notes ? `<p class="text-xs text-slate-600"><i class="fa-solid fa-stethoscope text-rose-500 mr-1.5"></i><strong>Evaluasi Coach:</strong> ${escapeHtml(viewedSess.notes)}</p>` : ''}
         `;
       }
@@ -2827,7 +3081,7 @@ end $$;</pre>
               ${canEdit ? `<button onclick="deleteClientSession(${s.sessionNumber})" class="text-rose-500 hover:text-rose-700" title="Hapus Sesi"><i class="fa-solid fa-trash-can"></i></button>` : ''}
             </div>
           </div>
-          <pre class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed bg-white p-3 rounded-xl border border-slate-200">${escapeHtml(s.exercises)}</pre>
+          ${renderSessionExercisesDisplay(s)}
           ${s.notes ? `<p class="text-[11px] text-slate-600"><i class="fa-solid fa-stethoscope text-rose-500 mr-1"></i>${escapeHtml(s.notes)}</p>` : ''}
         </div>
       `).join('');
