@@ -352,8 +352,35 @@
         </div>
 
         <!-- Personal Sub-Tab: LOG -->
-        <div id="personal-sub-log" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div id="personal-sub-log" class="space-y-6">
+          <!-- Weight Trend Chart (Di Atas Form Sesi Latihan) -->
+          <div class="w-full glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Grafik Dinamika Berat Badan Pribadi</h2>
+                <p class="text-xs text-slate-500">Pemantauan tren berat badan di setiap sesi latihan (12 sesi terakhir).</p>
+              </div>
+              <span class="text-xs font-mono-num font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200">Weight Tracker</span>
+            </div>
+            <div id="personal-weight-chart" class="w-full h-48 sm:h-56 flex items-center justify-center bg-slate-50/70 rounded-2xl border border-slate-100 p-4"></div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <p class="text-[11px] text-slate-500">Berat Awal</p>
+                <p id="personal-stat-start" class="text-sm font-extrabold font-mono-num text-slate-800">68.5 kg</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <p class="text-[11px] text-slate-500">Berat Terkini</p>
+                <p id="personal-stat-now" class="text-sm font-extrabold font-mono-num text-slate-800">68.5 kg</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <p class="text-[11px] text-slate-500">Selisih Total</p>
+                <p id="personal-stat-diff" class="text-sm font-extrabold font-mono-num text-emerald-600">0.0 kg</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Catat Sesi Latihan Pribadi (Di Bawah Grafik Berat Badan) -->
+          <div class="w-full glass-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-slate-900">Catat Sesi Latihan Pribadi</h2>
@@ -401,7 +428,7 @@
                   <label class="block text-xs font-semibold text-slate-700">Daftar Gerakan, Set, Beban (kg) & Reps</label>
                   <button type="button" onclick="autoFillPersonalWorkout()" class="text-[11px] font-bold text-rose-500 hover:underline">Isi Template Fitbod</button>
                 </div>
-                <div id="personal-exercise-builder" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+                <div id="personal-exercise-builder" class="space-y-3 max-h-[440px] overflow-y-auto pr-1"></div>
                 <button type="button" onclick="addExerciseRow('personal')" class="mt-2.5 w-full py-2 px-3 rounded-xl border border-dashed border-sky-300 bg-sky-50/70 hover:bg-sky-100 text-sky-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
                   <i class="fa-solid fa-plus"></i> Tambah Gerakan Latihan
                 </button>
@@ -416,32 +443,6 @@
                 <i class="fa-solid fa-floppy-disk"></i> Simpan Sesi Pribadi
               </button>
             </form>
-          </div>
-
-          <!-- Weight Trend Chart -->
-          <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">Grafik Dinamika Berat Badan Pribadi</h2>
-                <p class="text-xs text-slate-500">Pemantauan tren berat badan di setiap sesi latihan (12 sesi terakhir).</p>
-              </div>
-              <span class="text-xs font-mono-num font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200">Weight Tracker</span>
-            </div>
-            <div id="personal-weight-chart" class="w-full h-56 flex items-center justify-center bg-slate-50/70 rounded-2xl border border-slate-100 p-4"></div>
-            <div class="grid grid-cols-3 gap-3 text-center">
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <p class="text-[11px] text-slate-500">Berat Awal</p>
-                <p id="personal-stat-start" class="text-sm font-extrabold font-mono-num text-slate-800">68.5 kg</p>
-              </div>
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <p class="text-[11px] text-slate-500">Berat Terkini</p>
-                <p id="personal-stat-now" class="text-sm font-extrabold font-mono-num text-slate-800">68.5 kg</p>
-              </div>
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <p class="text-[11px] text-slate-500">Selisih Total</p>
-                <p id="personal-stat-diff" class="text-sm font-extrabold font-mono-num text-emerald-600">0.0 kg</p>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -461,10 +462,15 @@
 
         <!-- Personal Sub-Tab: HISTORY -->
         <div id="personal-sub-history" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Riwayat Sesi Latihan Pribadi</h2>
-              <p class="text-xs text-slate-500">Seluruh catatan sesi pribadi yang pernah disimpan.</p>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Folder Riwayat Sesi Latihan Pribadi</h2>
+              <p class="text-xs text-slate-500">Klik folder sesi untuk melihat rincian gerakan, set, beban, dan repetisi.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="personal-history-folder-count" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-mono-num font-bold">0 Folder</span>
+              <button type="button" onclick="toggleAllHistoryFolders('personal-history-list', true)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">Buka Semua</button>
+              <button type="button" onclick="toggleAllHistoryFolders('personal-history-list', false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">Tutup Semua</button>
             </div>
           </div>
           <div id="personal-history-list" class="space-y-3"></div>
@@ -557,9 +563,23 @@
         </div>
 
         <!-- CLIENT SUB-TAB 1: LOG SESI LATIHAN -->
-        <div id="client-sub-session" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Input Session Form (Coach Only) -->
-          <div id="coach-session-form-card" class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div id="client-sub-session" class="space-y-6">
+          <!-- Session Timeline & Matrix (Di Atas Input Sesi) -->
+          <div id="client-session-timeline-col" class="w-full glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Peta Pertemuan Paket PT (10 Sesi)</h2>
+                <p class="text-xs text-slate-500">Ringkasan kuota pertemuan paket 10x. Klik kartu sesi terisi untuk melihat rincian di folder Riwayat Sesi.</p>
+              </div>
+              <span class="text-xs font-mono-num font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-600 border border-sky-200">10-Session Blueprint</span>
+            </div>
+
+            <!-- 10-Slot Visual Grid -->
+            <div id="client-10-slot-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+          </div>
+
+          <!-- Input Session Form (Coach Only - Di Bawah Peta Pertemuan) -->
+          <div id="coach-session-form-card" class="w-full glass-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-slate-900">Input Sesi Pertemuan PT</h2>
@@ -577,21 +597,6 @@
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Berat Badan (kg)</label>
                   <input type="number" step="0.1" id="client-sess-weight" value="54.0" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-3 gap-2.5">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Pinggang (cm)</label>
-                  <input type="number" step="0.5" id="client-sess-waist" placeholder="72" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Lingkar Lengan (cm)</label>
-                  <input type="number" step="0.5" id="client-sess-arm" placeholder="28" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Body Fat (%)</label>
-                  <input type="number" step="0.1" id="client-sess-fat" placeholder="24.5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono-num" />
                 </div>
               </div>
 
@@ -637,23 +642,6 @@
                 <i class="fa-solid fa-floppy-disk"></i> Simpan Sesi Pertemuan PT
               </button>
             </form>
-          </div>
-
-          <!-- Session Timeline & Matrix -->
-          <div id="client-session-timeline-col" class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">Peta Pertemuan Paket PT (10 Sesi)</h2>
-                <p class="text-xs text-slate-500">Klik kartu sesi untuk melihat rincian program latihan & evaluasi postur.</p>
-              </div>
-              <span class="text-xs font-mono-num font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-600 border border-sky-200">10-Session Blueprint</span>
-            </div>
-
-            <!-- 10-Slot Visual Grid -->
-            <div id="client-10-slot-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
-
-            <!-- Latest Session Highlight -->
-            <div id="client-latest-session-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3"></div>
           </div>
         </div>
 
@@ -724,10 +712,15 @@
 
         <!-- CLIENT SUB-TAB 5: RIWAYAT SESI -->
         <div id="client-sub-history" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Riwayat Lengkap Sesi Pertemuan PT</h2>
-              <p class="text-xs text-slate-500">Rekam jejak seluruh pertemuan, beban, dan catatan teknis Coach.</p>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Folder Riwayat Sesi Pertemuan PT</h2>
+              <p class="text-xs text-slate-500">Setiap pertemuan tersimpan dalam folder terpisah. Klik folder untuk membuka detail.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="client-history-folder-count" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-mono-num font-bold">0 Folder</span>
+              <button type="button" onclick="toggleAllHistoryFolders('client-history-list', true)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">Buka Semua</button>
+              <button type="button" onclick="toggleAllHistoryFolders('client-history-list', false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">Tutup Semua</button>
             </div>
           </div>
           <div id="client-history-list" class="space-y-3"></div>
@@ -2276,678 +2269,56 @@ end $$;</pre>
 
     function renderPersonalHistory() {
       const container = document.getElementById('personal-history-list');
+      const countBadge = document.getElementById('personal-history-folder-count');
       const sessions = [...(state.personal.sessions || [])].reverse();
+      if (countBadge) countBadge.textContent = `${sessions.length} Folder`;
       if (sessions.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Belum ada riwayat sesi latihan pribadi.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-400">Belum ada folder riwayat sesi latihan pribadi.</p>';
         return;
       }
-      container.innerHTML = sessions.map((s, idx) => `
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-mono-num font-bold">#${sessions.length - idx}</span>
-              <span class="text-xs font-bold text-slate-900">${escapeHtml(s.focus)}</span>
-              <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-600 text-[11px] font-bold">${escapeHtml(s.level || 'Pemula')}</span>
-            </div>
-            <div class="flex items-center gap-3 text-xs">
-              <span class="font-mono-num font-bold text-slate-700">${s.weight.toFixed(1)} kg</span>
-              <span class="font-mono-num text-slate-400">${s.date}</span>
-              <button onclick="deletePersonalSession('${s.id}')" class="text-rose-500 hover:text-rose-700" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>
-            </div>
-          </div>
-          ${renderSessionExercisesDisplay(s)}
-          ${s.notes ? `<p class="text-[11px] text-slate-500 italic"><i class="fa-regular fa-comment-dots mr-1"></i>${escapeHtml(s.notes)}</p>` : ''}
-        </div>
-      `).join('');
-    }
-
-    // ---------------------------------------------------------
-    // 8. CLIENT PT MODE LOGIC (10 SESSIONS)
-    // ---------------------------------------------------------
-    function getActiveClient() {
-      return state.clients.find(c => c.id === state.activeClientId) || state.clients[0];
-    }
-
-    function selectClient(clientId) {
-      state.activeClientId = clientId;
-      selectedClientSessionView = 1;
-      saveState(true);
-      renderClientDashboard();
-    }
-
-    function autoFillClientWorkout() {
-      const lvl = document.getElementById('client-sess-level').value;
-      const focus = document.getElementById('client-sess-focus').value;
-      const tpl = (WORKOUT_TEMPLATES[focus] && WORKOUT_TEMPLATES[focus][lvl]) || '';
-      workoutBuilderState.client = parseTemplateToStructuredExercises(tpl);
-      renderExerciseBuilder('client');
-    }
-
-    function saveClientSession(e) {
-      e.preventDefault();
-      const client = getActiveClient();
-      if (!client) return;
-
-      const nextNum = client.sessions.length + 1;
-      const date = document.getElementById('client-sess-date').value;
-      const weight = parseFloat(document.getElementById('client-sess-weight').value);
-      const waist = parseFloat(document.getElementById('client-sess-waist').value) || null;
-      const arm = parseFloat(document.getElementById('client-sess-arm').value) || null;
-      const bodyFat = parseFloat(document.getElementById('client-sess-fat').value) || null;
-      const level = document.getElementById('client-sess-level').value;
-      const focus = document.getElementById('client-sess-focus').value;
-      const notes = document.getElementById('client-sess-notes').value.trim();
-
-      const validLogs = (workoutBuilderState.client || [])
-        .filter(ex => ex.name && ex.name.trim() !== '')
-        .map(ex => ({
-          name: ex.name.trim(),
-          guide: ex.guide || '',
-          sets: ex.sets.map(s => ({ weight: String(s.weight ?? '').trim(), reps: String(s.reps ?? '').trim() }))
-        }));
-
-      if (validLogs.length === 0) {
-        showToast('Tambahkan minimal 1 gerakan latihan sebelum menyimpan.', 'error');
-        return;
-      }
-
-      const exercises = serializeExerciseLogsToSummary(validLogs);
-
-      client.sessions.push({
-        sessionNumber: nextNum,
-        date,
-        weight,
-        waist,
-        arm,
-        bodyFat,
-        level,
-        focus,
-        exerciseLogs: validLogs,
-        exercises,
-        notes
-      });
-      selectedClientSessionView = nextNum;
-      saveState();
-      renderClientDashboard();
-      showToast(`Sesi #${nextNum} untuk ${client.name} berhasil disimpan!`);
-    }
-
-    function deleteClientSession(sessionNum) {
-      const client = getActiveClient();
-      if (!client) return;
-      client.sessions = client.sessions
-        .filter(s => s.sessionNumber !== sessionNum)
-        .map((s, idx) => ({ ...s, sessionNumber: idx + 1 }));
-      selectedClientSessionView = Math.max(1, client.sessions.length);
-      saveState();
-      renderClientDashboard();
-      renderClientHistory();
-      showToast('Sesi pertemuan dihapus & nomor sesi disesuaikan.', 'info');
-    }
-
-    function renewClientPackage() {
-      const client = getActiveClient();
-      if (!client) return;
-      client.totalPackageSessions = (client.totalPackageSessions || 10) + 10;
-      saveState();
-      renderClientDashboard();
-      showToast(`Paket ${client.name} diperpanjang menjadi ${client.totalPackageSessions} sesi!`);
-    }
-
-    function renderClientDashboard() {
-      const client = getActiveClient();
-      if (!client) return;
-
-      // Populate selector
-      const selector = document.getElementById('client-selector');
-      selector.innerHTML = state.clients.map(c =>
-        `<option value="${c.id}" ${c.id === client.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
-      ).join('');
-
-      const completed = client.sessions.length;
-      const totalPkg = client.totalPackageSessions || 10;
-      const remaining = Math.max(0, totalPkg - completed);
-      const pct = Math.min(100, Math.round((completed / totalPkg) * 100));
-
-      document.getElementById('client-session-counter').textContent = `${completed} / ${totalPkg} Sesi`;
-      document.getElementById('client-session-progress-bar').style.width = `${pct}%`;
-      document.getElementById('client-package-badge').textContent = `Sisa ${remaining}x`;
-
-      document.getElementById('client-meta-age').textContent = `${client.age} thn`;
-      document.getElementById('client-meta-height').textContent = `${client.heightCm} cm`;
-      document.getElementById('client-meta-start-weight').textContent = `${Number(client.startWeight).toFixed(1)} kg`;
-      document.getElementById('client-meta-goal').textContent = client.goal;
-      document.getElementById('client-meta-email').textContent = client.email;
-
-      const nextNum = completed + 1;
-      document.getElementById('next-session-badge').textContent = `Sesi #${nextNum}`;
-      const latestW = completed > 0 ? client.sessions[completed - 1].weight : client.startWeight;
-      document.getElementById('client-sess-weight').value = Number(latestW).toFixed(1);
-
-      // 10-Slot Grid
-      const slotsCount = Math.max(10, totalPkg);
-      const grid = document.getElementById('client-10-slot-grid');
-      let gridHtml = '';
-      for (let i = 1; i <= slotsCount; i++) {
-        const sess = client.sessions.find(s => s.sessionNumber === i);
-        const isSelected = selectedClientSessionView === i;
-        if (sess) {
-          gridHtml += `
-            <button onclick="viewClientSessionSlot(${i})" class="p-2 rounded-xl border text-center transition ${isSelected ? 'bg-rose-500 text-white border-rose-500 shadow-sm' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">
-              <div class="text-[11px] font-mono-num font-extrabold">#${i}</div>
-              <div class="text-[9px] truncate mt-0.5">${escapeHtml(sess.focus.split(' ')[0])}</div>
-            </button>
-          `;
-        } else {
-          gridHtml += `
-            <div class="p-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 text-center text-slate-400">
-              <div class="text-[11px] font-mono-num font-bold">#${i}</div>
-              <div class="text-[9px] mt-0.5">Kosong</div>
-            </div>
-          `;
-        }
-      }
-      grid.innerHTML = gridHtml;
-
-      // Highlighted Session Detail
-      const detailBox = document.getElementById('client-latest-session-box');
-      const viewedSess = client.sessions.find(s => s.sessionNumber === selectedClientSessionView) || client.sessions[client.sessions.length - 1];
-      if (!viewedSess) {
-        detailBox.innerHTML = '<p class="text-xs text-slate-500">Belum ada sesi pertemuan yang dicatat untuk klien ini.</p>';
-      } else {
-        detailBox.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-xl bg-rose-500 text-white text-xs font-mono-num font-bold">Sesi #${viewedSess.sessionNumber}</span>
-              <span class="text-sm font-extrabold text-slate-900">${escapeHtml(viewedSess.focus)}</span>
-              <span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-600 border border-sky-200 text-[11px] font-bold">${escapeHtml(viewedSess.level || 'Pemula')}</span>
-            </div>
-            <div class="flex items-center gap-3 text-xs font-mono-num text-slate-600">
-              <span><strong>${Number(viewedSess.weight).toFixed(1)}</strong> kg</span>
-              ${viewedSess.waist ? `<span>Pinggang: <strong>${viewedSess.waist}</strong> cm</span>` : ''}
-              <span>${viewedSess.date}</span>
-            </div>
-          </div>
-          ${renderSessionExercisesDisplay(viewedSess)}
-          ${viewedSess.notes ? `<p class="text-xs text-slate-600"><i class="fa-solid fa-stethoscope text-rose-500 mr-1.5"></i><strong>Evaluasi Coach:</strong> ${escapeHtml(viewedSess.notes)}</p>` : ''}
-        `;
-      }
-
-      if (currentClientTab === 'gallery') renderClientGallery();
-      if (currentClientTab === 'compare') renderClientCompare();
-      if (currentClientTab === 'history') renderClientHistory();
-    }
-
-    function viewClientSessionSlot(num) {
-      selectedClientSessionView = num;
-      renderClientDashboard();
-    }
-
-    function copyClientLoginInfo() {
-      const client = getActiveClient();
-      if (!client) return;
-      const msg = `Portal Bio-Mechanic PT (${client.name})\nEmail: ${client.email}\nPassword: ${client.password}`;
-      copyTextFallback(msg, 'Info login klien disalin ke clipboard!');
-    }
-
-    // ---------------------------------------------------------
-    // 9. CLIENT CRUD MODALS (ADD / EDIT / DELETE)
-    // ---------------------------------------------------------
-    function openNewClientModal() {
-      document.getElementById('new-client-name').value = '';
-      document.getElementById('new-client-email').value = '';
-      document.getElementById('new-client-password').value = 'klien123';
-      document.getElementById('new-client-goal').value = '';
-      document.getElementById('modal-new-client').classList.remove('hidden');
-    }
-
-    function saveNewClient(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-client-name').value.trim();
-      const age = parseInt(document.getElementById('new-client-age').value, 10) || 26;
-      const heightCm = parseInt(document.getElementById('new-client-height').value, 10) || 160;
-      const email = document.getElementById('new-client-email').value.trim().toLowerCase();
-      const password = document.getElementById('new-client-password').value.trim() || 'klien123';
-      const startWeight = parseFloat(document.getElementById('new-client-weight').value) || 55.0;
-      const goal = document.getElementById('new-client-goal').value.trim();
-
-      const newId = 'c-' + Date.now();
-      state.clients.push({
-        id: newId,
-        name,
-        age,
-        heightCm,
-        startWeight,
-        goal,
-        email,
-        password,
-        totalPackageSessions: 10,
-        sessions: [],
-        gallery: []
-      });
-      state.activeClientId = newId;
-      selectedClientSessionView = 1;
-      saveState();
-      closeModal('modal-new-client');
-      renderClientDashboard();
-      showToast(`Klien ${name} (Paket 10x) berhasil didaftarkan!`);
-    }
-
-    function openEditClientModal() {
-      const client = getActiveClient();
-      if (!client) return;
-      document.getElementById('edit-client-name').value = client.name;
-      document.getElementById('edit-client-age').value = client.age;
-      document.getElementById('edit-client-height').value = client.heightCm;
-      document.getElementById('edit-client-email').value = client.email;
-      document.getElementById('edit-client-password').value = client.password;
-      document.getElementById('edit-client-weight').value = client.startWeight;
-      document.getElementById('edit-client-goal').value = client.goal;
-      document.getElementById('modal-edit-client').classList.remove('hidden');
-    }
-
-    function saveEditedClient(e) {
-      e.preventDefault();
-      const client = getActiveClient();
-      if (!client) return;
-      client.name = document.getElementById('edit-client-name').value.trim();
-      client.age = parseInt(document.getElementById('edit-client-age').value, 10) || 26;
-      client.heightCm = parseInt(document.getElementById('edit-client-height').value, 10) || 160;
-      client.email = document.getElementById('edit-client-email').value.trim().toLowerCase();
-      client.password = document.getElementById('edit-client-password').value.trim();
-      client.startWeight = parseFloat(document.getElementById('edit-client-weight').value) || 55.0;
-      client.goal = document.getElementById('edit-client-goal').value.trim();
-      saveState();
-      closeModal('modal-edit-client');
-      renderClientDashboard();
-      showToast(`Data klien ${client.name} diperbarui!`);
-    }
-
-    function deleteCurrentClient() {
-      if (state.clients.length <= 1) {
-        showToast('Minimal harus tersisa 1 klien di dalam sistem.', 'error');
-        return;
-      }
-      const client = getActiveClient();
-      state.clients = state.clients.filter(c => c.id !== client.id);
-      state.activeClientId = state.clients[0].id;
-      saveState();
-      closeModal('modal-edit-client');
-      renderClientDashboard();
-      showToast(`Klien ${client.name} telah dihapus.`, 'info');
-    }
-
-    // ---------------------------------------------------------
-    // 10. PANDUAN GERAKAN (FITBOD LIBRARY)
-    // ---------------------------------------------------------
-    function setPostureLevelFilter(lvl) {
-      postureLevelFilter = lvl;
-      ['ALL', 'Pemula', 'Lanjutan'].forEach(item => {
-        const btn = document.getElementById(`plevel-${item}`);
-        if (btn) {
-          btn.className = item === lvl
-            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm'
-            : 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600';
-        }
-      });
-      renderPostureGuides();
-    }
-
-    function setPostureCategoryFilter(cat) {
-      postureCategoryFilter = cat;
-      renderPostureGuides();
-    }
-
-    function toggleExerciseUnderstood(id) {
-      const idx = state.understoodExercises.indexOf(id);
-      if (idx === -1) state.understoodExercises.push(id);
-      else state.understoodExercises.splice(idx, 1);
-      saveState();
-      renderPostureGuides();
-    }
-
-    function renderPostureGuides() {
-      const categories = ['ALL', 'PUSH', 'PULL', 'LEG', 'UPPER BODY', 'LOWER BODY', 'FULL BODY', 'ARM SHOULDER ABS/CORE'];
-      const pillsContainer = document.getElementById('posture-category-pills');
-
-      pillsContainer.innerHTML = categories.map(cat => {
-        const count = cat === 'ALL'
-          ? EXERCISE_LIBRARY.length
-          : EXERCISE_LIBRARY.filter(ex => ex.category === cat).length;
-        const active = postureCategoryFilter === cat;
+      container.innerHTML = sessions.map((s, idx) => {
+        const sessNum = sessions.length - idx;
+        const exCount = Array.isArray(s.exerciseLogs) ? s.exerciseLogs.length : (s.exercises ? s.exercises.split('\n').filter(Boolean).length : 0);
+        const totalSets = Array.isArray(s.exerciseLogs)
+          ? s.exerciseLogs.reduce((acc, ex) => acc + (Array.isArray(ex.sets) ? ex.sets.length : 0), 0)
+          : 0;
         return `
-          <button onclick="setPostureCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${active ? 'bg-sky-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-            ${cat === 'ALL' ? 'SEMUA' : cat} (${count})
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('posture-understood-counter').textContent =
-        `${state.understoodExercises.length}/${EXERCISE_LIBRARY.length} Dipahami`;
-
-      const filtered = EXERCISE_LIBRARY.filter(ex => {
-        const matchLevel = postureLevelFilter === 'ALL' || ex.level === postureLevelFilter;
-        const matchCat = postureCategoryFilter === 'ALL' || ex.category === postureCategoryFilter;
-        return matchLevel && matchCat;
-      });
-
-      const grouped = {};
-      filtered.forEach(ex => {
-        if (!grouped[ex.category]) grouped[ex.category] = [];
-        grouped[ex.category].push(ex);
-      });
-
-      const container = document.getElementById('posture-guides-container');
-      if (filtered.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Tidak ada gerakan pada filter ini.</p>';
-        return;
-      }
-
-      container.innerHTML = Object.entries(grouped).map(([catName, items]) => `
-        <div class="space-y-3">
-          <div class="px-4 py-2 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-between">
-            <span class="text-xs font-extrabold tracking-wider text-slate-800 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span> ${escapeHtml(catName)}
-            </span>
-            <span class="text-[11px] font-mono-num text-slate-500">${items.length} gerakan</span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${items.map(ex => {
-              const checked = state.understoodExercises.includes(ex.id);
-              return `
-                <div class="p-4 sm:p-5 rounded-2xl bg-white border ${checked ? 'border-emerald-300' : 'border-slate-200'} space-y-3 flex flex-col justify-between">
-                  <div class="space-y-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="flex items-center gap-2">
-                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleExerciseUnderstood('${ex.id}')" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" title="Tandai dipahami" />
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${ex.level === 'Pemula' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${escapeHtml(ex.level)}</span>
-                      </div>
-                      <a href="${ex.fitbodUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold shadow-sm transition flex items-center gap-1.5 shrink-0">
-                        <i class="fa-solid fa-play"></i> Video Fitbod
-                      </a>
-                    </div>
-
-                    <div>
-                      <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(ex.name)}</h4>
-                      <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(ex.target)}</p>
-                      <p class="text-[11px] font-mono-num font-bold text-sky-600 mt-1">${escapeHtml(ex.prescription)}</p>
-                    </div>
-
-                    <ul class="space-y-1 text-xs text-slate-700 list-disc pl-4">
-                      ${ex.cues.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
-                    </ul>
+          <details class="group rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden transition-all open:border-rose-300 open:shadow-sm">
+            <summary class="list-none cursor-pointer p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 select-none hover:bg-slate-100/70 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-400/30 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-folder text-base group-open:hidden"></i>
+                  <i class="fa-solid fa-folder-open text-base hidden group-open:inline"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[11px] font-mono-num font-bold">Folder Sesi #${sessNum}</span>
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(s.focus)}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-600 border border-sky-200 text-[10px] font-bold">${escapeHtml(s.level || 'Pemula')}</span>
                   </div>
-
-                  <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200 text-[11px] text-rose-700 font-medium">
-                    <strong>Hindari:</strong> ${escapeHtml(ex.avoid)}
+                  <div class="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-500 font-mono-num mt-1">
+                    <span><i class="fa-regular fa-calendar mr-1"></i>${s.date}</span>
+                    <span>•</span>
+                    <span><strong>${Number(s.weight).toFixed(1)}</strong> kg</span>
+                    ${exCount > 0 ? `<span>• ${exCount} Gerakan${totalSets > 0 ? ` (${totalSets} Set)` : ''}</span>` : ''}
                   </div>
                 </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // ---------------------------------------------------------
-    // 11. FOLDER GALLERY 3 SISI POTRET (FRONT / SIDE / BACK)
-    // ---------------------------------------------------------
-    function getAnatomicalSilhouetteSvg(angle) {
-      if (angle === 'Front') {
-        return `
-          <svg viewBox="0 0 120 220" class="w-24 h-44 text-rose-400/60" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="60" y1="8" x2="60" y2="212" stroke-width="0.8" stroke-dasharray="3 3" />
-            <line x1="22" y1="54" x2="98" y2="54" stroke-width="0.8" stroke-dasharray="3 3" />
-            <line x1="28" y1="112" x2="92" y2="112" stroke-width="0.8" stroke-dasharray="3 3" />
-            <ellipse cx="60" cy="24" rx="11" ry="14" />
-            <path d="M54 38 L54 46 L36 53 L26 95 L23 122 M66 38 L66 46 L84 53 L94 95 L97 122" stroke-linecap="round" />
-            <path d="M40 53 L43 88 L41 114 L46 160 L47 204 L41 208 M80 53 L77 88 L79 114 L74 160 L73 204 L79 208" stroke-linecap="round" />
-            <path d="M41 114 Q60 120 79 114" />
-          </svg>
-        `;
-      }
-      if (angle === 'Side') {
-        return `
-          <svg viewBox="0 0 120 220" class="w-24 h-44 text-sky-400/60" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="60" y1="8" x2="60" y2="212" stroke-width="0.8" stroke-dasharray="3 3" />
-            <line x1="25" y1="54" x2="95" y2="54" stroke-width="0.8" stroke-dasharray="3 3" />
-            <line x1="25" y1="112" x2="95" y2="112" stroke-width="0.8" stroke-dasharray="3 3" />
-            <ellipse cx="58" cy="24" rx="10" ry="14" />
-            <path d="M55 38 L55 46 C46 52 47 72 52 86 C54 96 47 108 50 120 L54 160 L54 204 L67 207" stroke-linecap="round" />
-            <path d="M63 38 L63 46 C71 54 70 76 66 90 C65 102 68 112 65 122 L62 160 L61 204" stroke-linecap="round" />
-            <path d="M58 54 L57 92 L60 120" stroke-linecap="round" />
-          </svg>
-        `;
-      }
-      return `
-        <svg viewBox="0 0 120 220" class="w-24 h-44 text-emerald-400/60" fill="none" stroke="currentColor" stroke-width="1.3">
-          <line x1="60" y1="8" x2="60" y2="212" stroke-width="0.8" stroke-dasharray="3 3" />
-          <line x1="22" y1="54" x2="98" y2="54" stroke-width="0.8" stroke-dasharray="3 3" />
-          <line x1="28" y1="112" x2="92" y2="112" stroke-width="0.8" stroke-dasharray="3 3" />
-          <ellipse cx="60" cy="24" rx="11" ry="14" />
-          <path d="M54 38 L54 46 L35 53 L26 95 L23 122 M66 38 L66 46 L85 53 L94 95 L97 122" stroke-linecap="round" />
-          <path d="M40 53 L44 88 L40 114 L46 160 L47 204 L41 208 M80 53 L76 88 L80 114 L74 160 L73 204 L79 208" stroke-linecap="round" />
-          <path d="M48 58 L54 76 M72 58 L66 76 M42 114 Q51 124 60 116 Q69 124 78 114" stroke-linecap="round" />
-        </svg>
-      `;
-    }
-
-    function openGalleryModal(target, preselectSession = 1, preselectAngle = null) {
-      activeGalleryUploadTarget = target;
-      const selectEl = document.getElementById('gallery-upload-session');
-      if (target === 'client') {
-        const client = getActiveClient();
-        const maxSess = Math.max(10, client ? client.totalPackageSessions : 10);
-        let opts = '';
-        for (let i = 1; i <= maxSess; i++) {
-          opts += `<option value="${i}" ${i === preselectSession ? 'selected' : ''}>Sesi #${i}</option>`;
-        }
-        selectEl.innerHTML = opts;
-      } else {
-        const count = Math.max(1, (state.personal.sessions || []).length);
-        let opts = '';
-        for (let i = 1; i <= count + 2; i++) {
-          opts += `<option value="${i}" ${i === preselectSession ? 'selected' : ''}>Sesi Pribadi #${i}</option>`;
-        }
-        selectEl.innerHTML = opts;
-      }
-
-      ['Front', 'Side', 'Back'].forEach(ang => {
-        const fileEl = document.getElementById(`gallery-upload-file-${ang}`);
-        const boxEl = document.getElementById(`box-upload-${ang}`);
-        if (fileEl) fileEl.value = '';
-        if (boxEl) {
-          boxEl.className = preselectAngle === ang
-            ? 'p-3.5 rounded-2xl bg-rose-50/70 border-2 border-rose-400 space-y-2'
-            : 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2';
-        }
-      });
-
-      document.getElementById('gallery-upload-caption').value = '';
-      document.getElementById('modal-gallery-upload').classList.remove('hidden');
-    }
-
-    function compressImageToDataUrl(file, maxWidth = 540, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const scale = Math.min(1, maxWidth / img.width);
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function saveGalleryPhoto(e) {
-      e.preventDefault();
-      const sessionNumber = parseInt(document.getElementById('gallery-upload-session').value, 10) || 1;
-      const caption = document.getElementById('gallery-upload-caption').value.trim();
-      const angles = ['Front', 'Side', 'Back'];
-      const selectedUploads = [];
-
-      angles.forEach(ang => {
-        const inputEl = document.getElementById(`gallery-upload-file-${ang}`);
-        if (inputEl && inputEl.files && inputEl.files[0]) {
-          selectedUploads.push({ angle: ang, file: inputEl.files[0] });
-        }
-      });
-
-      if (selectedUploads.length === 0) {
-        showToast('Pilih minimal 1 file foto (Depan, Samping, atau Belakang).', 'error');
-        return;
-      }
-
-      try {
-        const todayStr = new Date().toISOString().split('T')[0];
-        const processedPhotos = [];
-
-        for (const item of selectedUploads) {
-          const dataUrl = await compressImageToDataUrl(item.file);
-          processedPhotos.push({
-            id: `img-${Date.now()}-${item.angle}`,
-            sessionNumber,
-            angle: item.angle,
-            dataUrl,
-            caption: caption || `Sesi #${sessionNumber} (${item.angle})`,
-            date: todayStr
-          });
-        }
-
-        if (activeGalleryUploadTarget === 'client') {
-          const client = getActiveClient();
-          if (!Array.isArray(client.gallery)) client.gallery = [];
-          processedPhotos.forEach(photoObj => {
-            client.gallery = client.gallery.filter(g => !(g.sessionNumber === sessionNumber && g.angle === photoObj.angle));
-            client.gallery.push(photoObj);
-          });
-          saveState();
-          closeModal('modal-gallery-upload');
-          renderClientGallery();
-        } else {
-          if (!Array.isArray(state.personal.gallery)) state.personal.gallery = [];
-          processedPhotos.forEach(photoObj => {
-            state.personal.gallery = state.personal.gallery.filter(g => !(g.sessionNumber === sessionNumber && g.angle === photoObj.angle));
-            state.personal.gallery.push(photoObj);
-          });
-          saveState();
-          closeModal('modal-gallery-upload');
-          renderPersonalGallery();
-        }
-
-        const labelList = selectedUploads.map(u => u.angle).join(', ');
-        showToast(`Berhasil menyimpan ${selectedUploads.length} foto (${labelList}) untuk Sesi #${sessionNumber}!`);
-      } catch (err) {
-        showToast('Gagal memproses gambar.', 'error');
-      }
-    }
-
-    function deleteGalleryPhoto(target, photoId) {
-      if (target === 'client') {
-        const client = getActiveClient();
-        client.gallery = client.gallery.filter(g => g.id !== photoId);
-        saveState();
-        renderClientGallery();
-      } else {
-        state.personal.gallery = state.personal.gallery.filter(g => g.id !== photoId);
-        saveState();
-        renderPersonalGallery();
-      }
-      showToast('Foto dihapus.', 'info');
-    }
-
-    function buildThreeSidePortraitRow(target, sessionNum, sessionTitle, weightLabel, photosForSession, canEdit) {
-      const angles = [
-        { key: 'Front', label: 'Sisi Depan' },
-        { key: 'Side', label: 'Sisi Samping' },
-        { key: 'Back', label: 'Sisi Belakang' }
-      ];
-      const uploadedCount = angles.filter(a => photosForSession.some(p => p.angle === a.key)).length;
-
-      return `
-        <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-xl bg-rose-500 text-white text-xs font-mono-num font-bold">Sesi #${sessionNum}</span>
-              <span class="text-sm font-extrabold text-slate-900">${escapeHtml(sessionTitle)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="event.preventDefault(); event.stopPropagation(); deletePersonalSession('${s.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 transition" title="Hapus Folder Sesi">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+                <span class="w-7 h-7 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 text-xs">
+                  <i class="fa-solid fa-chevron-down transition-transform duration-200 group-open:rotate-180"></i>
+                </span>
+              </div>
+            </summary>
+            <div class="p-4 pt-3 border-t border-slate-200 space-y-3 bg-slate-50/50">
+              ${renderSessionExercisesDisplay(s)}
+              ${s.notes ? `<p class="text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-200"><i class="fa-regular fa-comment-dots text-rose-500 mr-1.5"></i><strong>Catatan:</strong> ${escapeHtml(s.notes)}</p>` : ''}
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-mono-num font-bold text-slate-700">${uploadedCount}/3 Sisi Terisi</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            ${angles.map(a => {
-              const photo = photosForSession.find(p => p.angle === a.key);
-              if (photo) {
-                return `
-                  <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col shadow-sm">
-                    <div class="relative aspect-[3/4] w-full bg-slate-900 overflow-hidden">
-                      <img src="${photo.dataUrl}" alt="${a.label}" class="w-full h-full object-cover" />
-                      <span class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-rose-500/90 text-white text-[11px] font-bold shadow">${a.label}</span>
-                      ${canEdit ? `
-                        <button onclick="deleteGalleryPhoto('${target}', '${photo.id}')" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white text-xs flex items-center justify-center transition" title="Hapus Foto">
-                          <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                      ` : ''}
-                    </div>
-                    <div class="px-3 py-2.5 text-xs text-slate-700 font-medium border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span class="truncate">Sesi #${sessionNum} ${weightLabel ? `— ${weightLabel}` : ''} • ${a.label}</span>
-                    </div>
-                  </div>
-                `;
-              }
-              return `
-                <div class="rounded-2xl bg-rose-50/60 border border-rose-200 overflow-hidden flex flex-col">
-                  <div class="relative aspect-[3/4] w-full flex flex-col items-center justify-center p-4 text-center">
-                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold mb-2">${a.label}</span>
-                    ${getAnatomicalSilhouetteSvg(a.key)}
-                    <p class="text-xs font-extrabold text-rose-700 mt-2">Sesi #${sessionNum} ${weightLabel ? `(${weightLabel})` : ''}</p>
-                    ${canEdit ? `
-                      <button onclick="openGalleryModal('${target}', ${sessionNum}, '${a.key}')" class="mt-3 px-3 py-1.5 rounded-xl bg-white hover:bg-rose-500 hover:text-white text-rose-600 border border-rose-200 text-[11px] font-bold shadow-sm transition">
-                        <i class="fa-solid fa-plus mr-1"></i> Unggah ${a.label}
-                      </button>
-                    ` : `<span class="mt-2 text-[11px] text-rose-400">Belum ada foto</span>`}
-                  </div>
-                  <div class="px-3 py-2.5 bg-white text-xs text-slate-600 border-t border-rose-100">
-                    Sesi #${sessionNum} ${weightLabel ? `— ${weightLabel}` : ''} • ${a.label}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderClientGallery() {
-      const client = getActiveClient();
-      const container = document.getElementById('client-gallery-container');
-      if (!client || !container) return;
-
-      const clientSessions = Array.isArray(client.sessions) ? client.sessions : [];
-      const clientGallery = Array.isArray(client.gallery) ? client.gallery : [];
-      const canEdit = state.auth.role === 'coach';
-      const sessionNumbersSet = new Set([1]);
-      clientSessions.forEach(s => sessionNumbersSet.add(s.sessionNumber));
-      clientGallery.forEach(g => sessionNumbersSet.add(g.sessionNumber));
-
-      const sortedSessions = Array.from(sessionNumbersSet).sort((a, b) => a - b);
-      container.innerHTML = sortedSessions.map(num => {
-        const sess = clientSessions.find(s => s.sessionNumber === num);
-        const wLabel = sess ? `${Number(sess.weight).toFixed(1)} kg` : `${Number(client.startWeight || 0).toFixed(1)} kg`;
-        const title = num === 1 ? `${client.name} — Baseline` : `${client.name} — ${sess ? sess.focus : 'Progress'}`;
-        const photos = clientGallery.filter(g => g.sessionNumber === num);
-        return buildThreeSidePortraitRow('client', num, title, wLabel, photos, canEdit);
+          </details>
+        `;
       }).join('');
     }
 
@@ -2993,39 +2364,64 @@ end $$;</pre>
 
       const first = client.sessions[0] || {
         sessionNumber: 1,
-        weight: client.startWeight,
-        waist: null,
-        arm: null,
-        bodyFat: null
+        weight: client.startWeight
       };
       const last = client.sessions[client.sessions.length - 1] || first;
 
       document.getElementById('compare-session-range').textContent =
         `Sesi #${first.sessionNumber} vs Sesi #${last.sessionNumber}`;
 
+      const w1 = Number(first.weight ?? client.startWeight);
+      const w2 = Number(last.weight ?? w1);
+      const diffWeight = (w2 - w1).toFixed(1);
+      const hMeter = (client.heightCm || 160) / 100;
+      const bmi1 = (w1 / (hMeter * hMeter)).toFixed(1);
+      const bmi2 = (w2 / (hMeter * hMeter)).toFixed(1);
+      const bmiDiff = (Number(bmi2) - Number(bmi1)).toFixed(1);
+
       const metrics = [
-        { label: 'BERAT BADAN', unit: 'kg', v1: first.weight, v2: last.weight },
-        { label: 'LINGKAR PINGGANG', unit: 'cm', v1: first.waist, v2: last.waist },
-        { label: 'LINGKAR LENGAN', unit: 'cm', v1: first.arm, v2: last.arm },
-        { label: 'BODY FAT', unit: '%', v1: first.bodyFat, v2: last.bodyFat }
+        {
+          label: 'BERAT BADAN TERKINI',
+          unit: 'kg',
+          val: w2.toFixed(1),
+          sub: `Awal: ${w1.toFixed(1)} kg`,
+          highlight: false
+        },
+        {
+          label: 'PERUBAHAN BERAT',
+          unit: 'kg',
+          val: `${parseFloat(diffWeight) > 0 ? '+' : ''}${diffWeight}`,
+          sub: `Dari Sesi #${first.sessionNumber} ke #${last.sessionNumber}`,
+          highlight: parseFloat(diffWeight) <= 0
+        },
+        {
+          label: 'ESTIMASI BMI',
+          unit: 'kg/m²',
+          val: bmi2,
+          sub: `Awal: ${bmi1} (${parseFloat(bmiDiff) > 0 ? '+' : ''}${bmiDiff})`,
+          highlight: parseFloat(bmiDiff) <= 0
+        },
+        {
+          label: 'PROGRES PERTEMUAN',
+          unit: 'sesi',
+          val: `${client.sessions.length} / ${client.totalPackageSessions || 10}`,
+          sub: `Sisa ${Math.max(0, (client.totalPackageSessions || 10) - client.sessions.length)}x pertemuan`,
+          highlight: true
+        }
       ];
 
-      document.getElementById('compare-metrics-grid').innerHTML = metrics.map(m => {
-        const hasVal = m.v1 !== null && m.v2 !== null && m.v1 !== undefined && m.v2 !== undefined;
-        const diff = hasVal ? (Number(m.v2) - Number(m.v1)).toFixed(1) : null;
-        return `
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-            <p class="text-[10px] font-extrabold text-slate-500 tracking-wider">${m.label}</p>
-            <div class="flex items-baseline gap-2">
-              <span class="text-lg font-extrabold font-mono-num text-slate-900">${m.v2 ?? '-'}</span>
-              <span class="text-xs text-slate-500">${m.unit}</span>
-            </div>
-            <p class="text-[11px] font-mono-num ${diff !== null && parseFloat(diff) <= 0 ? 'text-emerald-600 font-bold' : 'text-slate-500'}">
-              ${hasVal ? `Awal: ${m.v1} ${m.unit} (${parseFloat(diff) > 0 ? '+' : ''}${diff})` : 'Belum diukur lengkap'}
-            </p>
+      document.getElementById('compare-metrics-grid').innerHTML = metrics.map(m => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <p class="text-[10px] font-extrabold text-slate-500 tracking-wider">${m.label}</p>
+          <div class="flex items-baseline gap-2">
+            <span class="text-lg font-extrabold font-mono-num text-slate-900">${m.val}</span>
+            <span class="text-xs text-slate-500">${m.unit}</span>
           </div>
-        `;
-      }).join('');
+          <p class="text-[11px] font-mono-num ${m.highlight ? 'text-emerald-600 font-bold' : 'text-slate-500'}">
+            ${m.sub}
+          </p>
+        </div>
+      `).join('');
 
       const beforePhoto = client.gallery.find(g => g.sessionNumber === first.sessionNumber && g.angle === compareAngle);
       const afterPhoto = client.gallery.find(g => g.sessionNumber === last.sessionNumber && g.angle === compareAngle);
@@ -3058,40 +2454,756 @@ end $$;</pre>
     function renderClientHistory() {
       const client = getActiveClient();
       const container = document.getElementById('client-history-list');
+      const countBadge = document.getElementById('client-history-folder-count');
       if (!client) return;
       const canEdit = state.auth.role === 'coach';
       const sessions = [...client.sessions].reverse();
+      if (countBadge) countBadge.textContent = `${sessions.length} Folder`;
 
       if (sessions.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400">Belum ada riwayat sesi pertemuan PT.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-400">Belum ada folder riwayat sesi pertemuan PT.</p>';
         return;
       }
 
-      container.innerHTML = sessions.map(s => `
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-lg bg-rose-500 text-white text-xs font-mono-num font-bold">Sesi #${s.sessionNumber}</span>
-              <span class="text-xs font-extrabold text-slate-900">${escapeHtml(s.focus)}</span>
-              <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-600 text-[11px] font-bold">${escapeHtml(s.level || 'Pemula')}</span>
+      container.innerHTML = sessions.map(s => {
+        const exCount = Array.isArray(s.exerciseLogs) ? s.exerciseLogs.length : (s.exercises ? s.exercises.split('\n').filter(Boolean).length : 0);
+        const totalSets = Array.isArray(s.exerciseLogs)
+          ? s.exerciseLogs.reduce((acc, ex) => acc + (Array.isArray(ex.sets) ? ex.sets.length : 0), 0)
+          : 0;
+        return `
+          <details id="client-history-folder-${s.sessionNumber}" class="group rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden transition-all open:border-rose-300 open:shadow-sm">
+            <summary class="list-none cursor-pointer p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 select-none hover:bg-slate-100/70 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-400/30 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-folder text-base group-open:hidden"></i>
+                  <i class="fa-solid fa-folder-open text-base hidden group-open:inline"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[11px] font-mono-num font-bold">Folder Sesi #${s.sessionNumber}</span>
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(s.focus)}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-600 border border-sky-200 text-[10px] font-bold">${escapeHtml(s.level || 'Pemula')}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-500 font-mono-num mt-1">
+                    <span><i class="fa-regular fa-calendar mr-1"></i>${s.date}</span>
+                    <span>•</span>
+                    <span><strong>${Number(s.weight).toFixed(1)}</strong> kg</span>
+                    ${exCount > 0 ? `<span>• ${exCount} Gerakan${totalSets > 0 ? ` (${totalSets} Set)` : ''}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${canEdit ? `
+                  <button type="button" onclick="event.preventDefault(); event.stopPropagation(); deleteClientSession(${s.sessionNumber})" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 transition" title="Hapus Folder Sesi">
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                  </button>
+                ` : ''}
+                <span class="w-7 h-7 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 text-xs">
+                  <i class="fa-solid fa-chevron-down transition-transform duration-200 group-open:rotate-180"></i>
+                </span>
+              </div>
+            </summary>
+            <div class="p-4 pt-3 border-t border-slate-200 space-y-3 bg-slate-50/50">
+              ${renderSessionExercisesDisplay(s)}
+              ${s.notes ? `<p class="text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-200"><i class="fa-solid fa-stethoscope text-rose-500 mr-1.5"></i><strong>Evaluasi Coach:</strong> ${escapeHtml(s.notes)}</p>` : ''}
             </div>
-            <div class="flex items-center gap-3 text-xs font-mono-num">
-              <span class="font-bold text-slate-700">${Number(s.weight).toFixed(1)} kg</span>
-              <span class="text-slate-400">${s.date}</span>
-              ${canEdit ? `<button onclick="deleteClientSession(${s.sessionNumber})" class="text-rose-500 hover:text-rose-700" title="Hapus Sesi"><i class="fa-solid fa-trash-can"></i></button>` : ''}
-            </div>
-          </div>
-          ${renderSessionExercisesDisplay(s)}
-          ${s.notes ? `<p class="text-[11px] text-slate-600"><i class="fa-solid fa-stethoscope text-rose-500 mr-1"></i>${escapeHtml(s.notes)}</p>` : ''}
-        </div>
-      `).join('');
+          </details>
+        `;
+      }).join('');
+    }
+
+    function toggleAllHistoryFolders(containerId, shouldOpen) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.querySelectorAll('details').forEach(el => {
+        el.open = shouldOpen;
+      });
     }
 
     // ---------------------------------------------------------
-    // 13. HELPERS, PWA & RENDER ORCHESTRATOR
+    // 8. CLIENT PT MANAGEMENT & 10-SESSION MATRIX
     // ---------------------------------------------------------
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+    function getActiveClient() {
+      if (!state.clients || state.clients.length === 0) return null;
+      return state.clients.find(c => c.id === state.activeClientId) || state.clients[0];
+    }
+
+    function selectClient(clientId) {
+      state.activeClientId = clientId;
+      const client = getActiveClient();
+      if (client) {
+        selectedClientSessionView = client.sessions.length > 0
+          ? client.sessions[client.sessions.length - 1].sessionNumber
+          : 1;
+      }
+      saveState(true);
+      renderClientDashboard();
+    }
+
+    function openNewClientModal() {
+      document.getElementById('new-client-name').value = '';
+      document.getElementById('new-client-age').value = 26;
+      document.getElementById('new-client-height').value = 160;
+      document.getElementById('new-client-email').value = '';
+      document.getElementById('new-client-password').value = 'klien123';
+      document.getElementById('new-client-weight').value = '55.0';
+      document.getElementById('new-client-goal').value = '';
+      document.getElementById('modal-new-client').classList.remove('hidden');
+    }
+
+    function saveNewClient(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-client-name').value.trim();
+      const age = parseInt(document.getElementById('new-client-age').value, 10) || 25;
+      const heightCm = parseInt(document.getElementById('new-client-height').value, 10) || 160;
+      const email = document.getElementById('new-client-email').value.trim().toLowerCase();
+      const password = document.getElementById('new-client-password').value.trim();
+      const startWeight = parseFloat(document.getElementById('new-client-weight').value) || 55.0;
+      const goal = document.getElementById('new-client-goal').value.trim();
+
+      if (state.clients.some(c => c.email.toLowerCase() === email)) {
+        showToast('Email klien sudah terdaftar. Gunakan email lain.', 'error');
+        return;
+      }
+
+      const newId = 'c-' + Date.now();
+      state.clients.push({
+        id: newId,
+        name,
+        age,
+        heightCm,
+        startWeight,
+        goal,
+        email,
+        password,
+        totalPackageSessions: 10,
+        sessions: [],
+        gallery: []
+      });
+      state.activeClientId = newId;
+      selectedClientSessionView = 1;
+      saveState();
+      closeModal('modal-new-client');
+      renderClientDashboard();
+      showToast(`Klien ${name} (Paket 10x) berhasil didaftarkan!`);
+    }
+
+    function openEditClientModal() {
+      const client = getActiveClient();
+      if (!client) return;
+      document.getElementById('edit-client-name').value = client.name;
+      document.getElementById('edit-client-age').value = client.age;
+      document.getElementById('edit-client-height').value = client.heightCm;
+      document.getElementById('edit-client-email').value = client.email;
+      document.getElementById('edit-client-password').value = client.password;
+      document.getElementById('edit-client-weight').value = client.startWeight;
+      document.getElementById('edit-client-goal').value = client.goal;
+      document.getElementById('modal-edit-client').classList.remove('hidden');
+    }
+
+    function saveEditedClient(e) {
+      e.preventDefault();
+      const client = getActiveClient();
+      if (!client) return;
+      client.name = document.getElementById('edit-client-name').value.trim();
+      client.age = parseInt(document.getElementById('edit-client-age').value, 10) || 25;
+      client.heightCm = parseInt(document.getElementById('edit-client-height').value, 10) || 160;
+      client.email = document.getElementById('edit-client-email').value.trim().toLowerCase();
+      client.password = document.getElementById('edit-client-password').value.trim();
+      client.startWeight = parseFloat(document.getElementById('edit-client-weight').value) || client.startWeight;
+      client.goal = document.getElementById('edit-client-goal').value.trim();
+      saveState();
+      closeModal('modal-edit-client');
+      renderClientDashboard();
+      showToast('Data klien berhasil diperbarui!');
+    }
+
+    function deleteCurrentClient() {
+      if (state.clients.length <= 1) {
+        showToast('Minimal harus tersisa 1 klien aktif di sistem.', 'error');
+        return;
+      }
+      const client = getActiveClient();
+      state.clients = state.clients.filter(c => c.id !== client.id);
+      state.activeClientId = state.clients[0].id;
+      saveState();
+      closeModal('modal-edit-client');
+      renderClientDashboard();
+      showToast(`Data klien ${client.name} telah dihapus.`, 'info');
+    }
+
+    function renewClientPackage() {
+      const client = getActiveClient();
+      if (!client) return;
+      client.totalPackageSessions = (client.totalPackageSessions || 10) + 10;
+      saveState();
+      renderClientDashboard();
+      showToast(`Paket PT ${client.name} diperpanjang +10 sesi!`);
+    }
+
+    function copyClientLoginInfo() {
+      const client = getActiveClient();
+      if (!client) return;
+      const msg = `Halo ${client.name}, berikut akses Portal Progres Bio-Mechanic kamu:\nEmail: ${client.email}\nPassword: ${client.password}`;
+      copyTextFallback(msg, `Akun login ${client.name} berhasil disalin!`);
+    }
+
+    function autoFillClientWorkout() {
+      const lvl = document.getElementById('client-sess-level').value;
+      const focus = document.getElementById('client-sess-focus').value;
+      const tpl = (WORKOUT_TEMPLATES[focus] && WORKOUT_TEMPLATES[focus][lvl]) || '';
+      workoutBuilderState.client = parseTemplateToStructuredExercises(tpl);
+      renderExerciseBuilder('client');
+    }
+
+    function saveClientSession(e) {
+      e.preventDefault();
+      const client = getActiveClient();
+      if (!client) return;
+
+      const nextNum = client.sessions.length + 1;
+      const date = document.getElementById('client-sess-date').value;
+      const weight = parseFloat(document.getElementById('client-sess-weight').value);
+      const level = document.getElementById('client-sess-level').value;
+      const focus = document.getElementById('client-sess-focus').value;
+      const notes = document.getElementById('client-sess-notes').value.trim();
+
+      const validLogs = (workoutBuilderState.client || [])
+        .filter(ex => ex.name && ex.name.trim() !== '')
+        .map(ex => ({
+          name: ex.name.trim(),
+          guide: ex.guide || '',
+          sets: ex.sets.map(s => ({ weight: String(s.weight ?? '').trim(), reps: String(s.reps ?? '').trim() }))
+        }));
+
+      if (validLogs.length === 0) {
+        showToast('Tambahkan minimal 1 gerakan latihan sebelum menyimpan.', 'error');
+        return;
+      }
+
+      const exercises = serializeExerciseLogsToSummary(validLogs);
+
+      if (client.sessions.length === 0) {
+        client.startWeight = weight;
+      }
+
+      client.sessions.push({
+        sessionNumber: nextNum,
+        date,
+        weight,
+        level,
+        focus,
+        exerciseLogs: validLogs,
+        exercises,
+        notes
+      });
+
+      selectedClientSessionView = nextNum;
+      saveState();
+      renderClientDashboard();
+      showToast(`Sesi #${nextNum} untuk ${client.name} berhasil disimpan!`);
+    }
+
+    function deleteClientSession(sessionNumber) {
+      const client = getActiveClient();
+      if (!client) return;
+      client.sessions = client.sessions
+        .filter(s => s.sessionNumber !== sessionNumber)
+        .map((s, idx) => ({ ...s, sessionNumber: idx + 1 }));
+      selectedClientSessionView = client.sessions.length > 0 ? client.sessions.length : 1;
+      saveState();
+      renderClientDashboard();
+      renderClientHistory();
+      showToast('Folder sesi pertemuan dihapus.', 'info');
+    }
+
+    function selectClientSessionSlot(num) {
+      selectedClientSessionView = num;
+      const client = getActiveClient();
+      const hasSession = client && client.sessions.some(s => s.sessionNumber === num);
+      if (hasSession) {
+        setClientSubTab('history');
+        const targetFolder = document.getElementById(`client-history-folder-${num}`);
+        if (targetFolder) {
+          targetFolder.open = true;
+          targetFolder.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        return;
+      }
+      renderClientDashboard();
+    }
+
+    function renderClientDashboard() {
+      const selector = document.getElementById('client-selector');
+      if (selector) {
+        selector.innerHTML = state.clients
+          .map(c => `<option value="${c.id}" ${c.id === state.activeClientId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+          .join('');
+      }
+
+      const client = getActiveClient();
+      if (!client) return;
+
+      const isCoach = state.auth.role === 'coach';
+      document.getElementById('coach-client-picker-wrapper').classList.toggle('hidden', !isCoach);
+      document.getElementById('coach-client-action-buttons').classList.toggle('hidden', !isCoach);
+      document.getElementById('coach-session-form-card').classList.toggle('hidden', !isCoach);
+      const addPhotoBtn = document.getElementById('btn-add-client-photo');
+      if (addPhotoBtn) addPhotoBtn.classList.toggle('hidden', !isCoach);
+
+      const totalQuota = client.totalPackageSessions || 10;
+      const doneCount = client.sessions.length;
+      const remaining = Math.max(0, totalQuota - doneCount);
+      const pct = Math.min(100, Math.round((doneCount / totalQuota) * 100));
+
+      document.getElementById('client-session-counter').textContent = `${doneCount} / ${totalQuota} Sesi`;
+      document.getElementById('client-session-progress-bar').style.width = `${pct}%`;
+      document.getElementById('client-package-badge').textContent = `Sisa ${remaining}x`;
+
+      document.getElementById('client-meta-age').textContent = `${client.age} thn`;
+      document.getElementById('client-meta-height').textContent = `${client.heightCm} cm`;
+      document.getElementById('client-meta-start-weight').textContent = `${Number(client.startWeight).toFixed(1)} kg`;
+      document.getElementById('client-meta-goal').textContent = client.goal || '-';
+      document.getElementById('client-meta-email').textContent = client.email;
+
+      const nextSessNum = doneCount + 1;
+      document.getElementById('next-session-badge').textContent = `Sesi #${nextSessNum}`;
+      const lastWeight = doneCount > 0 ? client.sessions[doneCount - 1].weight : client.startWeight;
+      const weightInput = document.getElementById('client-sess-weight');
+      if (weightInput && !weightInput.dataset.userEdited) {
+        weightInput.value = Number(lastWeight).toFixed(1);
+      }
+
+      // Render 10-Session Blueprint Grid
+      const slotsCount = Math.max(10, totalQuota);
+      const slotGrid = document.getElementById('client-10-slot-grid');
+      slotGrid.innerHTML = Array.from({ length: slotsCount }, (_, i) => {
+        const num = i + 1;
+        const sess = client.sessions.find(s => s.sessionNumber === num);
+        const isSelected = selectedClientSessionView === num;
+        if (sess) {
+          return `
+            <button type="button" onclick="selectClientSessionSlot(${num})" class="p-2 rounded-2xl border text-center transition ${isSelected ? 'bg-rose-500 text-white border-rose-500 shadow-md' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">
+              <span class="block text-xs font-mono-num font-extrabold">#${num}</span>
+              <span class="block text-[10px] font-bold truncate">${sess.weight}kg</span>
+            </button>
+          `;
+        }
+        return `
+          <button type="button" onclick="selectClientSessionSlot(${num})" class="p-2 rounded-2xl border border-dashed text-center transition ${isSelected ? 'bg-slate-200 text-slate-900 border-slate-400' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100'}">
+            <span class="block text-xs font-mono-num font-bold">#${num}</span>
+            <span class="block text-[10px]">Kosong</span>
+          </button>
+        `;
+      }).join('');
+
+      if (currentClientTab === 'posture') renderPostureGuides();
+      if (currentClientTab === 'gallery') renderClientGallery();
+      if (currentClientTab === 'compare') renderClientCompare();
+      if (currentClientTab === 'history') renderClientHistory();
+    }
+
+    // ---------------------------------------------------------
+    // 9. PANDUAN GERAKAN (FITBOD EXERCISE LIBRARY)
+    // ---------------------------------------------------------
+    function setPostureLevelFilter(lvl) {
+      postureLevelFilter = lvl;
+      ['ALL', 'Pemula', 'Lanjutan'].forEach(key => {
+        const btn = document.getElementById(`plevel-${key}`);
+        if (btn) {
+          btn.className = key === lvl
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm'
+            : 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600';
+        }
+      });
+      renderPostureGuides();
+    }
+
+    function setPostureCategoryFilter(cat) {
+      postureCategoryFilter = cat;
+      renderPostureGuides();
+    }
+
+    function toggleUnderstoodExercise(exId) {
+      if (!Array.isArray(state.understoodExercises)) state.understoodExercises = [];
+      if (state.understoodExercises.includes(exId)) {
+        state.understoodExercises = state.understoodExercises.filter(id => id !== exId);
+      } else {
+        state.understoodExercises.push(exId);
+      }
+      saveState();
+      renderPostureGuides();
+    }
+
+    function renderPostureGuides() {
+      const categories = ['ALL', 'PUSH', 'PULL', 'LEG', 'UPPER BODY', 'LOWER BODY', 'FULL BODY', 'ARM SHOULDER ABS/CORE'];
+      const pillsEl = document.getElementById('posture-category-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = categories.map(cat => `
+          <button type="button" onclick="setPostureCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${postureCategoryFilter === cat ? 'bg-rose-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+            ${cat === 'ALL' ? 'Semua Kategori' : cat}
+          </button>
+        `).join('');
+      }
+
+      const filtered = EXERCISE_LIBRARY.filter(ex => {
+        const matchLevel = postureLevelFilter === 'ALL' || ex.level === postureLevelFilter;
+        const matchCat = postureCategoryFilter === 'ALL' || ex.category === postureCategoryFilter;
+        return matchLevel && matchCat;
+      });
+
+      const counterEl = document.getElementById('posture-understood-counter');
+      if (counterEl) {
+        counterEl.textContent = `${state.understoodExercises.length}/${EXERCISE_LIBRARY.length} Dipahami`;
+      }
+
+      const container = document.getElementById('posture-guides-container');
+      if (!container) return;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${filtered.map(ex => {
+            const isDone = state.understoodExercises.includes(ex.id);
+            return `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-extrabold">${ex.category}</span>
+                      <span class="px-2 py-0.5 rounded-lg ${ex.level === 'Pemula' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-sky-50 text-sky-600 border-sky-200'} border text-[10px] font-extrabold">${ex.level}</span>
+                    </div>
+                    <button type="button" onclick="toggleUnderstoodExercise('${ex.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${isDone ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                      <i class="fa-solid ${isDone ? 'fa-circle-check' : 'fa-check'} mr-1"></i>${isDone ? 'Dipahami' : 'Tandai Paham'}
+                    </button>
+                  </div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(ex.name)}</h3>
+                  <p class="text-[11px] font-semibold text-sky-600">${escapeHtml(ex.target)}</p>
+                  <p class="text-xs font-mono-num font-bold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200">${escapeHtml(ex.prescription)}</p>
+                  <ul class="space-y-1 text-xs text-slate-600 pt-1">
+                    ${ex.cues.map(c => `<li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-500 mt-1 text-[10px]"></i><span>${escapeHtml(c)}</span></li>`).join('')}
+                  </ul>
+                  <p class="text-[11px] text-rose-600 bg-rose-50/70 px-2.5 py-1.5 rounded-xl border border-rose-100">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i><strong>Hindari:</strong> ${escapeHtml(ex.avoid)}
+                  </p>
+                </div>
+                <a href="${ex.fitbodUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-circle-play text-rose-400"></i> Tonton Video Gerakan di Fitbod
+                </a>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 10. 3-SIDE PORTRAIT GALLERY & UPLOAD MODAL
+    // ---------------------------------------------------------
+    function getAnatomicalSilhouetteSvg(angle) {
+      if (angle === 'Front') {
+        return `
+          <svg viewBox="0 0 120 220" class="w-24 h-40 text-rose-400/50" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="60" cy="24" r="13" />
+            <path d="M40 52 C40 44, 80 44, 80 52 L88 108 L80 110 L75 68 L73 118 L77 195 L66 195 L60 132 L54 195 L43 195 L47 118 L45 68 L40 110 L32 108 Z" />
+            <line x1="22" y1="54" x2="98" y2="54" stroke-dasharray="3 3" stroke-opacity="0.6" />
+            <line x1="28" y1="116" x2="92" y2="116" stroke-dasharray="3 3" stroke-opacity="0.6" />
+          </svg>
+        `;
+      }
+      if (angle === 'Side') {
+        return `
+          <svg viewBox="0 0 120 220" class="w-24 h-40 text-sky-400/50" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="60" cy="24" r="13" />
+            <path d="M52 44 C66 44, 72 56, 68 82 C66 96, 70 110, 68 124 L66 195 L53 195 L52 122 C48 104, 48 64, 52 44 Z" />
+            <line x1="60" y1="8" x2="60" y2="206" stroke-dasharray="3 3" stroke-opacity="0.6" />
+            <line x1="32" y1="116" x2="88" y2="116" stroke-dasharray="3 3" stroke-opacity="0.6" />
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 120 220" class="w-24 h-40 text-emerald-400/50" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="60" cy="24" r="13" />
+          <path d="M40 52 C40 44, 80 44, 80 52 L88 108 L80 110 L75 68 L73 118 L77 195 L66 195 L60 132 L54 195 L43 195 L47 118 L45 68 L40 110 L32 108 Z" />
+          <line x1="60" y1="44" x2="60" y2="122" stroke-dasharray="2 2" stroke-opacity="0.6" />
+          <line x1="22" y1="54" x2="98" y2="54" stroke-dasharray="3 3" stroke-opacity="0.6" />
+        </svg>
+      `;
+    }
+
+    function buildThreeSidePortraitRow(target, sessionNumber, sessionTitle, weightLabel, photosForSession, canEdit) {
+      const angles = [
+        { key: 'Front', label: 'Sisi Depan', badgeClass: 'bg-rose-500/15 text-rose-500 border-rose-300/40' },
+        { key: 'Side', label: 'Sisi Samping', badgeClass: 'bg-sky-500/15 text-sky-500 border-sky-300/40' },
+        { key: 'Back', label: 'Sisi Belakang', badgeClass: 'bg-emerald-500/15 text-emerald-500 border-emerald-300/40' }
+      ];
+      const uploadedCount = angles.filter(a => photosForSession.some(p => p.angle === a.key)).length;
+
+      const cardsHtml = angles.map(ang => {
+        const photo = photosForSession.find(p => p.angle === ang.key);
+        if (photo) {
+          return `
+            <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm">
+              <div class="relative aspect-[3/4] bg-slate-900 overflow-hidden">
+                <img src="${photo.dataUrl}" alt="${ang.label}" class="w-full h-full object-cover" />
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold backdrop-blur-md bg-slate-900/75 text-white border border-white/15">
+                  ${ang.label}
+                </span>
+                ${canEdit ? `
+                  <button type="button" onclick="confirmDeleteGalleryPhoto('${target}', '${photo.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white text-xs flex items-center justify-center shadow-md transition" title="Hapus Foto">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                ` : ''}
+              </div>
+              <div class="p-3 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-600">
+                <p class="font-bold text-slate-800 truncate">Sesi #${sessionNumber} • ${ang.label}</p>
+                ${photo.caption ? `<p class="text-slate-500 truncate mt-0.5">${escapeHtml(photo.caption)}</p>` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 overflow-hidden flex flex-col justify-between aspect-[3/4] p-4 text-center">
+            <div class="flex justify-center pt-1">
+              <span class="px-3 py-1 rounded-full text-[11px] font-extrabold border ${ang.badgeClass}">${ang.label}</span>
+            </div>
+            <div class="flex flex-col items-center justify-center my-auto">
+              ${getAnatomicalSilhouetteSvg(ang.key)}
+              <p class="text-xs font-bold text-slate-600 mt-1">${escapeHtml(sessionTitle)} (${weightLabel})</p>
+              <p class="text-[11px] text-slate-400">Belum ada foto ${ang.label.toLowerCase()}</p>
+            </div>
+            ${canEdit ? `
+              <button type="button" onclick="openGalleryModal('${target}', ${sessionNumber}, '${ang.key}')" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-camera"></i> Unggah ${ang.label}
+              </button>
+            ` : `<div class="text-[11px] text-slate-400">Sesi #${sessionNumber} • ${ang.label}</div>`}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="p-4 sm:p-5 rounded-3xl bg-slate-50/70 border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-rose-500 text-white text-xs font-mono-num font-bold">Sesi #${sessionNumber}</span>
+              <span class="text-sm font-extrabold text-slate-900">${escapeHtml(sessionTitle)}</span>
+              <span class="text-xs font-mono-num text-slate-500">(${weightLabel})</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-mono-num font-bold text-slate-700">${uploadedCount}/3 Sisi Terisi</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderClientGallery() {
+      const client = getActiveClient();
+      const container = document.getElementById('client-gallery-container');
+      if (!client || !container) return;
+
+      const canEdit = state.auth.role === 'coach';
+      const sessionNumbersSet = new Set([1]);
+      client.sessions.forEach(s => sessionNumbersSet.add(s.sessionNumber));
+      client.gallery.forEach(g => sessionNumbersSet.add(g.sessionNumber));
+
+      const sortedSessions = Array.from(sessionNumbersSet).sort((a, b) => a - b);
+      container.innerHTML = sortedSessions.map(num => {
+        const sess = client.sessions.find(s => s.sessionNumber === num);
+        const wLabel = sess ? `${Number(sess.weight).toFixed(1)} kg` : `${Number(client.startWeight).toFixed(1)} kg`;
+        const title = num === 1 ? `${client.name} Sesi 1 (Baseline)` : `${client.name} Sesi #${num}`;
+        const photos = client.gallery.filter(g => g.sessionNumber === num);
+        return buildThreeSidePortraitRow('client', num, title, wLabel, photos, canEdit);
+      }).join('');
+    }
+
+    function openGalleryModal(target, preselectSession = null, highlightAngle = null) {
+      activeGalleryUploadTarget = target;
+      const selectEl = document.getElementById('gallery-upload-session');
+
+      let maxSess = 10;
+      let defaultSess = 1;
+      if (target === 'client') {
+        const client = getActiveClient();
+        maxSess = Math.max(10, (client && client.totalPackageSessions) || 10, (client && client.sessions.length) || 1);
+        defaultSess = preselectSession || (client && client.sessions.length > 0 ? client.sessions.length : 1);
+      } else {
+        maxSess = Math.max(12, (state.personal.sessions || []).length + 1);
+        defaultSess = preselectSession || ((state.personal.sessions || []).length > 0 ? state.personal.sessions.length : 1);
+      }
+
+      selectEl.innerHTML = Array.from({ length: maxSess }, (_, i) => {
+        const num = i + 1;
+        return `<option value="${num}" ${num === defaultSess ? 'selected' : ''}>Sesi #${num}</option>`;
+      }).join('');
+
+      document.getElementById('gallery-upload-caption').value = '';
+      ['Front', 'Side', 'Back'].forEach(ang => {
+        const input = document.getElementById(`gallery-upload-file-${ang}`);
+        const box = document.getElementById(`box-upload-${ang}`);
+        if (input) input.value = '';
+        if (box) {
+          box.classList.toggle('ring-2', highlightAngle === ang);
+          box.classList.toggle('ring-rose-500', highlightAngle === ang);
+        }
+      });
+
+      document.getElementById('modal-gallery-upload').classList.remove('hidden');
+    }
+
+    function compressImageFile(file, maxWidth = 720, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveGalleryPhoto(e) {
+      e.preventDefault();
+      const sessionNumber = parseInt(document.getElementById('gallery-upload-session').value, 10) || 1;
+      const caption = document.getElementById('gallery-upload-caption').value.trim();
+      const angles = ['Front', 'Side', 'Back'];
+
+      const filesToProcess = angles
+        .map(ang => ({ angle: ang, file: document.getElementById(`gallery-upload-file-${ang}`).files[0] }))
+        .filter(item => !!item.file);
+
+      if (filesToProcess.length === 0) {
+        showToast('Pilih minimal 1 foto (Sisi Depan, Samping, atau Belakang).', 'error');
+        return;
+      }
+
+      try {
+        const targetList = activeGalleryUploadTarget === 'client'
+          ? getActiveClient().gallery
+          : state.personal.gallery;
+
+        for (const item of filesToProcess) {
+          const dataUrl = await compressImageFile(item.file);
+          const existingIdx = targetList.findIndex(
+            g => g.sessionNumber === sessionNumber && g.angle === item.angle
+          );
+          const photoRecord = {
+            id: 'img-' + Date.now() + '-' + item.angle,
+            sessionNumber,
+            angle: item.angle,
+            caption,
+            dataUrl,
+            uploadedAt: new Date().toISOString()
+          };
+          if (existingIdx !== -1) {
+            targetList[existingIdx] = photoRecord;
+          } else {
+            targetList.push(photoRecord);
+          }
+        }
+
+        saveState();
+        closeModal('modal-gallery-upload');
+        if (activeGalleryUploadTarget === 'client') {
+          renderClientGallery();
+        } else {
+          renderPersonalGallery();
+        }
+        showToast(`${filesToProcess.length} foto progres Sesi #${sessionNumber} berhasil disimpan!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memproses gambar. Coba file foto lain.', 'error');
+      }
+    }
+
+    function confirmDeleteGalleryPhoto(target, photoId) {
+      if (target === 'client') {
+        const client = getActiveClient();
+        if (!client) return;
+        client.gallery = client.gallery.filter(g => g.id !== photoId);
+        saveState();
+        renderClientGallery();
+      } else {
+        state.personal.gallery = state.personal.gallery.filter(g => g.id !== photoId);
+        saveState();
+        renderPersonalGallery();
+      }
+      showToast('Foto progres dihapus.', 'info');
+    }
+
+    // ---------------------------------------------------------
+    // 11. MASTER RENDERER, UTILITIES & PWA INITIALIZATION
+    // ---------------------------------------------------------
+    function renderAll() {
+      sanitizeStateIntegrity();
+      setTheme(state.theme || 'dark');
+
+      const authScreen = document.getElementById('auth-screen');
+      const appShell = document.getElementById('app-shell');
+      const hintEmail = document.getElementById('hint-coach-email');
+      if (hintEmail) hintEmail.textContent = state.coachAccount.email;
+
+      if (!state.auth || !state.auth.isLoggedIn) {
+        authScreen.classList.remove('hidden');
+        appShell.classList.add('hidden');
+        return;
+      }
+
+      authScreen.classList.add('hidden');
+      appShell.classList.remove('hidden');
+
+      const isCoach = state.auth.role === 'coach';
+      document.getElementById('coach-mode-switcher').classList.toggle('hidden', !isCoach);
+      document.getElementById('btn-coach-settings').classList.toggle('hidden', !isCoach);
+      document.getElementById('header-coach-name').textContent = state.coachAccount.name;
+
+      const clientBadge = document.getElementById('client-portal-badge');
+      if (!isCoach) {
+        const client = getActiveClient();
+        clientBadge.classList.remove('hidden');
+        clientBadge.classList.add('flex');
+        document.getElementById('client-portal-name-label').textContent = client ? `Portal: ${client.name}` : 'Portal Klien';
+        state.mode = 'client';
+      } else {
+        clientBadge.classList.add('hidden');
+        clientBadge.classList.remove('flex');
+      }
+
+      const btnPersonal = document.getElementById('btn-mode-personal');
+      const btnClient = document.getElementById('btn-mode-client');
+      const viewPersonal = document.getElementById('view-personal');
+      const viewClient = document.getElementById('view-client');
+
+      if (state.mode === 'personal' && isCoach) {
+        btnPersonal.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-sm';
+        btnClient.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600';
+        viewPersonal.classList.remove('hidden');
+        viewClient.classList.add('hidden');
+        renderPersonalDashboard();
+      } else {
+        btnClient.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-sm';
+        btnPersonal.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600';
+        viewClient.classList.remove('hidden');
+        viewPersonal.classList.add('hidden');
+        renderClientDashboard();
+      }
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add('hidden');
     }
 
     function escapeHtml(str) {
@@ -3103,43 +3215,52 @@ end $$;</pre>
         .replace(/'/g, '&#39;');
     }
 
-    function copyTextFallback(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg);
-      } catch (e) {
-        showToast('Gagal menyalin otomatis.', 'error');
-      }
-      document.body.removeChild(ta);
-    }
-
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
+      if (!container) return;
+      const toast = document.createElement('div');
       const colors = type === 'error'
-        ? 'bg-rose-600 text-white'
+        ? 'bg-rose-600 text-white border-rose-500'
         : type === 'info'
-          ? 'bg-sky-600 text-white'
-          : 'bg-emerald-600 text-white';
-      el.className = `${colors} px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 pointer-events-auto transition-all`;
-      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHtml(message)}</span>`;
-      container.appendChild(el);
+          ? 'bg-slate-800 text-white border-slate-700'
+          : 'bg-emerald-600 text-white border-emerald-500';
+      const icon = type === 'error'
+        ? 'fa-circle-exclamation'
+        : type === 'info'
+          ? 'fa-circle-info'
+          : 'fa-circle-check';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2.5 transition-all duration-300 ${colors}`;
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
       setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 250);
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
       }, 3200);
     }
 
-    function initPwaCapabilities() {
+    function copyTextFallback(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Teks berhasil disalin!');
+      } catch (_) {
+        showToast('Gagal menyalin otomatis. Silakan salin manual.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function setupPwaManifest() {
       try {
         const manifest = {
-          name: 'Bio-Mechanic Fitness & PT System',
+          name: 'Bio-Mechanic • Precision Fitness & 10-Session PT',
           short_name: 'Bio-Mechanic',
           start_url: '.',
           display: 'standalone',
@@ -3147,8 +3268,8 @@ end $$;</pre>
           theme_color: '#f43f5e',
           icons: [
             {
-              src: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#f43f5e"/><text x="64" y="82" font-size="64" font-family="sans-serif" font-weight="bold" fill="white" text-anchor="middle">B</text></svg>'),
-              sizes: '128x128',
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23f43f5e'/%3E%3Ctext x='96' y='122' font-size='96' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EBM%3C/text%3E%3C/svg%3E",
+              sizes: '192x192',
               type: 'image/svg+xml'
             }
           ]
@@ -3174,85 +3295,26 @@ end $$;</pre>
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
-      document.getElementById('btn-install-pwa').classList.add('hidden');
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.classList.add('hidden');
     }
 
-    function renderAll() {
-      setTheme(state.theme || 'dark');
-      document.getElementById('hint-coach-email').textContent = state.coachAccount.email;
-
-      const authScreen = document.getElementById('auth-screen');
-      const appShell = document.getElementById('app-shell');
-
-      if (!state.auth.isLoggedIn) {
-        authScreen.classList.remove('hidden');
-        appShell.classList.add('hidden');
-        return;
-      }
-
-      authScreen.classList.add('hidden');
-      appShell.classList.remove('hidden');
-      document.getElementById('header-coach-name').textContent = state.coachAccount.name;
-
-      const isClientRole = state.auth.role === 'client';
-      document.getElementById('coach-mode-switcher').classList.toggle('hidden', isClientRole);
-      document.getElementById('btn-coach-settings').classList.toggle('hidden', isClientRole);
-      document.getElementById('coach-client-picker-wrapper').classList.toggle('hidden', isClientRole);
-      document.getElementById('coach-client-action-buttons').classList.toggle('hidden', isClientRole);
-      document.getElementById('coach-session-form-card').classList.toggle('hidden', isClientRole);
-      document.getElementById('btn-add-client-photo').classList.toggle('hidden', isClientRole);
-
-      const timelineCol = document.getElementById('client-session-timeline-col');
-      timelineCol.className = isClientRole
-        ? 'lg:col-span-12 glass-card rounded-3xl p-5 sm:p-6 space-y-5'
-        : 'lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 space-y-5';
-
-      const portalBadge = document.getElementById('client-portal-badge');
-      if (isClientRole) {
-        portalBadge.classList.remove('hidden');
-        portalBadge.classList.add('flex');
-        const c = getActiveClient();
-        document.getElementById('client-portal-name-label').textContent = `Portal: ${c ? c.name : 'Klien'}`;
-        state.mode = 'client';
-      } else {
-        portalBadge.classList.add('hidden');
-        portalBadge.classList.remove('flex');
-      }
-
-      const personalView = document.getElementById('view-personal');
-      const clientView = document.getElementById('view-client');
-      const btnPersonal = document.getElementById('btn-mode-personal');
-      const btnClient = document.getElementById('btn-mode-client');
-
-      if (state.mode === 'personal' && !isClientRole) {
-        personalView.classList.remove('hidden');
-        clientView.classList.add('hidden');
-        btnPersonal.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-sm';
-        btnClient.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600';
-        renderPersonalDashboard();
-      } else {
-        personalView.classList.add('hidden');
-        clientView.classList.remove('hidden');
-        btnClient.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-sm';
-        btnPersonal.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-600';
-        renderClientDashboard();
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
+    window.onload = function () {
       checkMagicUrlParams();
       loadState();
-      initPwaCapabilities();
+      setupPwaManifest();
 
       const today = new Date().toISOString().split('T')[0];
-      document.getElementById('personal-date').value = today;
-      document.getElementById('client-sess-date').value = today;
+      const pDate = document.getElementById('personal-date');
+      const cDate = document.getElementById('client-sess-date');
+      if (pDate && !pDate.value) pDate.value = today;
+      if (cDate && !cDate.value) cDate.value = today;
+
       autoFillPersonalWorkout();
       autoFillClientWorkout();
-
       renderAll();
       initSupabaseSync(false);
-    });
+    };
   </script>
 </body>
 </html>
