@@ -231,7 +231,7 @@
                 <i class="fa-solid fa-user text-rose-500 mt-0.5"></i>
                 <div>
                   <div class="font-bold text-slate-900">Client Account (View Only)</div>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Akses khusus klien untuk melihat riwayat latihan dari Coach, panduan gerakan YouTube Shorts, galeri progres &amp; *Before–After*.</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Akses khusus klien untuk melihat riwayat latihan dari Coach, panduan gerakan video Fitbod, galeri progres &amp; *Before–After*.</p>
                 </div>
               </div>
             </div>
@@ -662,8 +662,8 @@
           <span>Log Sesi Latihan</span>
         </button>
         <button id="ctab-guides" onclick="switchClientSubTab('guides')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all flex items-center gap-2">
-          <i class="fa-brands fa-youtube text-rose-500"></i>
-          <span>Panduan Gerakan</span>
+          <i class="fa-solid fa-play-circle text-rose-500"></i>
+          <span>Panduan Gerakan (Fitbod)</span>
         </button>
         <button id="ctab-gallery" onclick="switchClientSubTab('gallery')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all flex items-center gap-2">
           <i class="fa-solid fa-images text-sky-500"></i>
@@ -688,8 +688,8 @@
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="switchClientSubTab('guides')" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition-colors flex items-center gap-1.5">
-              <i class="fa-brands fa-youtube text-rose-500"></i>
-              <span>Cek Panduan Gerakan</span>
+              <i class="fa-solid fa-play-circle text-rose-500"></i>
+              <span>Cek Panduan Fitbod</span>
             </button>
             <span id="client-next-session-badge" class="font-mono-num text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
               Sesi ke-10 / 10
@@ -783,12 +783,12 @@
         </div>
       </div>
 
-      <!-- CLIENT SUB-TAB 2: DEDICATED MOVEMENT GUIDES (YOUTUBE SHORTS) -->
+      <!-- CLIENT SUB-TAB 2: DEDICATED MOVEMENT GUIDES (FITBOD LIBRARY) -->
       <div id="client-subtab-guides" class="hidden arch-card rounded-3xl p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h3 class="text-lg font-bold text-slate-900">Panduan Gerakan per Kelas &amp; Kategori Latihan</h3>
-            <p class="text-xs text-slate-500">Pilih level kelas (Intermediate / Pemula) dan kelompok latihan untuk melihat ciri postur benar, istirahat, dan YouTube Shorts.</p>
+            <p class="text-xs text-slate-500">Pilih level kelas (Intermediate / Pemula) dan kelompok latihan untuk melihat ciri postur benar serta video demo langsung dari <strong>Fitbod Exercise Library</strong>.</p>
           </div>
           <div class="flex items-center gap-2">
             <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs font-bold">
@@ -1466,6 +1466,114 @@
     let pendingDeletePhotoContext = null;
     let deferredPwaPrompt = null;
 
+    // -------------------------------------------------------------------
+    // 1. DEFAULT WORKOUT TEMPLATES BY LEVEL (INTERMEDIATE & PEMULA)
+    // -------------------------------------------------------------------
+    const DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL = {
+      INTERMEDIATE: {
+        'PUSH DAY': [
+          { name: 'Incline Dumbbell Press', setsList: [{ weight: '12.5 kg', reps: '12x' }, { weight: '15 kg', reps: '10x' }, { weight: '15 kg', reps: '10x' }], note: 'Sudut bench 30°, siku 45° dari torso' },
+          { name: 'Flat Barbell / Machine Chest Press', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '30 kg', reps: '10x' }, { weight: '30 kg', reps: '10x' }], note: 'Kontrol fase turun 2 detik' },
+          { name: 'Seated Dumbbell Shoulder Press', setsList: [{ weight: '8 kg', reps: '12x' }, { weight: '10 kg', reps: '10x' }, { weight: '10 kg', reps: '10x' }], note: 'Jaga core kencang, punggung tidak melengkung' },
+          { name: 'Cable / Dumbbell Lateral Raise', setsList: [{ weight: '5 kg', reps: '15x' }, { weight: '6 kg', reps: '12x' }, { weight: '6 kg', reps: '12x' }], note: 'Angkat sejajar bahu tanpa ayunan pinggang' },
+          { name: 'Cable Tricep Pushdown (Rope/Bar)', setsList: [{ weight: '15 kg', reps: '15x' }, { weight: '17.5 kg', reps: '12x' }, { weight: '17.5 kg', reps: '12x' }], note: 'Kunci siku rapat di samping rusuk' }
+        ],
+        'PULL DAY': [
+          { name: 'Lat Pulldown (Wide / Neutral Grip)', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '30 kg', reps: '10x' }, { weight: '30 kg', reps: '10x' }], note: 'Tarik bar ke dada atas, bahu turun' },
+          { name: 'Seated Cable Row', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '30 kg', reps: '10x' }, { weight: '30 kg', reps: '10x' }], note: 'Jepit tulang belikat 1 detik' },
+          { name: 'Single-Arm Dumbbell Row', setsList: [{ weight: '12 kg', reps: '12x' }, { weight: '14 kg', reps: '10x' }, { weight: '14 kg', reps: '10x' }], note: 'Tarik siku ke arah pinggul' },
+          { name: 'Reverse Pec Deck Fly / Face Pull', setsList: [{ weight: '15 kg', reps: '15x' }, { weight: '17.5 kg', reps: '12x' }, { weight: '17.5 kg', reps: '12x' }], note: 'Fokus bahu belakang & postur' },
+          { name: 'Incline Dumbbell Bicep Curl', setsList: [{ weight: '6 kg', reps: '12x' }, { weight: '7 kg', reps: '10x' }, { weight: '7 kg', reps: '10x' }], note: 'Siku tetap di belakang garis torso' }
+        ],
+        'LEGS DAY': [
+          { name: 'Barbell Back Squat / Goblet Squat', setsList: [{ weight: '20 kg', reps: '12x' }, { weight: '30 kg', reps: '10x' }, { weight: '35 kg', reps: '8x' }], note: 'Tumit menapak penuh, lutut searah jari kaki' },
+          { name: 'Barbell / Machine Hip Thrust', setsList: [{ weight: '40 kg', reps: '12x' }, { weight: '50 kg', reps: '10x' }, { weight: '50 kg', reps: '10x' }], note: 'Pause 1 detik di puncak kontraksi' },
+          { name: 'Romanian Deadlift (RDL)', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '30 kg', reps: '10x' }, { weight: '30 kg', reps: '10x' }], note: 'Dorong pinggul ke belakang, punggung netral' },
+          { name: 'Seated / Lying Leg Curl Machine', setsList: [{ weight: '20 kg', reps: '12x' }, { weight: '25 kg', reps: '12x' }, { weight: '25 kg', reps: '10x' }], note: 'Kontrol fase negatif 2 detik' },
+          { name: 'Hip Abduction & Adduction Machine', setsList: [{ weight: '35 kg', reps: '15x' }, { weight: '40 kg', reps: '15x' }], note: 'Jeda 1 detik di bukaan maksimal' }
+        ],
+        'UPPER BODY': [
+          { name: 'Flat Dumbbell / Machine Chest Press', setsList: [{ weight: '12.5 kg', reps: '12x' }, { weight: '15 kg', reps: '10x' }], note: 'Bahu terkunci di pad' },
+          { name: 'Lat Pulldown / Assisted Pull-Up', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '30 kg', reps: '10x' }], note: 'Tarik dengan siku mengarah ke bawah' },
+          { name: 'Seated Dumbbell Shoulder Press', setsList: [{ weight: '8 kg', reps: '12x' }, { weight: '10 kg', reps: '10x' }], note: 'Kontrol penuh saat turun' },
+          { name: 'Chest-Supported Machine Row', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '30 kg', reps: '10x' }], note: 'Dada tetap menempel bantalan' },
+          { name: 'Dumbbell Lateral Raise & Arm Superset', setsList: [{ weight: '5 kg', reps: '15x' }, { weight: '6 kg', reps: '12x' }], note: 'Istirahat 60 detik antar superset' }
+        ],
+        'LOWER BODY': [
+          { name: 'Bulgarian Split Squat', setsList: [{ weight: '8 kg', reps: '10x/sisi' }, { weight: '10 kg', reps: '10x/sisi' }], note: 'Torso condong ~15° untuk aktivasi glutes' },
+          { name: 'Kas Glute Bridge / Hip Thrust Machine', setsList: [{ weight: '40 kg', reps: '12x' }, { weight: '45 kg', reps: '12x' }], note: 'Fokus rentang gerak atas' },
+          { name: 'Leg Extension Machine', setsList: [{ weight: '25 kg', reps: '15x' }, { weight: '30 kg', reps: '12x' }], note: 'Tahan 1 detik di puncak' },
+          { name: 'Cable Glute Kickback', setsList: [{ weight: '10 kg', reps: '15x/sisi' }, { weight: '12.5 kg', reps: '12x/sisi' }], note: 'Pinggul tidak berputar' }
+        ],
+        'ARM+SHOULDER+CORE': [
+          { name: 'Incline Dumbbell Bicep Curl', setsList: [{ weight: '6 kg', reps: '12x' }, { weight: '7 kg', reps: '10x' }], note: 'Regangan penuh di titik bawah' },
+          { name: 'Cable Crunch / Hanging Knee Raise', setsList: [{ weight: '20 kg', reps: '15x' }, { weight: '25 kg', reps: '15x' }], note: 'Lengkungkan rusuk ke arah pinggul' },
+          { name: 'Pallof Press (Anti-Rotation Core)', setsList: [{ weight: '10 kg', reps: '12x/sisi' }, { weight: '12.5 kg', reps: '12x/sisi' }], note: 'Tahan 2 detik di depan dada' }
+        ],
+        'FULL BODY': [
+          { name: 'Goblet Squat + Dumbbell RDL Combo', setsList: [{ weight: '14 kg', reps: '12x' }, { weight: '16 kg', reps: '10x' }], note: 'Transisi mulus, jaga napas' },
+          { name: 'Incline Press + Neutral Lat Pulldown', setsList: [{ weight: '12.5 kg', reps: '12x' }, { weight: '15 kg', reps: '10x' }], note: 'Kontrol tempo 2-1-2' }
+        ],
+        'CARDIO': [
+          { name: 'Incline Treadmill Walk (Zone 2)', setsList: [{ weight: 'Incline 8%', reps: '25 Menit' }], note: 'Kecepatan 4.8–5.2 km/jam, postur tegak' }
+        ],
+        'STRECHING/YOGA': [
+          { name: '90/90 Hip Mobility & Thoracic Opener', setsList: [{ weight: 'Bodyweight', reps: '3 Set x 45 dtk' }], note: 'Napas dalam perlahan lewat hidung' }
+        ]
+      },
+      PEMULA: {
+        'PUSH DAY': [
+          { name: 'Incline Dumbbell Press (Sudut 15–30°)', setsList: [{ weight: '6 kg', reps: '12x' }, { weight: '8 kg', reps: '12x' }], note: 'Fokus jalur gerak simetris & stabil' },
+          { name: 'Machine Chest Press', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Bahu rileks menempel sandaran' },
+          { name: 'Seated Dumbbell Shoulder Press (Pemula)', setsList: [{ weight: '4 kg', reps: '12x' }, { weight: '5 kg', reps: '12x' }], note: 'Sandaran kursi tegak menopang punggung' },
+          { name: 'Cable Lateral Raise (Single-Arm)', setsList: [{ weight: '2.5 kg', reps: '12x/sisi' }, { weight: '2.5 kg', reps: '12x/sisi' }], note: 'Angkat sejajar tinggi bahu' },
+          { name: 'Cable Tricep Pushdown (Rope)', setsList: [{ weight: '10 kg', reps: '12x' }, { weight: '12.5 kg', reps: '12x' }], note: 'Kunci siku di sisi tubuh' }
+        ],
+        'PULL DAY': [
+          { name: 'Lat Pulldown (Pemula — Neutral/Wide Grip)', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Tarik ke dada atas dengan kontrol' },
+          { name: 'Chest-Supported Machine Row', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Dada menempel pad penuh' },
+          { name: 'Single-Arm Dumbbell Row (Topang Bench)', setsList: [{ weight: '6 kg', reps: '12x/sisi' }, { weight: '8 kg', reps: '12x/sisi' }], note: 'Punggung rata sejajar lantai' },
+          { name: 'Reverse Pec Deck Fly (Bahu Belakang)', setsList: [{ weight: '10 kg', reps: '12x' }, { weight: '12.5 kg', reps: '12x' }], note: 'Buka lengan perlahan ke belakang' },
+          { name: 'Seated / Incline Dumbbell Bicep Curl', setsList: [{ weight: '4 kg', reps: '12x' }, { weight: '5 kg', reps: '12x' }], note: 'Tanpa ayunan pinggang' }
+        ],
+        'LEGS DAY': [
+          { name: 'Goblet Squat (Dumbbell/Kettlebell)', setsList: [{ weight: '8 kg', reps: '12x' }, { weight: '10 kg', reps: '12x' }], note: 'Dada tegak, tumit menapak penuh' },
+          { name: 'Hip Thrust Machine (Pemula)', setsList: [{ weight: '20 kg', reps: '12x' }, { weight: '25 kg', reps: '12x' }], note: 'Dagu menunduk, kunci glutes di atas' },
+          { name: 'Seated Leg Curl Machine (Pemula)', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Tekuk lutut penuh dengan kontrol' },
+          { name: 'Hip Abduction Machine (Pemula)', setsList: [{ weight: '25 kg', reps: '15x' }, { weight: '30 kg', reps: '15x' }], note: 'Punggung menempel kursi' },
+          { name: 'Seated Calf Raises (Pemula)', setsList: [{ weight: '15 kg', reps: '15x' }, { weight: '15 kg', reps: '15x' }], note: 'Jeda 1 detik di titik jinjit atas' }
+        ],
+        'UPPER BODY': [
+          { name: 'Machine Chest Press (Upper Pemula)', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Dorong halus sambil buang napas' },
+          { name: 'Lat Pulldown (Upper Pemula)', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Fokus menarik lewat siku' },
+          { name: 'Dumbbell Lateral Raise (Pemula)', setsList: [{ weight: '3 kg', reps: '12x' }, { weight: '4 kg', reps: '12x' }], note: 'Beban ringan dengan teknik murni' },
+          { name: 'Seated Cable Row', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Duduk tegak, tarik ke arah pusar' },
+          { name: 'Cable Bicep Curl + Rope Pushdown', setsList: [{ weight: '10 kg', reps: '12x' }, { weight: '10 kg', reps: '12x' }], note: 'Siku terkunci di samping rusuk' }
+        ],
+        'LOWER BODY': [
+          { name: 'Supported Split Squat / Reverse Lunge', setsList: [{ weight: 'Bodyweight', reps: '10x/sisi' }, { weight: '4 kg', reps: '10x/sisi' }], note: 'Pegangan ringan untuk keseimbangan' },
+          { name: 'Glute Bridge / Hip Thrust Machine', setsList: [{ weight: '20 kg', reps: '12x' }, { weight: '25 kg', reps: '12x' }], note: 'Angkat pinggul sejajar lutut-bahu' },
+          { name: 'Leg Extension Machine (Pemula)', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Luruskan kaki perlahan' },
+          { name: 'Seated / Lying Leg Curl Machine', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Pinggul tetap menempel bantalan' }
+        ],
+        'ARM+SHOULDER+CORE': [
+          { name: 'Cable Lateral Raise & Rope Pushdown', setsList: [{ weight: '2.5 kg', reps: '12x' }, { weight: '10 kg', reps: '12x' }], note: 'Kontrol tempo 2 detik' },
+          { name: 'Dead Bug (Core Anti-Extension)', setsList: [{ weight: 'Bodyweight', reps: '10x/sisi' }, { weight: 'Bodyweight', reps: '10x/sisi' }], note: 'Punggung bawah menempel rapat matras' },
+          { name: 'Forearm Plank (Stabilitas Inti)', setsList: [{ weight: 'Bodyweight', reps: '30 Detik' }, { weight: 'Bodyweight', reps: '35 Detik' }], note: 'Kencangkan perut dan glutes' }
+        ],
+        'FULL BODY': [
+          { name: 'Goblet Squat + Machine Chest Press', setsList: [{ weight: '8 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Latihan fondasi seluruh tubuh' },
+          { name: 'Glute Bridge & Core Bracing', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Jaga ritme napas stabil' }
+        ],
+        'CARDIO': [
+          { name: 'Stationary Bike / Low-Impact Conditioning', setsList: [{ weight: 'Level 4', reps: '20 Menit' }], note: 'Kayuhan halus ramah sendi lutut' }
+        ],
+        'STRECHING/YOGA': [
+          { name: 'Cat-Cow, Child Pose & Doorway Chest Stretch', setsList: [{ weight: 'Bodyweight', reps: '3 Set x 40 dtk' }], note: 'Rilekskan bahu dan tulang belakang' }
+        ]
+      }
+    };
+
     function isCoachRoleActive() {
       return Boolean(appState.auth && appState.auth.role === 'coach');
     }
@@ -1475,249 +1583,90 @@
     }
 
     // -------------------------------------------------------------------
-    // 0. PWA MANIFEST, APP ICON & SERVICE WORKER SETUP
-    // -------------------------------------------------------------------
-    function initPwaCapabilities() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="bmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#38BDF8"/>
-            <stop offset="50%" stop-color="#818CF8"/>
-            <stop offset="100%" stop-color="#FB7185"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="112" fill="url(#bmGrad)"/>
-        <circle cx="256" cy="256" r="156" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-opacity="0.3"/>
-        <path d="M256 116 L346 376 L256 322 L166 376 Z" fill="#FFFFFF"/>
-        <circle cx="256" cy="236" r="22" fill="#0F172A"/>
-      </svg>`;
-      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-
-      const faviconEl = document.getElementById('pwa-favicon');
-      const appleIconEl = document.getElementById('pwa-apple-icon');
-      if (faviconEl) faviconEl.href = iconDataUrl;
-      if (appleIconEl) appleIconEl.href = iconDataUrl;
-
-      const manifestObj = {
-        name: 'Bio-Mechanic — PT & Fitness Tracker',
-        short_name: 'Bio-Mechanic',
-        description: 'Architectural Precision Fitness & 10-Session PT Session Tracker',
-        start_url: window.location.href,
-        display: 'standalone',
-        orientation: 'portrait-primary',
-        background_color: '#F8FAFC',
-        theme_color: '#0EA5E9',
-        icons: [
-          { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-      const manifestUrl = URL.createObjectURL(manifestBlob);
-      const manifestLink = document.getElementById('pwa-manifest-link');
-      if (manifestLink) manifestLink.href = manifestUrl;
-
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        const swCode = `
-          const CACHE_NAME = 'biomechanic-pwa-v1';
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(self.clients.claim());
-          });
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET') return;
-            event.respondWith(
-              fetch(event.request)
-                .then((res) => {
-                  const resClone = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone)).catch(() => {});
-                  return res;
-                })
-                .catch(() => caches.match(event.request))
-            );
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (_) {}
-      }
-
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      const installBtn = document.getElementById('btn-install-pwa');
-      if (!isStandalone && installBtn) {
-        installBtn.classList.remove('hidden');
-      }
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPwaPrompt = e;
-        if (installBtn) installBtn.classList.remove('hidden');
-        const directBox = document.getElementById('pwa-direct-install-box');
-        if (directBox) directBox.classList.remove('hidden');
-      });
-
-      window.addEventListener('appinstalled', () => {
-        deferredPwaPrompt = null;
-        if (installBtn) installBtn.classList.add('hidden');
-        closeModal('modal-pwa-guide');
-        showToast('Aplikasi Bio-Mechanic berhasil terpasang di perangkatmu!');
-      });
-    }
-
-    async function triggerPwaInstall() {
-      if (deferredPwaPrompt) {
-        deferredPwaPrompt.prompt();
-        const { outcome } = await deferredPwaPrompt.userChoice;
-        if (outcome === 'accepted') {
-          deferredPwaPrompt = null;
-        }
-      } else {
-        openPwaGuideModal();
-      }
-    }
-
-    function openPwaGuideModal() {
-      const directBox = document.getElementById('pwa-direct-install-box');
-      if (directBox) directBox.classList.toggle('hidden', !deferredPwaPrompt);
-      openModal('modal-pwa-guide');
-    }
-
-    // -------------------------------------------------------------------
-    // 1. DEFAULT WORKOUT TEMPLATES (INTERMEDIATE & PEMULA)
-    // -------------------------------------------------------------------
-    const DEFAULT_WORKOUT_TEMPLATES_BY_LEVEL = {
-      INTERMEDIATE: {
-        'PUSH DAY': [
-          { name: 'Incline Dumbbell Press', setsList: [{ weight: '12 kg', reps: '10x' }, { weight: '12 kg', reps: '10x' }, { weight: '12 kg', reps: '8x' }], note: 'Istirahat 2 menit • Kontrol turun 2 detik, siku 45°' },
-          { name: 'Flat Barbell / Machine Chest Press', setsList: [{ weight: '25 kg', reps: '10x' }, { weight: '25 kg', reps: '10x' }, { weight: '25 kg', reps: '10x' }], note: 'Istirahat 90 detik–2 menit • Bahu tetap menempel pad' },
-          { name: 'Seated Dumbbell Shoulder Press', setsList: [{ weight: '8 kg', reps: '12x' }, { weight: '8 kg', reps: '10x' }, { weight: '8 kg', reps: '10x' }], note: 'Istirahat 90 detik • Core kencang, hindari pinggang melengkung' },
-          { name: 'Cable / Dumbbell Lateral Raise', setsList: [{ weight: '5 kg', reps: '15x' }, { weight: '5 kg', reps: '15x' }, { weight: '5 kg', reps: '12x' }, { weight: '5 kg', reps: '12x' }], note: 'Istirahat 60 detik • Angkat dengan siku sejajar bahu' },
-          { name: 'Cable Tricep Pushdown (Rope/Bar)', setsList: [{ weight: '15 kg', reps: '15x' }, { weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60 detik • Kunci siku di samping rusuk' },
-          { name: 'Overhead Cable Tricep Extension', setsList: [{ weight: '12 kg', reps: '12x' }, { weight: '12 kg', reps: '12x' }, { weight: '12 kg', reps: '10x' }], note: 'Istirahat 60 detik • Regangkan long head tricep penuh' }
-        ],
-        'PULL DAY': [
-          { name: 'Lat Pulldown (Wide / Neutral Grip)', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '30 kg', reps: '10x' }, { weight: '30 kg', reps: '10x' }], note: 'Istirahat 90 detik–2 menit • Tarik siku ke arah pinggul' },
-          { name: 'Seated Cable Row / Chest-Supported Row', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '25 kg', reps: '10x' }, { weight: '25 kg', reps: '10x' }], note: 'Istirahat 90 detik • Jepit tulang belikat di puncak tarikan' },
-          { name: 'Single-Arm Dumbbell Row', setsList: [{ weight: '12 kg', reps: '12x' }, { weight: '12 kg', reps: '10x' }, { weight: '12 kg', reps: '10x' }], note: 'Istirahat 60–90 detik per sisi • Punggung netral sejajar lantai' },
-          { name: 'Reverse Pec Deck Fly / Face Pull', setsList: [{ weight: '15 kg', reps: '15x' }, { weight: '15 kg', reps: '15x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60 detik • Fokus rear delt & rotasi eksternal bahu' },
-          { name: 'Incline Dumbbell Bicep Curl', setsList: [{ weight: '6 kg', reps: '12x' }, { weight: '6 kg', reps: '10x' }, { weight: '6 kg', reps: '10x' }], note: 'Istirahat 60 detik • Siku diam di belakang garis badan' },
-          { name: 'Hammer Curl', setsList: [{ weight: '7 kg', reps: '12x' }, { weight: '7 kg', reps: '12x' }, { weight: '7 kg', reps: '12x' }], note: 'Istirahat 60 detik • Tanpa ayunan bahu (no swinging)' }
-        ],
-        'LEGS DAY': [
-          { name: 'Goblet Squat / Barbell Back Squat', setsList: [{ weight: '16 kg', reps: '10x' }, { weight: '20 kg', reps: '10x' }, { weight: '20 kg', reps: '8x' }], note: 'Istirahat 2 menit • Tumit menapak penuh, lutut searah jari kaki' },
-          { name: 'Barbell / Machine Hip Thrust', setsList: [{ weight: '30 kg', reps: '12x' }, { weight: '40 kg', reps: '10x' }, { weight: '40 kg', reps: '10x' }], note: 'Istirahat 90 detik–2 menit • Dagu tunduk, pause 1 detik di atas' },
-          { name: 'Romanian Deadlift (Dumbbell/Barbell)', setsList: [{ weight: '20 kg', reps: '12x' }, { weight: '24 kg', reps: '10x' }, { weight: '24 kg', reps: '10x' }], note: 'Istirahat 90 detik • Dorong pinggul ke belakang, punggung lurus' },
-          { name: 'Seated / Lying Leg Curl Machine', setsList: [{ weight: '20 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Istirahat 60 detik • Pinggul menempel rapat di bantalan' },
-          { name: 'Hip Abduction & Adduction Machine', setsList: [{ weight: '25 kg', reps: '15x' }, { weight: '25 kg', reps: '15x' }, { weight: '25 kg', reps: '15x' }], note: 'Istirahat 60 detik • Kontrol balik perlahan' },
-          { name: 'Standing / Seated Calf Raises', setsList: [{ weight: '20 kg', reps: '18x' }, { weight: '20 kg', reps: '18x' }, { weight: '20 kg', reps: '15x' }, { weight: '20 kg', reps: '15x' }], note: 'Istirahat 45–60 detik • Jeda penuh di bawah & puncak jinjit' }
-        ],
-        'UPPER BODY': [
-          { name: 'Flat Dumbbell / Machine Chest Press', setsList: [{ weight: '20 kg', reps: '10x' }, { weight: '20 kg', reps: '10x' }, { weight: '20 kg', reps: '10x' }], note: 'Istirahat 90 detik • Kontrol tempo dorong & turun' },
-          { name: 'Lat Pulldown / Assisted Pull-Up', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '30 kg', reps: '10x' }, { weight: '30 kg', reps: '10x' }], note: 'Istirahat 90 detik • Depresi bahu sebelum menarik' },
-          { name: 'Machine / Dumbbell Shoulder Press', setsList: [{ weight: '8 kg', reps: '12x' }, { weight: '8 kg', reps: '10x' }, { weight: '8 kg', reps: '10x' }], note: 'Istirahat 90 detik • Pergelangan tangan lurus di atas siku' },
-          { name: 'Chest-Supported Machine Row', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '25 kg', reps: '10x' }, { weight: '25 kg', reps: '10x' }], note: 'Istirahat 90 detik • Dada menempel penuh ke bantalan' },
-          { name: 'Dumbbell Lateral Raise', setsList: [{ weight: '5 kg', reps: '15x' }, { weight: '5 kg', reps: '15x' }, { weight: '5 kg', reps: '12x' }], note: 'Istirahat 60 detik • Hindari mengangkat bahu (shrugging)' },
-          { name: 'Superset: Cable Bicep Curl + Tricep Pushdown', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60 detik • Siku tetap stabil di sisi tubuh' }
-        ],
-        'LOWER BODY': [
-          { name: 'Bulgarian Split Squat / Walking Lunges', setsList: [{ weight: '10 kg', reps: '10x' }, { weight: '10 kg', reps: '10x' }, { weight: '10 kg', reps: '10x' }], note: 'Istirahat 90 detik • Condongkan torso sedikit untuk bias glutes' },
-          { name: 'Hip Thrust Machine / Kas Glute Bridge', setsList: [{ weight: '35 kg', reps: '12x' }, { weight: '40 kg', reps: '10x' }, { weight: '40 kg', reps: '10x' }], note: 'Istirahat 90 detik • Fokus rentang atas kontraksi glutes' },
-          { name: 'Leg Extension Machine', setsList: [{ weight: '20 kg', reps: '15x' }, { weight: '25 kg', reps: '12x' }, { weight: '25 kg', reps: '12x' }], note: 'Istirahat 60 detik • Kontraksi penuh quads di puncak' },
-          { name: 'Seated / Lying Leg Curl Machine', setsList: [{ weight: '20 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Istirahat 60 detik • Kontrol fase eksentrik 2 detik' },
-          { name: 'Cable Glute Kickback / Hip Abduction', setsList: [{ weight: '10 kg', reps: '15x' }, { weight: '10 kg', reps: '15x' }, { weight: '10 kg', reps: '15x' }], note: 'Istirahat 60 detik • Pinggang tidak ikut memutar' },
-          { name: 'Dead Bug / Plank (Core Stability)', setsList: [{ weight: 'Bodyweight', reps: '40 dtk' }, { weight: 'Bodyweight', reps: '40 dtk' }, { weight: 'Bodyweight', reps: '40 dtk' }], note: 'Istirahat 45 detik • Punggung bawah menempel lantai' }
-        ],
-        'ARM+SHOULDER+CORE': [
-          { name: 'Dumbbell Lateral Raise', setsList: [{ weight: '5 kg', reps: '15x' }, { weight: '5 kg', reps: '15x' }, { weight: '5 kg', reps: '12x' }], note: 'Istirahat 60 detik • Fokus medial deltoid' },
-          { name: 'Reverse Pec Deck / Rear Delt Fly', setsList: [{ weight: '15 kg', reps: '15x' }, { weight: '15 kg', reps: '15x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60 detik • Perbaiki postur bahu depan' },
-          { name: 'Incline Bicep Curl + Overhead Tricep Superset', setsList: [{ weight: '6 kg', reps: '12x' }, { weight: '6 kg', reps: '12x' }, { weight: '6 kg', reps: '12x' }], note: 'Istirahat 60 detik • Kontrol penuh tanpa momentum' },
-          { name: 'Cable Crunch / Hanging Knee Raise', setsList: [{ weight: '20 kg', reps: '15x' }, { weight: '20 kg', reps: '15x' }, { weight: '20 kg', reps: '15x' }], note: 'Istirahat 45–60 detik • Lengkungkan tulang rusuk ke pinggul' },
-          { name: 'Pallof Press / Forearm Plank', setsList: [{ weight: '10 kg', reps: '12x/sisi' }, { weight: '10 kg', reps: '12x/sisi' }, { weight: '10 kg', reps: '12x/sisi' }], note: 'Istirahat 45 detik • Anti-rotasi core & stabilitas tulang belakang' }
-        ],
-        'FULL BODY': [
-          { name: 'Goblet Squat', setsList: [{ weight: '14 kg', reps: '12x' }, { weight: '16 kg', reps: '10x' }, { weight: '16 kg', reps: '10x' }], note: 'Istirahat 90 detik • Pola squat penuh & stabil' },
-          { name: 'Incline Dumbbell Chest Press', setsList: [{ weight: '10 kg', reps: '12x' }, { weight: '10 kg', reps: '10x' }, { weight: '10 kg', reps: '10x' }], note: 'Istirahat 90 detik • Dada terbuka, bahu stabil' },
-          { name: 'Lat Pulldown (Neutral Grip)', setsList: [{ weight: '25 kg', reps: '12x' }, { weight: '25 kg', reps: '12x' }, { weight: '25 kg', reps: '10x' }], note: 'Istirahat 90 detik • Tarik menuju dada atas' },
-          { name: 'Dumbbell Romanian Deadlift', setsList: [{ weight: '16 kg', reps: '12x' }, { weight: '20 kg', reps: '10x' }, { weight: '20 kg', reps: '10x' }], note: 'Istirahat 90 detik • Rasakan tarikan di hamstring' },
-          { name: 'Dumbbell Lateral Raise + Dead Bug', setsList: [{ weight: '5 kg', reps: '12x' }, { weight: '5 kg', reps: '12x' }, { weight: '5 kg', reps: '12x' }], note: 'Istirahat 60 detik • Finisher bahu & stabilitas inti' }
-        ],
-        'CARDIO': [
-          { name: 'Incline Treadmill Walk (Zone 2)', setsList: [{ weight: 'Incline 8%', reps: '20 menit' }, { weight: 'Incline 10%', reps: '15 menit' }], note: 'Detak jantung 120–135 bpm • Postur tegak tanpa berpegangan erat' },
-          { name: 'Stationary Bike / Stairmaster Low-Impact', setsList: [{ weight: 'Level 6', reps: '15 menit' }], note: 'Napas terkontrol lewat hidung, ramah sendi lutut' }
-        ],
-        'STRECHING/YOGA': [
-          { name: 'Cat-Cow & Thoracic Spine Opener', setsList: [{ weight: 'Bodyweight', reps: '2 x 60 dtk' }], note: 'Mobilitas punggung atas & pernapasan diafragma' },
-          { name: '90/90 Hip Mobility & Pigeon Stretch', setsList: [{ weight: 'Bodyweight', reps: '2 x 45 dtk/sisi' }], note: 'Melepaskan ketegangan fleksor pinggul & glutes' },
-          { name: 'Hamstring Stretch & Doorway Chest Opener', setsList: [{ weight: 'Bodyweight', reps: '2 x 45 dtk/sisi' }], note: 'Koreksi postur bahu membulat & hamstring kaku' }
-        ]
-      },
-      PEMULA: {
-        'PUSH DAY': [
-          { name: 'Incline Dumbbell Press (Sudut 15–30°)', setsList: [{ weight: '6 kg', reps: '12x' }, { weight: '6 kg', reps: '10x' }, { weight: '6 kg', reps: '10x' }], note: 'Istirahat 75–90 detik • Jalur aman sendi bahu & siku' },
-          { name: 'Machine Chest Press', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '10x' }], note: 'Istirahat 60–90 detik • Atur tinggi kursi sejajar garis tengah dada' },
-          { name: 'Seated Dumbbell Shoulder Press', setsList: [{ weight: '4 kg', reps: '12x' }, { weight: '4 kg', reps: '10x' }, { weight: '4 kg', reps: '10x' }], note: 'Istirahat 75 detik • Sandaran tegak, kontrol beban perlahan' },
-          { name: 'Cable Lateral Raise (Single-Arm)', setsList: [{ weight: '2.5 kg', reps: '12x' }, { weight: '2.5 kg', reps: '12x' }, { weight: '2.5 kg', reps: '12x' }], note: 'Istirahat 60 detik • Fokus isolasi bahu samping satu per satu' },
-          { name: 'Cable Tricep Pushdown (Rope)', setsList: [{ weight: '10 kg', reps: '15x' }, { weight: '10 kg', reps: '12x' }, { weight: '10 kg', reps: '12x' }], note: 'Istirahat 60 detik • Pisahkan ujung tali di titik bawah' }
-        ],
-        'PULL DAY': [
-          { name: 'Lat Pulldown (Wide atau Neutral Grip)', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '10x' }, { weight: '20 kg', reps: '10x' }], note: 'Istirahat 75–90 detik • Bangun koneksi otot punggung (mind-muscle)' },
-          { name: 'Chest-Supported Machine Row', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60–90 detik • Punggung bawah aman karena dada tertopang' },
-          { name: 'Single-Arm Dumbbell Row (Topang Bench)', setsList: [{ weight: '8 kg', reps: '12x' }, { weight: '8 kg', reps: '10x' }, { weight: '8 kg', reps: '10x' }], note: 'Istirahat 60–75 detik per sisi • Tarik dumbbell ke arah saku celana' },
-          { name: 'Reverse Pec Deck Fly / Face Pull', setsList: [{ weight: '10 kg', reps: '15x' }, { weight: '10 kg', reps: '12x' }, { weight: '10 kg', reps: '12x' }], note: 'Istirahat 60 detik • Perkuat bahu belakang & postur tegak' },
-          { name: 'Incline Dumbbell Bicep Curl', setsList: [{ weight: '4 kg', reps: '12x' }, { weight: '4 kg', reps: '12x' }, { weight: '4 kg', reps: '10x' }], note: 'Istirahat 60 detik • Punggung menempel bench agar tidak mengayun' }
-        ],
-        'LEGS DAY': [
-          { name: 'Goblet Squat (Dumbbell/Kettlebell)', setsList: [{ weight: '8 kg', reps: '12x' }, { weight: '10 kg', reps: '10x' }, { weight: '10 kg', reps: '10x' }], note: 'Istirahat 75–90 detik • Pelajari kedalaman & keseimbangan squat' },
-          { name: 'Hip Thrust Machine', setsList: [{ weight: '20 kg', reps: '12x' }, { weight: '25 kg', reps: '12x' }, { weight: '25 kg', reps: '12x' }], note: 'Istirahat 75–90 detik • Aktivasi glutes tanpa membebani punggung' },
-          { name: 'Seated / Lying Leg Curl Machine', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60 detik • Kontrol gerakan menekuk & meluruskan lutut' },
-          { name: 'Hip Abduction Machine', setsList: [{ weight: '15 kg', reps: '15x' }, { weight: '15 kg', reps: '15x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60 detik • Penguatan gluteus medius & stabilitas pinggul' },
-          { name: 'Seated Calf Raises', setsList: [{ weight: '10 kg', reps: '15x' }, { weight: '10 kg', reps: '15x' }, { weight: '10 kg', reps: '15x' }], note: 'Istirahat 45–60 detik • Gerakan penuh & stabil' }
-        ],
-        'UPPER BODY': [
-          { name: 'Machine Chest Press', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '10x' }, { weight: '15 kg', reps: '10x' }], note: 'Istirahat 75 detik • Jalur mesin stabil & aman' },
-          { name: 'Lat Pulldown', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '20 kg', reps: '10x' }, { weight: '20 kg', reps: '10x' }], note: 'Istirahat 75 detik • Dada membusung ringan saat menarik' },
-          { name: 'Dumbbell Shoulder Press / Lateral Raise', setsList: [{ weight: '4 kg', reps: '12x' }, { weight: '4 kg', reps: '12x' }, { weight: '4 kg', reps: '12x' }], note: 'Istirahat 60–75 detik • Fokus kontrol bahu' },
-          { name: 'Seated Cable Row', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60–75 detik • Punggung lurus, tarik ke arah pusar' },
-          { name: 'Cable Bicep Curl + Tricep Pushdown (Bergantian)', setsList: [{ weight: '10 kg', reps: '12x' }, { weight: '10 kg', reps: '12x' }, { weight: '10 kg', reps: '12x' }], note: 'Istirahat 60 detik • Ringkas & efisien untuk lengan' }
-        ],
-        'LOWER BODY': [
-          { name: 'Supported Split Squat / Reverse Lunge', setsList: [{ weight: 'Bodyweight', reps: '10x/kaki' }, { weight: '4 kg', reps: '8x/kaki' }, { weight: '4 kg', reps: '8x/kaki' }], note: 'Istirahat 75 detik • Boleh berpegangan ringan untuk keseimbangan' },
-          { name: 'Hip Thrust Machine / Glute Bridge', setsList: [{ weight: '20 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }, { weight: '20 kg', reps: '12x' }], note: 'Istirahat 60–75 detik • Kencangkan glutes 1 detik di atas' },
-          { name: 'Leg Extension Machine', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60 detik • Lutut sejajar poros mesin' },
-          { name: 'Seated / Lying Leg Curl Machine', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }], note: 'Istirahat 60 detik • Hindari mengangkat pinggul dari kursi' },
-          { name: 'Dead Bug / Plank', setsList: [{ weight: 'Bodyweight', reps: '25 dtk' }, { weight: 'Bodyweight', reps: '25 dtk' }, { weight: 'Bodyweight', reps: '30 dtk' }], note: 'Istirahat 45–60 detik • Core aktif tanpa menahan napas' }
-        ],
-        'ARM+SHOULDER+CORE': [
-          { name: 'Cable Lateral Raise (Single-Arm)', setsList: [{ weight: '2.5 kg', reps: '12x' }, { weight: '2.5 kg', reps: '12x' }, { weight: '2.5 kg', reps: '12x' }], note: 'Istirahat 60 detik • Kontrol penuh bahu samping' },
-          { name: 'Cable Bicep Curl + Rope Pushdown', setsList: [{ weight: '10 kg', reps: '12x' }, { weight: '10 kg', reps: '12x' }, { weight: '10 kg', reps: '12x' }], note: 'Istirahat 60 detik • Siku tetap menempel di sisi rusuk' },
-          { name: 'Dead Bug & Forearm Plank', setsList: [{ weight: 'Bodyweight', reps: '3 x 25 dtk' }], note: 'Istirahat 45 detik • Punggung bawah aman & rata' }
-        ],
-        'FULL BODY': [
-          { name: 'Goblet Squat (Dumbbell Ringan)', setsList: [{ weight: '8 kg', reps: '12x' }, { weight: '8 kg', reps: '10x' }, { weight: '8 kg', reps: '10x' }], note: 'Istirahat 75 detik • Pola gerak dasar kaki' },
-          { name: 'Machine Chest Press', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '10x' }, { weight: '15 kg', reps: '10x' }], note: 'Istirahat 75 detik • Dorong terkontrol' },
-          { name: 'Lat Pulldown', setsList: [{ weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '12x' }, { weight: '15 kg', reps: '10x' }], note: 'Istirahat 75 detik • Tarik perlahan ke dada atas' },
-          { name: 'Glute Bridge + Dead Bug', setsList: [{ weight: 'Bodyweight', reps: '15x' }, { weight: 'Bodyweight', reps: '15x' }, { weight: 'Bodyweight', reps: '15x' }], note: 'Istirahat 60 detik • Penguatan glutes & core' }
-        ],
-        'CARDIO': [
-          { name: 'Brisk Treadmill Walk (Incline Ringan 4–6%)', setsList: [{ weight: 'Speed 4.8', reps: '20 menit' }], note: 'Intensitas ringan-sedang, fokus konsistensi napas' }
-        ],
-        'STRECHING/YOGA': [
-          { name: 'Cat-Cow, Child Pose & Hip Flexor Stretch', setsList: [{ weight: 'Bodyweight', reps: '2 x 45 dtk' }], note: 'Relaksasi otot & peningkatan fleksibilitas dasar' }
-        ]
-      }
-    };
-
-    // -------------------------------------------------------------------
-    // 2. MOVEMENT GUIDES LIBRARY
+    // 2. MOVEMENT GUIDES LIBRARY (FITBOD EXERCISE LIBRARY)
     // -------------------------------------------------------------------
     const GUIDE_CATEGORIES = [
       'SEMUA', 'PUSH DAY', 'PULL DAY', 'LEGS DAY', 'UPPER BODY',
       'LOWER BODY', 'ARM+SHOULDER+CORE', 'FULL BODY', 'CARDIO', 'STRECHING/YOGA'
     ];
+
+    const FITBOD_EXERCISE_SLUGS = {
+      'Incline Dumbbell Press': 'incline-dumbbell-bench-press',
+      'Incline Dumbbell Press (Sudut 15–30°)': 'incline-dumbbell-bench-press',
+      'Flat Barbell / Machine Chest Press': 'dumbbell-bench-press',
+      'Machine Chest Press': 'machine-chest-press',
+      'Machine Chest Press (Upper Pemula)': 'machine-chest-press',
+      'Seated Dumbbell Shoulder Press': 'seated-dumbbell-shoulder-press',
+      'Seated Dumbbell Shoulder Press (Pemula)': 'seated-dumbbell-shoulder-press',
+      'Cable / Dumbbell Lateral Raise': 'dumbbell-lateral-raise',
+      'Dumbbell Lateral Raise (Pemula)': 'dumbbell-lateral-raise',
+      'Cable Lateral Raise (Single-Arm)': 'cable-lateral-raise',
+      'Cable Tricep Pushdown (Rope/Bar)': 'cable-tricep-pushdown',
+      'Cable Tricep Pushdown (Rope)': 'cable-tricep-pushdown',
+      'Overhead Cable Tricep Extension': 'cable-overhead-tricep-extension',
+      'Lat Pulldown (Wide / Neutral Grip)': 'lat-pulldown',
+      'Lat Pulldown (Pemula — Neutral/Wide Grip)': 'lat-pulldown',
+      'Lat Pulldown (Upper Pemula)': 'lat-pulldown',
+      'Lat Pulldown / Assisted Pull-Up': 'lat-pulldown',
+      'Seated Cable Row': 'seated-cable-row',
+      'Chest-Supported Machine Row': 'machine-row',
+      'Single-Arm Dumbbell Row': 'dumbbell-row',
+      'Single-Arm Dumbbell Row (Topang Bench)': 'dumbbell-row',
+      'Reverse Pec Deck Fly / Face Pull': 'face-pull',
+      'Reverse Pec Deck Fly (Bahu Belakang)': 'machine-reverse-fly',
+      'Incline Dumbbell Bicep Curl': 'incline-dumbbell-curl',
+      'Hammer Curl (Dumbbell / Rope)': 'hammer-curl',
+      'Seated / Incline Dumbbell Bicep Curl': 'dumbbell-bicep-curl',
+      'Barbell Back Squat / Goblet Squat': 'barbell-back-squat',
+      'Goblet Squat (Dumbbell/Kettlebell)': 'dumbbell-goblet-squat',
+      'Barbell / Machine Hip Thrust': 'barbell-hip-thrust',
+      'Hip Thrust Machine (Pemula)': 'barbell-hip-thrust',
+      'Kas Glute Bridge / Hip Thrust Machine': 'barbell-glute-bridge',
+      'Glute Bridge / Hip Thrust Machine': 'glute-bridge',
+      'Romanian Deadlift (RDL)': 'romanian-deadlift',
+      'Seated / Lying Leg Curl Machine': 'seated-leg-curl',
+      'Seated Leg Curl Machine (Pemula)': 'seated-leg-curl',
+      'Hip Abduction & Adduction Machine': 'hip-abduction-machine',
+      'Hip Abduction Machine (Pemula)': 'hip-abduction-machine',
+      'Standing / Seated Calf Raises': 'standing-calf-raise',
+      'Seated Calf Raises (Pemula)': 'seated-calf-raise',
+      'Flat Dumbbell / Machine Chest Press': 'dumbbell-bench-press',
+      'Dumbbell Lateral Raise & Arm Superset': 'dumbbell-lateral-raise',
+      'Cable Bicep Curl + Rope Pushdown': 'cable-bicep-curl',
+      'Bulgarian Split Squat': 'dumbbell-bulgarian-split-squat',
+      'Leg Extension Machine': 'leg-extension',
+      'Leg Extension Machine (Pemula)': 'leg-extension',
+      'Cable Glute Kickback': 'cable-glute-kickback',
+      'Supported Split Squat / Reverse Lunge': 'dumbbell-reverse-lunge',
+      'Cable Crunch / Hanging Knee Raise': 'cable-crunch',
+      'Pallof Press (Anti-Rotation Core)': 'pallof-press',
+      'Cable Lateral Raise & Rope Pushdown': 'cable-lateral-raise',
+      'Dead Bug (Core Anti-Extension)': 'dead-bug',
+      'Forearm Plank (Stabilitas Inti)': 'plank',
+      'Goblet Squat + Dumbbell RDL Combo': 'dumbbell-goblet-squat',
+      'Incline Press + Neutral Lat Pulldown': 'incline-dumbbell-bench-press',
+      'Goblet Squat + Machine Chest Press': 'dumbbell-goblet-squat',
+      'Glute Bridge & Core Bracing': 'glute-bridge',
+      'Incline Treadmill Walk (Zone 2)': 'treadmill-walk',
+      'Stationary Bike / Low-Impact Conditioning': 'stationary-bike',
+      '90/90 Hip Mobility & Thoracic Opener': '90-90-hip-stretch',
+      'Cat-Cow, Child Pose & Doorway Chest Stretch': 'cat-cow'
+    };
+
+    function getFitbodExerciseUrl(guide) {
+      const slug = guide.fitbodSlug || FITBOD_EXERCISE_SLUGS[guide.name];
+      if (slug) {
+        return `https://fitbod.me/exercises/${slug}`;
+      }
+      const cleanName = guide.name
+        .replace(/\(.*?\)/g, '')
+        .split('/')[0]
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      return `https://fitbod.me/exercises/${cleanName}`;
+    }
 
     const MOVEMENT_GUIDES = [
       // ===================== PUSH DAY (INTERMEDIATE & PEMULA) =====================
@@ -3949,6 +3898,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               ${items.map(g => {
                 const isChecked = checked.includes(g.id);
+                const fitbodUrl = getFitbodExerciseUrl(g);
                 const levelBadge = g.level === 'PEMULA'
                   ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">PEMULA</span>'
                   : g.level === 'INTERMEDIATE'
@@ -3966,9 +3916,9 @@
                             <div class="text-[11px] text-slate-500">${g.muscle}</div>
                           </div>
                         </label>
-                        <a href="${g.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold shadow-xs transition-colors flex items-center gap-1.5">
-                          <i class="fa-brands fa-youtube"></i>
-                          <span>Shorts</span>
+                        <a href="${fitbodUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold shadow-xs transition-colors flex items-center gap-1.5" title="Lihat Video & Panduan di Fitbod.me">
+                          <i class="fa-solid fa-play"></i>
+                          <span>Fitbod</span>
                         </a>
                       </div>
                       <ul class="space-y-1 text-xs text-slate-600 pl-6 list-disc">
@@ -4295,6 +4245,66 @@
     // -------------------------------------------------------------------
     // 7. INITIALIZATION ON WINDOW LOAD
     // -------------------------------------------------------------------
+    // 7. PWA CAPABILITIES & INITIALIZATION ON WINDOW LOAD
+    // -------------------------------------------------------------------
+    function initPwaCapabilities() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="50%" stop-color="#818CF8"/><stop offset="100%" stop-color="#FB7185"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><circle cx="256" cy="256" r="130" fill="none" stroke="#FFFFFF" stroke-width="28"/><path d="M256 106 L256 406 M106 256 L406 256" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round"/><circle cx="256" cy="256" r="32" fill="#FFFFFF"/></svg>`;
+        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+        const faviconEl = document.getElementById('pwa-favicon');
+        const appleIconEl = document.getElementById('pwa-apple-icon');
+        if (faviconEl) faviconEl.href = iconDataUrl;
+        if (appleIconEl) appleIconEl.href = iconDataUrl;
+
+        const manifestObj = {
+          name: 'Bio-Mechanic — Architectural Fitness & PT Tracker',
+          short_name: 'Bio-Mechanic',
+          description: 'Architectural Precision Fitness & 10-Session PT System',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#070B14',
+          theme_color: '#0EA5E9',
+          icons: [
+            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPwaPrompt = e;
+          const btnInstall = document.getElementById('btn-install-pwa');
+          const directBox = document.getElementById('pwa-direct-install-box');
+          if (btnInstall) btnInstall.classList.remove('hidden');
+          if (directBox) directBox.classList.remove('hidden');
+        });
+      } catch (_) {}
+    }
+
+    function openPwaGuideModal() {
+      openModal('modal-pwa-guide');
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Bio-Mechanic berhasil dipasang ke perangkat!');
+        }
+        deferredPwaPrompt = null;
+        const btnInstall = document.getElementById('btn-install-pwa');
+        if (btnInstall) btnInstall.classList.add('hidden');
+        closeModal('modal-pwa-guide');
+      } else {
+        openPwaGuideModal();
+      }
+    }
+
     window.onload = function () {
       initPwaCapabilities();
       const savedTheme = localStorage.getItem(THEME_KEY) || 'white';
